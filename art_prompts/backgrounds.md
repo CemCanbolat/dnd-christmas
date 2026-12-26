@@ -1,36 +1,25 @@
-# Background prompts
+# Background prompts (isometric, 16:9)
 
-Use case: stylized-concept
-Asset type: 16-bit pixel-art game background, 16:9, drawn at 320x180 logical pixels (generate 1280x720, crisp, no anti-aliasing blur)
-Style/medium: 16-bit console era pixel art, limited palette, dithered gradients, cold navy night with warm amber window light, oversaturated plastic greens for Council property, no text, no watermark
-Constraints: leave the lower fifth as open walkable ground; keep the landmarks on the sides named in each prompt
+Prepend to every prompt:
+
+"High-resolution isometric 2D game background, 16:9, 1920x1080 or larger, detailed digital painting with crisp edges, soft winter night light, warm lamps, no text, no watermark, no pixelation, no characters."
+
+Anchors are percentages of the image (x from the left, y from the top) and match
+content/scenes/<scene>.json. Keep clear standing room on the ground under each
+anchor. The player always starts near the bottom left, so leave that open too.
 
 ## square (Town Square hub)
-Primary request: a crooked company-town square at night. A nine-story green plastic Christmas tree leans fifteen degrees to the left in the center, decorated with bulb lights and topped by a glittery orange traffic cone. Three carolers in red coats stand in a semicircle at the left with wide unblinking eyes and open mouths. A wooden mayor's podium with a microphone at the right, a folding-table smile checkpoint with a laminated chart beside it, a cork notice board far right, strings of colored lights sagging between crooked pastel Whoville-style houses with pointed roofs, snow falling, a moon and a mountain peak with a tiny lit shack upper right.
-Composition/framing: wide establishing shot, ground line at about two thirds height
-Lighting/mood: festive and wrong, cheerful colors on a cold night
-Constraints: center-left tree, left carolers, right podium and checkpoint, mountain upper right
+A crooked company-town square at night in light snow. Landmarks and anchors:
+a nine-story green plastic Christmas tree leaning left, center-left, crown around (47%, 51%) for a child to sit in and base around (40%, 60%); three carolers in red coats standing in a semicircle at (22%, 68%); a small cocoa stand with a striped awning and a steaming pot at (52%, 73%); a folding-table smile checkpoint with a laminated chart at (59%, 73%); a wooden mayor's podium with a microphone at (74%, 68%); a cork notice board on a post at the far right (92%, 62%); a tavern door with a warm sign at the far left (4%, 71%); the Council Hall entrance at the far right (96%, 72%); a trail opening between houses toward a mountain peak at the upper right (85%, 29%). Crooked pastel Whoville-style houses behind, strings of lights, open snow in the lower left for the player (14%, 94%).
 
 ## tavern (The Tinsel & Tonic interior)
-Primary request: a grimy holiday dive bar interior. Dark wood plank walls, a long wooden bar counter across the lower middle with three red stools, shelves of colored bottles behind it, a pink and cyan neon sign glowing above, a window at the left showing snow, a dartboard and a dark red corner booth at the back right, a small wall TV with static, and a rusty old bicycle parked indoors against the right wall under a small white plaque, with a bowl of tiny round spiced cookies on the bar.
-Composition/framing: straight-on interior, bar counter in the lower third
-Lighting/mood: warm and tired, pine disinfectant and old beer
-Constraints: door at far left, bartender's spot behind the bar center, stool with room for a seated figure at the right end of the bar
+A grimy holiday dive bar seen from a raised three-quarter angle. A long wooden bar counter across the lower middle with shelves of bottles behind it; room behind the counter at (47%, 72%) for the bartender; a stool with room for a seated figure at (72%, 70%); a bowl of small round spiced cookies on the bar at (35%, 67%); a rusty old bicycle parked indoors against the right wall under a small plaque at (85%, 72%); a dark red corner booth at (61%, 47%); the door back to the square at the far left (4%, 71%); neon sign, a wall TV with static, pine and old beer. Open floor bottom left for the player (12%, 94%).
 
 ## council (Toy Works sublevel)
-Primary request: a windowless bureaucratic sublevel. Grey-green walls, flickering fluorescent tubes, pipes along the ceiling, two rows of grey filing cabinets like headstones in the middle, a metal clerk's desk with a lamp and paper stacks at the left, a big smeared industrial window at the right showing a conveyor belt of white paper bags marked with a red stripe moving past elf workers in hairnets with white dust on their noses, a RESTRICTED sign, water dripping from the ceiling into puddles on the floor.
-Composition/framing: straight-on corridor view, desk left, window right
-Lighting/mood: sickly institutional green-white, rain indoors
-Constraints: a staircase at the far left, open floor across the bottom
+A windowless bureaucratic sublevel, grey-green, fluorescent, raining indoors. A metal clerk's desk with a lamp and paper stacks at (30%, 69%); rows of grey filing cabinets down the middle at (50%, 60%), with a clear cabinet top at (56%, 47%) for a child to sit on; a big smeared industrial window onto a conveyor of white paper bags at (82%, 62%) with room in front of it at (67%, 66%) for a foreman; a staircase up at the far left (4%, 71%); puddles, pipes, a RESTRICTED sign. Open floor bottom left for the player (12%, 94%).
 
-## barn (Reindeer Barn, Mount Crumpit trail)
-Primary request: a wooden barn interior at night with its big door open on the right, revealing a snowy trail switchbacking up a dark mountain to a tiny shack with one lit window. Wooden stalls with rails along the left, hay bales, a leash post near the left, a hanging lantern, a hayloft platform with a ladder at the back right, lantern light and dust motes.
-Composition/framing: interior with the landscape visible through the right-hand door
-Lighting/mood: warm hay and animal heat against the blue night outside
-Constraints: open stall space center for a large reindeer, leash post left, loft upper right
+## barn (Reindeer Barn, also used for the trail standoff)
+A wooden barn interior at night with its big door open on the right, showing a snowy trail switchbacking up a dark mountain to a tiny lit shack. A large clear stall in the center at (56%, 69%) for a reindeer; a leash post with room for a small dog at (30%, 74%); the trail down to the square at the far left (4%, 71%); the open doorway toward the trail at the upper right (92%, 33%); a hayloft platform at (78%, 44%) with room for a child to sit; hay bales, a lantern, stalls on the left. The standoff also needs clear ground at (67%, 69%) for a man in a red suit. Open floor bottom left for the player (12%, 94%).
 
 ## hideout (Crumpit shack interior)
-Primary request: a one-room mountain shack interior. Rough wood plank walls, a sagging dark red couch at the center-right with a lavender blanket, an old CRT television with a wire coat-hanger antenna showing static on a wooden crate at the right, a small metal TV tray with a paper form in front of the couch, a standing lamp at the left, a small dog bed on the floor at the left, one window showing the snowy mountain slope and falling snow.
-Composition/framing: straight-on, low ceiling
-Lighting/mood: dim, warm, sad, a cooking show's glow on the walls
-Constraints: clear floor at the bottom for two standing figures
+A one-room mountain shack interior. A sagging dark red couch at center-right with room in front of it at (55%, 71%) for a very large figure; an old CRT television with a coat-hanger antenna on a crate at (81%, 66%); a small TV tray with a paper form; a standing lamp at the left; a dog bed near the bottom left at (22%, 96%); one window with the snowy slope; the door down the trail at the far left (4%, 71%). Open floor bottom left for the player (12%, 94%).

@@ -21,10 +21,10 @@ def build_view(state: dict, content) -> dict:
             continue
         pins.append(dict(pin))
     if state["suspicion"] >= 3 and scene.get("patrol_follows", True) and not any(p.get("npc") == "patrol" for p in pins):
-        x, y = scene.get("patrol_xy", [300, 168])
+        x, y = scene.get("patrol_xy", [93.8, 93.3])
         pins.append({"id": "patrol", "type": "npc", "npc": "patrol", "x": x, "y": y, "label": "Cheer Patrol"})
     if has_flag(state, "has_dog") and scene.get("dog_follows", True) and not any(p.get("npc") == "dog" for p in pins):
-        x, y = scene.get("dog_xy", [58, 172])
+        x, y = scene.get("dog_xy", [18.8, 96.7])
         pins.append({"id": "dog_follow", "type": "npc", "npc": "dog", "x": x, "y": y, "label": "Knuffel"})
 
     actions = []
@@ -53,7 +53,7 @@ def build_view(state: dict, content) -> dict:
             "id": scene["id"],
             "name": scene["name"],
             "background": scene["background"],
-            "pc_xy": scene.get("pc_xy", [40, 168]),
+            "pc_xy": scene.get("pc_xy", [12.5, 94.4]),
             "can_talk": scene.get("talk", True) and not state.get("forced"),
             "pins": pins,
         },
@@ -80,6 +80,7 @@ def build_view(state: dict, content) -> dict:
         "ending": state.get("ending"),
         "stats": state["stats"],
     }
+    view["viewport"] = content.index.get("viewport", {"aspect": "16 / 9"})
     if view["phase"] == "epilogue":
         view["epilogue"] = {
             "ending": content.endings["endings"].get(state.get("ending"), {}),

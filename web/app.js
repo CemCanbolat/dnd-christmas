@@ -1,9 +1,7 @@
 /* UI logic for The Yule Files. Talks to the FastAPI backend; the server owns all state. */
 (function () {
   const $ = (sel, root) => (root || document).querySelector(sel);
-  const canvas = $('#stage');
-  const ctx = canvas.getContext('2d');
-  const S = { view: null, busy: false, talking: null, images: { background: null, sprites: {} }, tried: {}, frame: 0, lastFrame: 0, raf: 0, historyCount: 0, diceTimer: 0 };
+  const S = { view: null, busy: false, talking: null, historyCount: 0, diceTimer: 0 };
 
   // ---------------------------------------------------------------- utils
   function esc(text) {
@@ -73,9 +71,8 @@
     S.talking = null;
     S.historyCount = 0;
     $('#history').innerHTML = '';
-    loadBackground();
+    applyViewport(view);
     renderAll();
-    startLoop();
   }
 
   // ------------------------------------------------------------ rendering
@@ -130,20 +127,19 @@
     el.scrollTop = el.scrollHeight;
   }
   function renderPins() {
-    const wrap = $('#pins');
-    wrap.innerHTML = '';
-    for (const pin of S.view.scene.pins) {
-      const b = document.createElement('button');
-      b.className = 'pin pin-' + pin.type + (pin.locked ? ' locked' : '');
-      b.style.left = (pin.x / 320) * 100 + '%';
-      b.style.top = (pin.y / 180) * 100 + '%';
-      b.title = pin.locked ? (pin.locked_text || pin.label) : pin.label;
-      b.innerHTML = '<span class="pin-label">' + esc(pin.locked ? (pin.locked_text || pin.label) : pin.label) + '</span>';
-      if (pin.type === 'npc') b.onclick = () => (S.view.scene.can_talk ? openDialogue(pin.npc) : status('Not now.'));
-      else if (pin.type === 'prop') b.onclick = () => inspectProp(pin.id);
-      else if (pin.type === 'exit') b.onclick = () => (pin.locked ? status(pin.locked_text || 'Not yet.') : move(pin.id));
-      wrap.appendChild(b);
-    }
+    applyViewport(S.view);
+    YuleViewport.render(S.view, {
+      onNpc: (npc) => (S.view.scene.can_talk ? openDialogue(npc) : status('Not now.')),
+      onProp: (pinId) => inspectProp(pinId),
+      onExit: (pin) => (pin.locked ? status(pin.locked_text || 'Not yet.') : move(pin.id)),
+    });
+  }
+  function applyViewport(view) {
+    const wrap = $('#viewport');
+    const aspect = (view.viewport && view.viewport.aspect) || '16 / 9';
+    const parts = aspect.split('/').map((n) => parseFloat(n));
+    wrap.style.aspectRatio = aspect;
+    wrap.style.maxWidth = 'calc(62vh * ' + (parts[0] / parts[1]).toFixed(4) + ')';
   }
   function actionButton(action, onClick) {
     const b = document.createElement('button');
@@ -280,7 +276,6 @@
       if (r.view) {
         S.view = r.view;
         S.talking = null;
-        loadBackground();
         renderAll();
       }
       if (!r.ok) status(r.reason || 'Not yet.');
@@ -355,7 +350,6 @@
           S.historyCount = 0;
           history.innerHTML = '';
           renderAll();
-          loadBackground();
           if (data.source === 'offline') status('GM offline: authored text. Add an API key in Settings for the full voice.');
         }
       });
@@ -392,42 +386,6 @@
       '<div class="stats"><span>Nat 20s <b>' + (st.crit_success || 0) + '</b></span><span>Nat 1s <b>' + (st.crit_fail || 0) + '</b></span><span>Cookies eaten <b>' + (st.cookies || 0) + '</b></span><span>Tikkies <b>' + (st.tikkies || 0) + '</b></span><span>Suspicion <b>' + view.suspicion.value + '/10</b></span></div>' +
       '<button id="btn-ending-title" class="primary">Back to title</button>';
     $('#btn-ending-title').onclick = () => { show('title-screen'); bootstrap().catch((err) => status(err.message)); };
-  }
-
-  // ------------------------------------------------------------- canvas loop
-  function tryImage(url) {
-    return new Promise((resolve) => {
-      const img = new Image();
-      img.onload = () => resolve(img);
-      img.onerror = () => resolve(null);
-      img.src = url;
-    });
-  }
-  function loadBackground() {
-    const bg = S.view.scene.background;
-    S.images.background = null;
-    tryImage('/static/art/' + bg + '.png').then((img) => { if (img && S.view && S.view.scene.background === bg) S.images.background = img; });
-  }
-  function ensureSprite(id) {
-    if (S.tried[id]) return;
-    S.tried[id] = true;
-    tryImage('/static/art/sprites/' + id + '.png').then((img) => { if (img) S.images.sprites[id] = img; });
-  }
-  function startLoop() {
-    cancelAnimationFrame(S.raf);
-    const tick = (ts) => {
-      if (ts - S.lastFrame > 85) {
-        S.lastFrame = ts;
-        S.frame += 1;
-        if (S.view) {
-          ensureSprite('pc');
-          for (const pin of S.view.scene.pins) if (pin.type === 'npc') ensureSprite(pin.npc);
-          YuleArt.drawFrame(ctx, S.view, S.images, S.frame);
-        }
-      }
-      S.raf = requestAnimationFrame(tick);
-    };
-    S.raf = requestAnimationFrame(tick);
   }
 
   // --------------------------------------------------------------- settings

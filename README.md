@@ -81,7 +81,7 @@ points to refill drinks.
       settings.py          .env + settings modal
     web/
       index.html, style.css, app.js
-      art.js               procedural pixel art (sprites, backgrounds, snow, lights)
+      viewport.js          isometric backgrounds, sprite overlays, hotspot pins
     content/
       index.json, pc.json, items.json, common_actions.json, fallbacks.json
       npcs.json            cast, voices, dialogue topics          <-- in-play reveals
@@ -93,10 +93,23 @@ points to refill drinks.
 
 ## Art
 
-The game ships with code-native pixel art so it runs with zero assets. To
-upgrade it, drop PNGs into `web/art/` (backgrounds, any 16:9 image) and
-`web/art/sprites/` (transparent PNGs, one per NPC id). Anything present is used instead of the
-procedural version. Prompts for every asset are in `art_prompts/`.
+Each location is a high-resolution isometric image shown crisp at the window
+size, never pixelated and never cropped. Drop a PNG or WebP at
+`web/art/<background>.png` (`square`, `tavern`, `council`, `barn`, `hideout`; the
+trail standoff reuses `barn`), generated at 16:9, 1920x1080 or larger. Character
+sprites go in `web/art/sprites/<id>.png` (`pc` plus the NPC ids): transparent, full
+body, feet at the bottom edge. Each sprite is anchored by its feet at its pin
+and sized as a percentage of the viewport height, from `SPRITE_HEIGHT` in
+`web/viewport.js` or an optional `h` on the pin.
+
+Until an image exists, the viewport shows a placeholder card with the file name
+it expects, and characters show as tokens with their initials, so the game is
+fully playable with no assets.
+
+Pin positions in `content/scenes/*.json` are percentages of the viewport (`x`, `y`),
+including `pc_xy`, `patrol_xy`, `dog_xy` and Tilly's spots. A background
+generated at the same 16:9 aspect lines up with them exactly. Prompts with the
+pin anchors per scene are in `art_prompts/`.
 
 ## Saves
 

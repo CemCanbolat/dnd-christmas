@@ -48,8 +48,8 @@
   </header>
   <main class="layout">
     <section class="stage">
-      <div class="canvas-wrap">
-        <canvas id="stage" width="320" height="180"></canvas>
+      <div class="canvas-wrap" id="viewport">
+        <div id="scene-bg" class="scene-bg"></div>
         <div id="pins" class="pins"></div>
         <div id="dice-popup" class="dice-popup hidden"></div>
         <div id="busy" class="busy hidden">Consulting the Bureau…</div>
@@ -104,7 +104,7 @@
   <div class="modal-card" id="sheet-body"></div>
 </div>
 
-<script src="/static/art.js"></script>
+<script src="/static/viewport.js"></script>
 <script src="/static/app.js"></script>
 </body>
 </html>

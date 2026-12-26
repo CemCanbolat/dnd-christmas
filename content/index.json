@@ -25,5 +25,13 @@
       "id": "flask",
       "qty": 1
     }
-  ]
+  ],
+  "viewport": {
+    "aspect": "16 / 9",
+    "background_size": [
+      1920,
+      1080
+    ],
+    "note": "Pin x/y in scenes/*.json are percentages of the viewport. Backgrounds at web/art/<background>.png|.webp, sprites at web/art/sprites/<npc>.png|.webp."
+  }
 }

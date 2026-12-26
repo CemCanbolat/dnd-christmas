@@ -7,16 +7,16 @@
   "intro": "Hoo-ville Town Square, eleven days before the Big Night. The tree is nine stories of green plastic leaning fifteen degrees to the left. Carolers stand in a semicircle singing with their eyes very wide, and nobody has blinked since you got off the tram. At the far side a woman in a wool hat tends a cocoa stand, and the line for it is longer than the line for the Mayor's podium.",
   "return": "Back in the Square. The carolers have not blinked. The tree leans. The cocoa stand is still open.",
   "pc_xy": [
-    44,
-    170
+    13.8,
+    94.4
   ],
   "patrol_xy": [
-    300,
-    168
+    93.8,
+    93.3
   ],
   "dog_xy": [
-    60,
-    174
+    18.8,
+    96.7
   ],
   "tilly_chance": 35,
   "enter_forced": "hearing",
@@ -31,75 +31,75 @@
       "id": "mayor",
       "type": "npc",
       "npc": "mayor",
-      "x": 236,
-      "y": 122,
+      "x": 73.8,
+      "y": 67.8,
       "label": "Mayor Carol Sington"
     },
     {
       "id": "hilda",
       "type": "npc",
       "npc": "hilda",
-      "x": 166,
-      "y": 131,
+      "x": 51.9,
+      "y": 72.8,
       "label": "Hilda (cocoa stand)"
     },
     {
       "id": "carolers",
       "type": "prop",
-      "x": 72,
-      "y": 122,
+      "x": 22.5,
+      "y": 67.8,
       "label": "Carolers (unblinking)"
     },
     {
       "id": "tree",
       "type": "prop",
-      "x": 128,
-      "y": 100,
+      "x": 40,
+      "y": 55.6,
       "label": "The Tree (plastic, crooked)"
     },
     {
       "id": "checkpoint",
       "type": "prop",
-      "x": 190,
-      "y": 132,
+      "x": 59.4,
+      "y": 73.3,
       "label": "Smile Checkpoint"
     },
     {
       "id": "notice",
       "type": "prop",
-      "x": 294,
-      "y": 112,
+      "x": 91.9,
+      "y": 62.2,
       "label": "Notice board"
     },
     {
       "id": "exit_tavern",
       "type": "exit",
       "to": "tavern",
-      "x": 14,
-      "y": 128,
+      "x": 4.4,
+      "y": 71.1,
       "label": "The Tinsel & Tonic"
     },
     {
       "id": "exit_council",
       "type": "exit",
       "to": "council",
-      "x": 306,
-      "y": 130,
+      "x": 95.6,
+      "y": 72.2,
       "label": "Council Hall / Toy Works"
     },
     {
       "id": "exit_barn",
       "type": "exit",
       "to": "barn",
-      "x": 272,
-      "y": 52,
+      "x": 85,
+      "y": 28.9,
       "label": "Mount Crumpit Trail"
     },
     {
       "id": "tilly_spot",
       "type": "tilly_spot",
-      "x": 150,
-      "y": 92,
+      "x": 46.9,
+      "y": 51.1,
       "label": "Tilly (on the tree)"
     }
   ],
