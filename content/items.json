@@ -1,0 +1,90 @@
+[
+  {
+    "id": "badge",
+    "name": "Bureau Badge (Grade 3)",
+    "description": "Laminated. Smells of laminates. Worth nothing, but people assume it's worth something.",
+    "uses": []
+  },
+  {
+    "id": "clipboard",
+    "name": "Clipboard of Binding",
+    "description": "Nothing leaves this clipboard. Neither does anything on it.",
+    "uses": []
+  },
+  {
+    "id": "form",
+    "name": "Form 25-B (blank)",
+    "description": "Notification of Joy Deficit & Request for Restoration (Revised). Box 7 is pre-checked 'Pending'.",
+    "uses": []
+  },
+  {
+    "id": "cookie",
+    "name": "Bureau Cookie",
+    "description": "Rectangular, which is illegal in four counties. Heals 1d8.",
+    "uses": [
+      {
+        "id": "eat",
+        "label": "Eat (heal 1d8)",
+        "heal": "1d8",
+        "text": "You eat a Bureau cookie. It tastes like a receipt and goes down like a form. You feel better, which is unsettling."
+      }
+    ]
+  },
+  {
+    "id": "cocoa",
+    "name": "Hot Cocoa",
+    "description": "Hot. A little too sweet. Perfect.",
+    "uses": [
+      {
+        "id": "drink",
+        "label": "Drink (heal 2)",
+        "heal": 2,
+        "text": "You drink the cocoa. It's too sweet and it's exactly right."
+      }
+    ]
+  },
+  {
+    "id": "flask",
+    "name": "Flask of 'Eggnog'",
+    "description": "Label says Eggnog. Smell says paint thinner. Effect says you won't care. Advantage on your next check here.",
+    "uses": [
+      {
+        "id": "drink",
+        "label": "Drink (advantage on next check)",
+        "effect": "advantage",
+        "text": "You drink from the flask. Something in your spine straightens and something in your judgment loosens."
+      }
+    ]
+  },
+  {
+    "id": "pepernoten",
+    "name": "Stale Pepernoten (bag)",
+    "description": "Hard as a Tikkie. Tastes like December 5th, 1994. Eat one for +1 HP, or throw one for 1d4 in a fight.",
+    "uses": [
+      {
+        "id": "eat",
+        "label": "Eat one (+1 HP)",
+        "heal": 1,
+        "text": "You eat a pepernot. It's stale in a way that feels like a tradition."
+      },
+      {
+        "id": "throw",
+        "label": "Throw one",
+        "damage": "1d4",
+        "text": "You throw a pepernot at nothing in particular. It ricochets off a lamppost and a Hoo picks it up and eats it, thoughtfully."
+      }
+    ]
+  },
+  {
+    "id": "letter",
+    "name": "Resignation Letter (allegedly)",
+    "description": "'Reason for replacement: own suit.' Signed far too neatly.",
+    "uses": []
+  },
+  {
+    "id": "key",
+    "name": "Shack Key (chewed)",
+    "description": "Smells of reindeer. Opens the shack on Mount Crumpit.",
+    "uses": []
+  }
+]

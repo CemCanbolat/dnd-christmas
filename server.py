@@ -1,0 +1,249 @@
+"""The Yule Files: a mandatory-cheer holiday one-shot with an AI GM.
+
+    pip install -r requirements.txt
+    cp .env.example .env       (fill in base URL, key, model)
+    python server.py           (or: uvicorn server:app --port 8000)
+
+Then open http://127.0.0.1:8000. With no API key the game runs on authored
+outcome text only, which is a good way to test the engine for free.
+"""
+import json
+
+import uvicorn
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
+
+from engine import content as content_module
+from engine import llm as llm_module
+from engine import rules, state as state_module
+from engine import settings as settings_module
+from engine import view
+
+ROOT = content_module.ROOT
+WEB = ROOT / "web"
+
+content = content_module.Content()
+llm = llm_module.LLM(settings_module.load_settings())
+
+app = FastAPI(title="The Yule Files")
+app.mount("/static", StaticFiles(directory=str(WEB)), name="static")
+
+
+class NewGameRequest(BaseModel):
+    name: str = ""
+
+
+class TurnRequest(BaseModel):
+    kind: str = "action"
+    action_id: str | None = None
+    text: str | None = None
+
+
+class MoveRequest(BaseModel):
+    pin_id: str
+
+
+class ItemRequest(BaseModel):
+    item: str
+    use: str
+
+
+class SettingsRequest(BaseModel):
+    base_url: str | None = None
+    api_key: str | None = None
+    model: str | None = None
+    narrator_temp: float | None = None
+    narrator_max_tokens: int | None = None
+    presence_penalty: float | None = None
+    frequency_penalty: float | None = None
+    history_window: int | None = None
+    arbiter_temp: float | None = None
+    arbiter_max_tokens: int | None = None
+    arbiter_json_mode: bool | None = None
+
+
+def _load_or_404() -> dict:
+    state = state_module.load_game()
+    if state is None:
+        raise HTTPException(status_code=404, detail="No audit in progress.")
+    return state
+
+
+def _sse(event: str, data) -> str:
+    return f"event: {event}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
+
+
+def _record_scene_arrival(state: dict, result: dict) -> None:
+    if result.get("text"):
+        state["history"].append({
+            "turn": state["turn"],
+            "kind": "scene",
+            "scene": content.scene(state["scene"])["name"],
+            "text": result["text"],
+        })
+    for event in result.get("events", []):
+        state_module.log(state, event)
+    for event in rules.post_turn(state, content):
+        state_module.log(state, event)
+    if state.get("forced"):
+        scene = content.scene(state["scene"])
+        state["history"].append({
+            "turn": state["turn"],
+            "kind": "system",
+            "text": scene.get("forced_texts", {}).get(state["forced"], "Something official happens."),
+        })
+    rules.sync_act(state, content)
+
+
+@app.get("/")
+def index():
+    return FileResponse(WEB / "index.html")
+
+
+@app.get("/api/bootstrap")
+def bootstrap():
+    settings = llm.settings
+    return {
+        "has_save": state_module.load_game() is not None,
+        "online": llm.online,
+        "model": settings.get("model"),
+        "base_url": settings.get("base_url"),
+        "settings": settings_module.public_settings(settings),
+        "last_error": llm.last_error,
+    }
+
+
+@app.post("/api/new")
+def new_game(req: NewGameRequest):
+    state = state_module.new_game(content, req.name)
+    info = rules.move_to(state, content, state["scene"])
+    _record_scene_arrival(state, rules._arrival(state, content, info))
+    state_module.save_game(state)
+    return {"view": view.build_view(state, content)}
+
+
+@app.get("/api/state")
+def get_state():
+    state = _load_or_404()
+    return {"view": view.build_view(state, content)}
+
+
+@app.post("/api/move")
+def move(req: MoveRequest):
+    state = _load_or_404()
+    try:
+        result = rules.try_move(state, content, req.pin_id)
+    except rules.RuleError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    if result.get("ok"):
+        _record_scene_arrival(state, result)
+        state_module.save_game(state)
+    return {
+        "ok": result.get("ok", False),
+        "reason": result.get("reason"),
+        "text": result.get("text"),
+        "first": result.get("first"),
+        "view": view.build_view(state, content),
+    }
+
+
+@app.get("/api/dialogue")
+def dialogue(npc: str, topic: str | None = None):
+    state = _load_or_404()
+    current = view.build_view(state, content)
+    if not any(pin.get("npc") == npc for pin in current["scene"]["pins"]):
+        raise HTTPException(status_code=400, detail="Nobody by that description is here.")
+    if topic is None:
+        return rules.dialogue_options(state, content, npc)
+    try:
+        result = rules.resolve_topic(state, content, npc, topic)
+    except rules.RuleError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    state_module.save_game(state)
+    result["view"] = view.build_view(state, content)
+    result["options"] = rules.dialogue_options(state, content, npc)
+    return result
+
+
+@app.get("/api/prop")
+def prop(pin: str):
+    state = _load_or_404()
+    try:
+        result = rules.resolve_prop(state, content, pin)
+    except rules.RuleError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    state_module.save_game(state)
+    result["view"] = view.build_view(state, content)
+    return result
+
+
+@app.post("/api/item")
+def use_item(req: ItemRequest):
+    state = _load_or_404()
+    try:
+        result = rules.use_item(state, content, req.item, req.use)
+    except rules.RuleError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    state_module.save_game(state)
+    result["view"] = view.build_view(state, content)
+    return result
+
+
+@app.post("/api/turn")
+def turn(req: TurnRequest):
+    state = _load_or_404()
+    try:
+        result = rules.resolve_turn(state, content, llm, req.kind, req.action_id, req.text)
+    except rules.RuleError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    window = int(llm.settings.get("history_window", 3) or 3)
+
+    def stream():
+        yield _sse("roll", {
+            "action": result["action"],
+            "roll": result["roll"],
+            "enemy_turn": result["enemy_turn"],
+            "events": result["events"],
+        })
+        narration = ""
+        source = "offline"
+        if llm.online:
+            try:
+                for chunk in llm.narrate(result["messages"]):
+                    narration += chunk
+                    yield _sse("delta", {"text": chunk})
+                source = "llm"
+            except Exception as exc:  # noqa: BLE001 - fall back to authored text
+                llm.last_error = f"{exc.__class__.__name__}: {exc}"
+                yield _sse("warning", {"message": f"GM call failed ({exc.__class__.__name__}). Using the authored text instead."})
+                narration = ""
+        if not narration.strip():
+            narration = result["seed"] or "Nothing happens. The town watches you not do it."
+            yield _sse("delta", {"text": narration})
+        events = rules.finish_turn(state, content, result, narration.strip(), source, window)
+        state_module.save_game(state)
+        yield _sse("done", {"view": view.build_view(state, content), "source": source, "events": events})
+
+    return StreamingResponse(
+        stream(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
+
+
+@app.get("/api/settings")
+def get_settings():
+    return settings_module.public_settings(llm.settings)
+
+
+@app.post("/api/settings")
+def update_settings(req: SettingsRequest):
+    settings = settings_module.save_settings(req.model_dump())
+    llm.reload(settings)
+    return {"settings": settings_module.public_settings(settings), "online": llm.online}
+
+
+if __name__ == "__main__":
+    uvicorn.run("server:app", host="127.0.0.1", port=8000)

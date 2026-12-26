@@ -1,0 +1,1034 @@
+[
+  {
+    "id": "mayor",
+    "name": "Mayor Carol Sington",
+    "sprite": "mayor",
+    "voice": "Smiles with every tooth. Treats catastrophes as zoning issues. Denial is a love language.",
+    "clam": true,
+    "clam_line": "The Mayor smiles at a point six inches above your head. 'I'm not discussing anything that could affect property values,' she says, to the point.",
+    "topics": [
+      {
+        "id": "greeting",
+        "label": "Introduce yourself",
+        "lines": [
+          "The Mayor greets you with every tooth at once. 'An auditor! From the Bureau! How... supervisable.' She touches up her roots with a piece of tinsel. 'Whatever you've heard, it's a zoning issue, and zoning is my favorite issue, so consider it handled.'"
+        ],
+        "apply": [
+          {
+            "op": "flag",
+            "value": "met_mayor"
+          }
+        ]
+      },
+      {
+        "id": "ask_grinkle",
+        "label": "Ask where the Grinkle is",
+        "info": true,
+        "lines": [
+          "'Conference,' the Mayor says, instantly, before the question has finished. 'Annual. Very boring. He hates it. He'll be back any day, refreshed and extremely jolly.' She smiles wider, which shouldn't be anatomically possible. 'Next question, and smile while you ask it. It's the law.'"
+        ],
+        "apply": [
+          {
+            "op": "flag",
+            "value": "knows_figurehead_missing"
+          }
+        ]
+      },
+      {
+        "id": "ask_brad",
+        "label": "Ask who Brad is",
+        "info": true,
+        "requires": {
+          "flag": "knows_brad_is_fake"
+        },
+        "roll": {
+          "skill": "Deception",
+          "dc": 11
+        },
+        "success_lines": [
+          "'Oh, Brad,' the Mayor says, relieved. 'Continuity plan. He was very affordable. He came with his own suit, which, in this economy.' She hears herself. She smiles. 'Forget I said affordable. Forget I said Brad.'"
+        ],
+        "partial_lines": [
+          "'Brad is a valued seasonal asset,' she says, in the tone of a press release. 'Who told you about Brad? Was it Gerald? Gerald's Dutch. They're very direct. It's a whole culture.' She makes a note on her palm."
+        ],
+        "fail_lines": [
+          "'I've never heard of a Brad,' the Mayor says. Behind her, a banner reads WELCOME BRAD (CONTINUITY PLAN)."
+        ],
+        "success_apply": [
+          {
+            "op": "flag",
+            "value": "knows_council_hired_brad"
+          }
+        ],
+        "partial_apply": [
+          {
+            "op": "suspicion",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "id": "mayor_permit",
+        "label": "Ask for a sublevel visitor pass",
+        "once": "has_visitor_pass",
+        "roll": {
+          "skill": "Persuasion",
+          "dc": 14
+        },
+        "success_lines": [
+          "She stamps a pass before you've finished the sentence. 'Sublevel. Visitor. Expires yesterday. Nobody checks.' She winks, which on her face looks like a tic. 'I'm giving you this because I have nothing to hide. Say that back to me.'"
+        ],
+        "partial_lines": [
+          "'A pass,' she says. 'For the sublevel. Where the... cabinets are.' She hands it over slowly, the way you'd give a toddler scissors, and makes a note."
+        ],
+        "fail_lines": [
+          "'The sublevel is closed for humidity,' the Mayor says. It is not raining in the Square. It is, you'll learn, raining in the sublevel."
+        ],
+        "success_apply": [
+          {
+            "op": "flag",
+            "value": "has_visitor_pass"
+          },
+          {
+            "op": "flag",
+            "value": "entered_council"
+          }
+        ],
+        "partial_apply": [
+          {
+            "op": "flag",
+            "value": "has_visitor_pass"
+          },
+          {
+            "op": "flag",
+            "value": "entered_council"
+          },
+          {
+            "op": "suspicion",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "id": "stamp_grievance",
+        "label": "Get Vex's grievance form stamped",
+        "info": true,
+        "requires": {
+          "flag": "vex_favor"
+        },
+        "once": "grievance_stamped",
+        "roll": {
+          "skill": "Deception",
+          "dc": 10
+        },
+        "success_lines": [
+          "She stamps it without reading it. 'Permit granted,' she says. 'For... whatever this is.' It's a union grievance alleging eleven counts of mood mismanagement. She has just approved it."
+        ],
+        "partial_lines": [
+          "She stamps it, then looks at it, then at you. 'This says grievance.' She stamps it again, harder, which is somehow worse."
+        ],
+        "fail_lines": [
+          "'This is a grievance,' the Mayor says, holding it by one corner like a diaper. 'I don't stamp grievances. I file them under Z. For zoning.'"
+        ],
+        "success_apply": [
+          {
+            "op": "flag",
+            "value": "grievance_stamped"
+          }
+        ],
+        "partial_apply": [
+          {
+            "op": "flag",
+            "value": "grievance_stamped"
+          },
+          {
+            "op": "suspicion",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "id": "ask_smile",
+        "label": "Ask about the smile checkpoints",
+        "info": true,
+        "lines": [
+          "'Pilot program,' the Mayor says. 'Voluntary. Mandatory-voluntary. Since the Grinkle left for the conference, morale has been so high we need to measure it, and when we can't measure it we certify it by hand.'"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "vex",
+    "name": "Vex",
+    "sprite": "vex",
+    "voice": "900-year-old elf bartender and union rep. Filthy mouth. Nothing shocks him. Trades in favors.",
+    "clam": true,
+    "clam_line": "'Not talking,' Vex says, to the glass. 'I'm a bartender. This is me talking to the glass.'",
+    "topics": [
+      {
+        "id": "greeting",
+        "label": "Approach the bar",
+        "lines": [
+          "Vex looks at you for a long time with eyes like two old raisins. 'Bureau,' he says. 'You people have a smell. Laminates.' He pours something brown into a glass that has never been clean and does not offer it."
+        ],
+        "apply": [
+          {
+            "op": "flag",
+            "value": "met_vex"
+          }
+        ]
+      },
+      {
+        "id": "ask_brad",
+        "label": "Ask about the guy in the suit",
+        "info": true,
+        "lines": [
+          "'That's Brad,' Vex says, not quietly. 'Mall. Ohio. Owns the suit. Council hired him eleven days ago as a continuity plan. He's been in here every night since, practicing the laugh in the mirror. He's getting better at it. That's the sad part.'"
+        ],
+        "apply": [
+          {
+            "op": "flag",
+            "value": "knows_brad_is_fake"
+          },
+          {
+            "op": "flag",
+            "value": "knows_figurehead_missing"
+          }
+        ]
+      },
+      {
+        "id": "ask_grinkle",
+        "label": "Ask where the Grinkle really is",
+        "info": true,
+        "requires": {
+          "flag": "knows_figurehead_missing"
+        },
+        "once": "vex_favor",
+        "roll": {
+          "skill": "Persuasion",
+          "dc": 11
+        },
+        "success_lines": [
+          "'Gone,' Vex says. 'Three weeks. Walked out of the Toy Works with his face doing something I'd never seen it do. Thinking.' He wipes the bar with a rag older than you. 'I know where. I'm union. Information's a benefit. You want it, you do me a favor first.'"
+        ],
+        "partial_lines": [
+          "'Ask me after hours,' Vex mutters, eyes on the Patrol in the corner. 'Or do me a favor and ask me now.'"
+        ],
+        "fail_lines": [
+          "'Where's anybody?' Vex says. 'Where's the rain go when it stops? Where's my pension? Get a drink and come back with better questions.'"
+        ],
+        "success_apply": [
+          {
+            "op": "flag",
+            "value": "vex_favor"
+          }
+        ],
+        "partial_apply": [
+          {
+            "op": "flag",
+            "value": "vex_favor"
+          },
+          {
+            "op": "suspicion",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "id": "ask_favor",
+        "label": "Ask what favor",
+        "info": true,
+        "requires": {
+          "flag": "vex_favor"
+        },
+        "hide_if": {
+          "flag": "grievance_stamped"
+        },
+        "lines": [
+          "'The Mayor,' Vex says. 'My grievance. Eleven counts of mood mismanagement, going back to '09. She won't stamp it. Get it stamped and I'll tell you what I know about the mountain.' He slides a form across the bar. It's written in a hand that has clearly been furious for a century."
+        ],
+        "apply": [
+          {
+            "op": "flag",
+            "value": "grievance_requested"
+          }
+        ]
+      },
+      {
+        "id": "deliver_grievance",
+        "label": "Show him the stamped grievance",
+        "info": true,
+        "requires": {
+          "flag": "grievance_stamped"
+        },
+        "lines": [
+          "Vex reads the stamp twice. 'She approved it.' He laughs, a sound like a drawer opening. 'She approved it. You beautiful laminated bastard.' He leans in. 'The shack. Crumpit. He's been up there three weeks in a bathrobe. Prancer's got the key, the dog's got the loyalty, and the dog's at the barn. That's the favor. Go on.'"
+        ],
+        "apply": [
+          {
+            "op": "flag",
+            "value": "knows_hideout_location"
+          },
+          {
+            "op": "flag",
+            "value": "knows_dog_is_nicks"
+          },
+          {
+            "op": "flag",
+            "value": "vex_allied"
+          }
+        ]
+      },
+      {
+        "id": "ask_quota",
+        "label": "Ask about the Cheer Quota",
+        "info": true,
+        "lines": [
+          "'Quota's down eleven percent,' Vex says. 'You know why? December fifth. That old bastard in the red mitre shows up by steamboat, tosses a handful of speculaas at the quay, and the whole town acts like it's a favor. He doesn't even do chimneys. He does a horse. On the roof. The horse is fine with it. I'm not.'"
+        ],
+        "apply": [
+          {
+            "op": "flag",
+            "value": "knows_sint"
+          }
+        ]
+      },
+      {
+        "id": "ask_flour",
+        "label": "Ask about the 'baking flour'",
+        "info": true,
+        "requires": {
+          "flag": "knows_pip_flour"
+        },
+        "lines": [
+          "'Baking flour,' Vex repeats. He looks at the ceiling. 'That's Pip's department. I'm a bartender, not a pharmacist. But I'll tell you this: the Toy Works hasn't made a toy since the Grinkle's dog had a litter, and that dog's never had a litter.'"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "brad",
+    "name": "Brad ('the Grinkle')",
+    "sprite": "brad",
+    "voice": "Replacement holiday icon. Full method actor. Drunk. Deeply wounded by any suggestion he isn't the real one.",
+    "clam": true,
+    "clam_line": "Brad turns his stool away from you. The back of the suit is remarkably expressive.",
+    "combat": {
+      "hp": 10,
+      "ac": 11,
+      "attack_bonus": 3,
+      "damage": "1d6",
+      "move_name": "swings his candy-cane cane",
+      "morale_dc": 10,
+      "pursuit_dc": 10,
+      "flee_to": "barn",
+      "on_defeated": {
+        "text": "Brad goes down in the snow, hat first. 'Fine,' he says from the ground. 'FINE. Tell him the suit's rented.' He doesn't get up. He won't. You step over Santa.",
+        "apply": [
+          {
+            "op": "flag",
+            "value": "brad_resolved"
+          },
+          {
+            "op": "flag",
+            "value": "brad_stamped"
+          },
+          {
+            "op": "move",
+            "value": "hideout"
+          }
+        ]
+      },
+      "on_yield": {
+        "text": "'Okay, okay,' Brad says, hands up. 'I'm not going to die on a trail in a rented suit. Go.' He backs away, keeping the cane between you, and salutes with it, which ruins the effect.",
+        "apply": [
+          {
+            "op": "flag",
+            "value": "brad_resolved"
+          },
+          {
+            "op": "flag",
+            "value": "brad_yielded"
+          },
+          {
+            "op": "move",
+            "value": "hideout"
+          }
+        ]
+      }
+    },
+    "topics": [
+      {
+        "id": "greeting",
+        "label": "Approach Brad",
+        "lines": [
+          "The man in the red suit turns on his stool with the slow dignity of a man who has been Santa for eleven days and intends to die as him. 'Ho ho ho,' he says, and then, quieter, checking: 'That's still right, isn't it.'"
+        ],
+        "apply": [
+          {
+            "op": "flag",
+            "value": "met_brad"
+          }
+        ]
+      },
+      {
+        "id": "ask_suit",
+        "label": "Ask where he got the suit",
+        "info": true,
+        "once": "brad_warm",
+        "roll": {
+          "skill": "Deception",
+          "dc": 10
+        },
+        "success_lines": [
+          "'It's mine,' Brad says, glowing. 'Bought it in Ohio. In '94. For a party. Best decision I ever made.' He finishes his drink. 'The Council came to ME. Did you know that? They said continuity. That's a compliment, continuity.'"
+        ],
+        "partial_lines": [
+          "Brad tells you about the suit in enormous detail, including a tear in the seat he's repaired with 'Santa tape.' The whole bar learns everything. Vex rolls his eyes so far back he sees 1987."
+        ],
+        "fail_lines": [
+          "'Suit's mine,' Brad says, guarded. 'Why. Who wants to know. Are you from the Council? Are you from Ohio?'"
+        ],
+        "success_apply": [
+          {
+            "op": "flag",
+            "value": "brad_warm"
+          },
+          {
+            "op": "flag",
+            "value": "knows_brad_is_fake"
+          }
+        ],
+        "partial_apply": [
+          {
+            "op": "flag",
+            "value": "brad_warm"
+          },
+          {
+            "op": "flag",
+            "value": "knows_brad_is_fake"
+          },
+          {
+            "op": "suspicion",
+            "value": 1
+          }
+        ],
+        "fail_apply": [
+          {
+            "op": "flag",
+            "value": "brad_sulking"
+          }
+        ]
+      },
+      {
+        "id": "ask_real",
+        "label": "Suggest he isn't the real Grinkle",
+        "info": true,
+        "hide_if": {
+          "flag": "brad_sulking"
+        },
+        "lines": [
+          "Brad's face goes through five expressions in a second, and all of them are wounded. 'I'm the Grinkle. Eleven days. That's longer than most marriages.' He turns back to his drink. 'He LEFT. I didn't. I'm still here. That's what makes me real.' The bar goes very quiet, in the way a room does when it's pretending it isn't listening."
+        ],
+        "apply": [
+          {
+            "op": "flag",
+            "value": "brad_sulking"
+          },
+          {
+            "op": "flag",
+            "value": "knows_figurehead_missing"
+          },
+          {
+            "op": "flag",
+            "value": "knows_brad_is_fake"
+          }
+        ]
+      },
+      {
+        "id": "buy_drink",
+        "label": "Buy Brad a drink",
+        "info": true,
+        "once": "brad_warm",
+        "requires": {
+          "not_flag": "brad_warm"
+        },
+        "lines": [
+          "You put a Tinsel Tonic in front of Brad. He looks at it, then at you, then at the mirror. 'A fan,' he says, thick with feeling. 'My first one.' He drinks it in one go and shakes your hand with both of his. The suit smells like a mall in December. You now know this smell forever."
+        ],
+        "apply": [
+          {
+            "op": "flag",
+            "value": "brad_warm"
+          }
+        ]
+      },
+      {
+        "id": "ask_grinkle",
+        "label": "Ask Brad about the real Grinkle",
+        "info": true,
+        "requires": {
+          "flag": "knows_figurehead_missing"
+        },
+        "hide_if": {
+          "flag": "brad_sulking"
+        },
+        "lines": [
+          "'He walked,' Brad says, and for one second he isn't performing. 'Three weeks ago. Out the back of the Toy Works, in his slippers. I was in the parking lot for my audition. He looked at me. He looked at my suit. He said, Good luck, buddy, and I've never been so scared in my life.' He straightens his hat. 'He's up the mountain. Everybody knows. Nobody says.'"
+        ],
+        "apply": [
+          {
+            "op": "flag",
+            "value": "knows_hideout_location"
+          }
+        ]
+      },
+      {
+        "id": "ask_ohio",
+        "label": "Ask about Ohio",
+        "info": true,
+        "lines": [
+          "'Dayton,' Brad says, reverent. 'There's a mall there with a chimney you can actually fit down. Practice chimney. I did four hundred hours in it. The real guy never had to do that. He had magic. I have a ladder.'"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gerald",
+    "name": "Gerald van der Plas",
+    "sprite": "gerald",
+    "voice": "Council clerk. Aggressively Dutch-direct: states horrifying facts flatly, complains about the rain, and sends a Tikkie for EUR 1.50 after every tiny favor. Hates his job.",
+    "clam": true,
+    "clam_line": "'No comment,' Gerald says. 'That's free. Everything else is one fifty.'",
+    "topics": [
+      {
+        "id": "greeting",
+        "label": "Approach the desk",
+        "lines": [
+          "Gerald does not look up. 'You're the auditor.' It isn't a question. 'It's raining. In here. That's a drainage issue, Forms 11 through 14. I can get you the forms. That's a favor. That's one fifty.'",
+          "Your phone buzzes. Tikkie request: EUR 1.50. Memo: 'existing.'"
+        ],
+        "apply": [
+          {
+            "op": "tikkie",
+            "value": 1.5
+          },
+          {
+            "op": "flag",
+            "value": "met_gerald"
+          }
+        ]
+      },
+      {
+        "id": "ask_grinkle",
+        "label": "Ask where the Grinkle is",
+        "info": true,
+        "lines": [
+          "'Gone,' Gerald says, flatly. 'Three weeks. The Mayor says conference. The Mayor says a lot of things. The Mayor's smile is a load-bearing structure.' He stamps something. 'I've sent you a Tikkie. One fifty. For the honesty.'"
+        ],
+        "apply": [
+          {
+            "op": "tikkie",
+            "value": 1.5
+          },
+          {
+            "op": "flag",
+            "value": "knows_figurehead_missing"
+          }
+        ]
+      },
+      {
+        "id": "ask_letter",
+        "label": "Ask if the Grinkle resigned",
+        "info": true,
+        "requires": {
+          "flag": "knows_figurehead_missing"
+        },
+        "once": "knows_resignation_exists",
+        "advantage_if": {
+          "flag": "gerald_warm"
+        },
+        "roll": {
+          "skill": "Persuasion",
+          "dc": 12
+        },
+        "success_lines": [
+          "Gerald stops stamping. 'There is a resignation letter. Cabinet three. Figurehead, Personnel. It appeared the day he disappeared, signed in handwriting that looks like a church. Nobody resigns from being beloved.' He looks at the rain on the ceiling. 'That's a favor. Two fifty. I'm charging extra because now I'm involved.'",
+          "Tikkie request: EUR 2.50. Memo: 'involvement.'"
+        ],
+        "partial_lines": [
+          "'There's a letter,' Gerald says, then looks frightened of his own mouth. 'I've said too much. Forget it. Tikkie for the forgetting. One fifty.'"
+        ],
+        "fail_lines": [
+          "'I don't know anything about anything,' Gerald says, in the tone of a man reading a prepared statement. 'It's raining. I have a cold. Tikkie. One fifty. For the weather report.'"
+        ],
+        "success_apply": [
+          {
+            "op": "tikkie",
+            "value": 2.5
+          },
+          {
+            "op": "flag",
+            "value": "knows_resignation_exists"
+          },
+          {
+            "op": "flag",
+            "value": "gerald_allied"
+          }
+        ],
+        "partial_apply": [
+          {
+            "op": "tikkie",
+            "value": 1.5
+          },
+          {
+            "op": "flag",
+            "value": "knows_resignation_exists"
+          }
+        ],
+        "fail_apply": [
+          {
+            "op": "tikkie",
+            "value": 1.5
+          },
+          {
+            "op": "suspicion",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "id": "ask_pip",
+        "label": "Ask about the foreman",
+        "info": true,
+        "lines": [
+          "'Pip,' Gerald says. 'Good worker. Doesn't sleep. Doesn't blink. The Council calls it dedication. I call it a productivity metric.' He blows his nose. It's raining indoors. 'No charge. That was a freebie. Enjoy it.'"
+        ]
+      },
+      {
+        "id": "ask_tikkie",
+        "label": "Ask about the Tikkies",
+        "info": true,
+        "lines": [
+          "'It's not about the money,' Gerald says. 'It's one fifty. It's the principle. If I do a favor and nobody pays, it wasn't a favor, it was charity, and I'm not a charity, I'm a clerk.' Your phone buzzes. Tikkie request: EUR 1.50. Memo: 'explanation.'"
+        ],
+        "apply": [
+          {
+            "op": "tikkie",
+            "value": 1.5
+          }
+        ]
+      },
+      {
+        "id": "ask_weather",
+        "label": "Agree about the rain",
+        "info": true,
+        "once": "gerald_warm",
+        "lines": [
+          "'Exactly,' Gerald says, with the first emotion you've seen on him. 'Always. Drizzle, then rain, then drizzle again, like the sky can't commit. And they put the filing cabinets under the leak. On purpose. I think.' He hands you a paperclip. Your phone buzzes. Tikkie request: EUR 1.50. Memo: 'paperclip.'"
+        ],
+        "apply": [
+          {
+            "op": "tikkie",
+            "value": 1.5
+          },
+          {
+            "op": "flag",
+            "value": "gerald_warm"
+          }
+        ]
+      },
+      {
+        "id": "ask_advice",
+        "label": "Ask if he has any advice",
+        "info": true,
+        "lines": [
+          "'Doe maar gewoon,' Gerald says. 'Then you're already crazy enough.' He sees your face. 'It means be normal. It's the only advice we have. It's why we're like this.' Your phone buzzes. Tikkie request: EUR 1.50. Memo: 'wisdom.'"
+        ],
+        "apply": [
+          {
+            "op": "tikkie",
+            "value": 1.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pip",
+    "name": "Pip",
+    "sprite": "pip",
+    "voice": "Elf foreman of the Toy Works 'baking flour' line. Has not slept since Tuesday. White dust on his nose. Aggressively denies it, blames the dry winter air.",
+    "clam": true,
+    "clam_line": "Pip watches the conveyor. The conveyor watches back.",
+    "combat": {
+      "hp": 10,
+      "ac": 13,
+      "attack_bonus": 3,
+      "damage": "1d4+1",
+      "move_name": "slashes with a box cutter",
+      "morale_dc": 9,
+      "pursuit_dc": 12,
+      "flee_to": "square",
+      "on_defeated": {
+        "text": "Pip sits down on the conveyor and rides it into the wall, which seems to calm him. 'Okay,' he says. 'Okay. You're not from the Union.' He waves you through with the box cutter, which is, you notice now, a candy cane.",
+        "apply": [
+          {
+            "op": "flag",
+            "value": "pip_resolved"
+          }
+        ]
+      },
+      "on_yield": {
+        "text": "'Fine, FINE,' Pip says, both hands up, vibrating. 'I don't need this. I don't need the paperwork. Look at whatever. The flour's for baking.'",
+        "apply": [
+          {
+            "op": "flag",
+            "value": "pip_resolved"
+          }
+        ]
+      }
+    },
+    "topics": [
+      {
+        "id": "greeting",
+        "label": "Approach the foreman",
+        "lines": [
+          "Pip's head snaps toward you a full second before his body does. 'HI.' His nose is white. The room is not. 'You're from the Bureau? Great. Great. We're at a hundred and forty percent of flour quota. Don't touch the flour. It's baking flour. For baking.'"
+        ],
+        "apply": [
+          {
+            "op": "flag",
+            "value": "met_pip"
+          }
+        ]
+      },
+      {
+        "id": "ask_flour",
+        "label": "Ask about the flour",
+        "info": true,
+        "once": "knows_pip_flour",
+        "roll": {
+          "skill": "Insight",
+          "dc": 10
+        },
+        "success_lines": [
+          "'Baking flour,' Pip says, at the speed of a fax machine. 'For the cookies. The cookies we make. In the oven. The oven is right there.' There is no oven. There is a machine with a hopper and a sign that says DO NOT LICK."
+        ],
+        "partial_lines": [
+          "'Baking flour,' Pip says. Then he follows your eyes to the hopper, and the hopper to your eyes, and he knows that you know that he knows."
+        ],
+        "fail_lines": [
+          "'Flour,' Pip says. Then he says it eleven more times, quietly, like a prayer."
+        ],
+        "success_apply": [
+          {
+            "op": "flag",
+            "value": "knows_pip_flour"
+          }
+        ],
+        "partial_apply": [
+          {
+            "op": "flag",
+            "value": "knows_pip_flour"
+          },
+          {
+            "op": "suspicion",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "id": "ask_grinkle",
+        "label": "Ask where the Grinkle is",
+        "info": true,
+        "lines": [
+          "Pip's eyes go wide and stay there. 'He came down here. Three weeks ago. Looked at the line. Looked at the flour. Said, So that's where the toy budget went. Then he left. Up. Up the mountain. To the shack.' He vibrates. 'I'm not supposed to say that. Don't tell anyone. Have some flour. Kidding. Ha.'"
+        ],
+        "apply": [
+          {
+            "op": "flag",
+            "value": "knows_hideout_location"
+          },
+          {
+            "op": "flag",
+            "value": "knows_figurehead_missing"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "prancer",
+    "name": "Prancer",
+    "sprite": "prancer",
+    "voice": "Lead reindeer. Bully. Keeps the shack key on his collar because it makes him important. Would give it up for a decent reason or a decent cookie.",
+    "clam": false,
+    "combat": {
+      "hp": 16,
+      "ac": 12,
+      "attack_bonus": 4,
+      "damage": "1d8+2",
+      "move_name": "lowers his antlers",
+      "morale_dc": 12,
+      "pursuit_dc": 12,
+      "flee_to": "square",
+      "on_defeated": {
+        "text": "Prancer sits down hard, more surprised than hurt. 'Fine,' he mutters. 'Take it. Tell him I said nothing, because I didn't, because I'm not like that.' He turns away to preserve his dignity. The key is in your hand.",
+        "apply": [
+          {
+            "op": "flag",
+            "value": "has_key"
+          },
+          {
+            "op": "flag",
+            "value": "prancer_resolved"
+          }
+        ]
+      },
+      "on_yield": {
+        "text": "Prancer lowers his head, which you could read as surrender and he will read as a stretch. 'Take the key. I was going to give it to the dog anyway.' The key comes off his collar with a sound like a small bell giving up.",
+        "apply": [
+          {
+            "op": "flag",
+            "value": "has_key"
+          },
+          {
+            "op": "flag",
+            "value": "prancer_resolved"
+          }
+        ]
+      }
+    },
+    "topics": [
+      {
+        "id": "greeting",
+        "label": "Approach Prancer",
+        "lines": [
+          "'No,' Prancer says, before you've said anything. He chews. The key glints on his collar. 'Whatever it is. The answer's no. It's been no since the Grinkle left, and it's the only thing that's stayed consistent around here.'"
+        ],
+        "apply": [
+          {
+            "op": "flag",
+            "value": "met_prancer"
+          }
+        ]
+      },
+      {
+        "id": "ask_grinkle",
+        "label": "Ask about the Grinkle",
+        "lines": [
+          "'He's up the mountain,' Prancer says. 'In the shack. In a bathrobe. Watching people frost hams. I keep the key because if I didn't, I'd be nothing.' He chews. 'You want it. I can see you wanting it. It's disgusting.'"
+        ],
+        "apply": [
+          {
+            "op": "flag",
+            "value": "knows_hideout_location"
+          }
+        ]
+      },
+      {
+        "id": "ask_dog",
+        "label": "Ask about the dog",
+        "lines": [
+          "'That's his dog,' Prancer says. 'Knuffel. Council took him as a morale asset. They were going to give him to the Mayor for a photo op, but he bit her, which is the only political act I've ever respected.' The dog wags at his name. 'Take him if you want. He barks at my ankles. It's the only thing in this barn I respect.'"
+        ],
+        "apply": [
+          {
+            "op": "flag",
+            "value": "knows_dog_is_nicks"
+          },
+          {
+            "op": "flag",
+            "value": "prancer_dog_ok"
+          }
+        ]
+      },
+      {
+        "id": "ask_carrot",
+        "label": "Ask what he's chewing",
+        "lines": [
+          "'Carrot,' Prancer says. 'It's always carrot. You try being a reindeer for four hundred years and seeing what they feed you. Red nose this, carrot that. Nobody asks Prancer if he'd like a sandwich.'"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dog",
+    "name": "Knuffel",
+    "sprite": "dog",
+    "voice": "The Grinkle's dog. Scruffy, polite, tied to a post for three weeks.",
+    "clam": false,
+    "topics": [
+      {
+        "id": "greeting",
+        "label": "Pet the dog",
+        "lines": [
+          "The dog wags once, politely, and looks at the knot on his leash, then at you, then at the mountain. His tag reads KNUFFEL. IF FOUND, HE'S PROBABLY GOING TO THE SHACK. DON'T TELL THE REINDEER. He has been tied to this post since the Council 'reassigned' him. He is very good about it, which is the worst part."
+        ],
+        "apply": [
+          {
+            "op": "flag",
+            "value": "knows_hideout_location"
+          },
+          {
+            "op": "flag",
+            "value": "knows_dog_is_nicks"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tilly",
+    "name": "Tilly",
+    "sprite": "tilly",
+    "voice": "Nine years old. Dead eyes. Holds a snow globe she never shakes and a juice box she never drinks. Appears in impossible spots and is bored by all of it. Never in danger, never a target.",
+    "clam": false,
+    "topics": [
+      {
+        "id": "talk",
+        "label": "Listen",
+        "lines": [
+          "'Hi,' Tilly says, bored."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "patrol",
+    "name": "Cheer Patrol",
+    "sprite": "patrol",
+    "voice": "Two Hoos in red sashes with candy-cane batons. Polite, relentless, required to speak every fifty meters.",
+    "clam": false,
+    "topics": [
+      {
+        "id": "greeting",
+        "label": "Acknowledge the Patrol",
+        "lines": [
+          "Two Hoos in red sashes fall into step beside you. 'Keep smiling,' one says. 'We're not saying that meanly. It's just policy. We're required to say it every fifty meters.'"
+        ],
+        "apply": [
+          {
+            "op": "flag",
+            "value": "met_patrol"
+          }
+        ]
+      },
+      {
+        "id": "ask_why",
+        "label": "Ask why they're following you",
+        "lines": [
+          "'Your numbers,' the second one says, tapping a clipboard that is, you notice, nicer than yours. 'Smile compliance, approachability, conference-related questions. You're trending Grinkle-adjacent. That's a category now. We invented it Tuesday.'"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "nick",
+    "name": "The Grinkle",
+    "sprite": "nick",
+    "voice": "The real one. Eight feet of green fuzz in a bathrobe. Burned out, wounded, petty. Can't say 'hoo hoo hoo' without tearing up. The finale is a social encounter and the truth that works isn't the nice one.",
+    "clam": false,
+    "topics": [
+      {
+        "id": "greeting",
+        "label": "Clear your throat",
+        "lines": [
+          "The Grinkle looks at you for the first time. His eyes are the color of a TV with nothing on. 'Bureau,' he says. 'You people have a smell. Laminates.' He turns back to the cooking show. 'If you've come to drag me back, the form's on the tray. I've already signed it. I signed everything. That's how they got me last time.'"
+        ],
+        "apply": [
+          {
+            "op": "flag",
+            "value": "met_nick"
+          }
+        ]
+      },
+      {
+        "id": "ask_why",
+        "label": "Ask why he left",
+        "info": true,
+        "lines": [
+          "'I found the budget,' he says. 'Toy budget. Ninety percent of it going to a baking-flour line run by an elf who hasn't slept since Tuesday. And under it, a contract. Brad. Own suit. They'd been planning it for a year.' He mutes the TV with a coat-hanger remote. 'I wasn't replaced because I was bad at it. I was replaced because I was expensive and I cried at the end of every parade. Hard to insure.'"
+        ],
+        "apply": [
+          {
+            "op": "flag",
+            "value": "knows_pip_flour"
+          },
+          {
+            "op": "flag",
+            "value": "knows_brad_is_fake"
+          }
+        ]
+      },
+      {
+        "id": "ask_catchphrase",
+        "label": "Ask him to say it",
+        "info": true,
+        "lines": [
+          "'No,' he says. Then, because you're still there: 'It's three syllables. I've said it forty thousand times. It's the only thing I'm sure of and I can't get through it without...' He makes a gesture that means crying. 'The dog used to howl along. Made it easier. Fooling a dog into thinking you mean it.'"
+        ],
+        "apply": [
+          {
+            "op": "flag",
+            "value": "knows_dog_is_nicks"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hilda",
+    "name": "Hilda",
+    "sprite": "hilda",
+    "voice": "Runs the cocoa stand in the square. Ordinary, kind, unhurried. The one person in town who says true things plainly, because nobody has told her not to.",
+    "clam": false,
+    "topics": [
+      {
+        "id": "greeting",
+        "label": "Approach the cocoa stand",
+        "lines": [
+          "A woman in a wool hat stirs a pot over a burner. 'Cocoa?' she says, and hands you one before you've answered. It's hot. She thanks you for waiting, although you didn't.",
+          "Gained: Hot Cocoa."
+        ],
+        "apply": [
+          {
+            "op": "item",
+            "id": "cocoa",
+            "qty": 1
+          },
+          {
+            "op": "flag",
+            "value": "met_hilda"
+          }
+        ]
+      },
+      {
+        "id": "ask_business",
+        "label": "Ask how business is",
+        "lines": [
+          "'Slow. Everyone's at the checkpoint.' She stirs. 'It's been quieter since he went. I sleep better.' She looks at the pot. 'Don't tell anyone I said that.' She says it the way people say true things."
+        ]
+      },
+      {
+        "id": "ask_grinkle",
+        "label": "Ask about the Grinkle",
+        "info": true,
+        "requires": {
+          "flag": "knows_figurehead_missing"
+        },
+        "lines": [
+          "'He used to buy one every night. Never drank it. Held it until it went cold and then said thank you.' She wipes the counter with a cloth that has seen everything. 'I don't know where he is. Nobody does. We just don't say it at the checkpoint.'"
+        ]
+      },
+      {
+        "id": "ask_town",
+        "label": "Ask what the town's like",
+        "lines": [
+          "'It's a good town,' she says, simply. 'The Council's a lot. The Council is always a lot. But the plows run and the school's warm and nobody's frozen yet.' She holds the pot steady. 'You look tired. Stand here a minute.'"
+        ]
+      }
+    ]
+  }
+]

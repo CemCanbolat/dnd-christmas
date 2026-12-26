@@ -1,0 +1,74 @@
+{
+  "order": [
+    "arrival",
+    "first_lead",
+    "paper_trail",
+    "trail",
+    "brad",
+    "hideout",
+    "ending"
+  ],
+  "acts": [
+    {
+      "id": 1,
+      "title": "Act I · The Audit",
+      "beats": [
+        "arrival",
+        "first_lead"
+      ],
+      "tone": "Light and dry. Absurd bureaucracy, cold noses, nothing sinister confirmed yet. The town is strange but not threatening.",
+      "card": "End of Act I. If anyone needs a refill, the Bureau would schedule it now."
+    },
+    {
+      "id": 2,
+      "title": "Act II · The Paper Trail",
+      "beats": [
+        "paper_trail",
+        "trail",
+        "brad"
+      ],
+      "tone": "The cover-up gets personal and Suspicion bites. Darker jokes, same straight face. It is still a town where people live.",
+      "card": "End of Act II. One mountain left."
+    },
+    {
+      "id": 3,
+      "title": "Act III · The Shack",
+      "beats": [
+        "hideout",
+        "ending"
+      ],
+      "tone": "Sincere with dark edges. Fewer jokes, more truth. The last punchline belongs to the Bureau.",
+      "card": "Act III."
+    }
+  ],
+  "beats": {
+    "arrival": {
+      "goal": "Establish that Hoo-ville's mandatory cheer is hiding something: the figurehead is gone and the town is pretending. Nudge the player toward the Mayor's podium, the carolers, or the tavern.",
+      "steer_hint": "Someone mentions the Grinkle's 'conference' unprompted, or flinches at his name."
+    },
+    "first_lead": {
+      "goal": "Get the player to the Tinsel & Tonic to meet Vex and Brad and learn the figurehead is missing and Brad is a hired replacement.",
+      "steer_hint": "A Hoo complains about the 'new Grinkle' smelling of gin, or Vex's name comes up as the one who knows things."
+    },
+    "paper_trail": {
+      "goal": "Point the player at the Council Hall sublevel: Gerald, the cabinets, the forged resignation, and Pip's flour line.",
+      "steer_hint": "Paperwork is mentioned. Someone says the truth is in a filing cabinet, which is worse than a lie."
+    },
+    "trail": {
+      "goal": "Lead the player to the Reindeer Barn at the foot of Mount Crumpit to get the shack key from Prancer (and perhaps the dog).",
+      "steer_hint": "The mountain is visible from everywhere. Reindeer are mentioned with contempt."
+    },
+    "brad": {
+      "goal": "Brad blocks the trail to the shack. Resolve him by talking, lying, intimidating, or stamping.",
+      "steer_hint": "Brad's voice carries. He is on the trail and he is not moving."
+    },
+    "hideout": {
+      "goal": "The social finale with Nick in the Crumpit shack. The truth that works isn't the flattering one.",
+      "steer_hint": "The shack smells like a bathrobe and a cooking show. He doesn't look up."
+    },
+    "ending": {
+      "goal": "File Form 25-B. The Bureau replies. It is always the same reply.",
+      "steer_hint": "There is nothing left to steer. The form is on the tray."
+    }
+  }
+}

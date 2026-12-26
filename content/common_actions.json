@@ -1,0 +1,170 @@
+{
+  "always": [
+    {
+      "id": "trick_loophole",
+      "label": "Invoke a Loophole (advantage on your next check here)",
+      "kind": "event",
+      "once_per_scene": true,
+      "text": "You find a clause. There's always a clause. It's sub-sectioned, which means somebody was once embarrassed by it. You feel taller.",
+      "apply": [
+        {
+          "op": "advantage"
+        }
+      ]
+    },
+    {
+      "id": "unclam",
+      "label": "Get the room talking again (Persuasion)",
+      "kind": "check",
+      "skill": "Persuasion",
+      "dc": 12,
+      "requires": {
+        "suspicion_above": 5
+      },
+      "outcomes": {
+        "crit_success": {
+          "text": "You put the clipboard away, say something human, and buy nothing for nobody. The room decides, as one, to believe you. A caroler forgets a word and nobody arrests her.",
+          "apply": [
+            {
+              "op": "suspicion",
+              "value": -4
+            }
+          ]
+        },
+        "success": {
+          "text": "'Let's start over,' you say, 'no clipboards.' Shoulders drop around the room. The Patrol finds something across the street to smile at.",
+          "apply": [
+            {
+              "op": "suspicion",
+              "value": -3
+            }
+          ]
+        },
+        "partial": {
+          "text": "The room softens, mostly. The Patrol steps back but keeps you in the corner of one very committed eye.",
+          "apply": [
+            {
+              "op": "suspicion",
+              "value": -1
+            }
+          ]
+        },
+        "fail": {
+          "text": "You attempt warmth. It comes out as a site inspection. Someone in the back starts humming the anthem, defensively.",
+          "apply": [
+            {
+              "op": "suspicion",
+              "value": 1
+            }
+          ]
+        },
+        "crit_fail": {
+          "text": "You smile. It's the wrong smile. Three people report it to each other before you've finished.",
+          "apply": [
+            {
+              "op": "suspicion",
+              "value": 2
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "combat": [
+    {
+      "id": "combat_stamp",
+      "label": "Rubber Stamp (1d6+2 vs AC)",
+      "kind": "attack",
+      "damage": "1d6+2",
+      "outcomes": {
+        "crit_success": {
+          "text": "The APPROVED stamp comes down on {enemy} with the full authority of a form nobody has read yet. It's going to bruise into the shape of a checkbox."
+        },
+        "success": {
+          "text": "The APPROVED stamp catches {enemy} across the shoulder. Somewhere, a filing cabinet feels it."
+        },
+        "fail": {
+          "text": "{enemy} sees the stamp coming. It's a very big stamp. Everyone sees the stamp coming."
+        },
+        "crit_fail": {
+          "text": "The stamp comes down on your own thumb. APPROVED."
+        }
+      }
+    },
+    {
+      "id": "combat_throw",
+      "label": "Throw a pepernot (1d4 vs AC)",
+      "kind": "attack",
+      "damage": "1d4",
+      "consumes": {
+        "item": "pepernoten",
+        "qty": 1
+      },
+      "requires": {
+        "item": "pepernoten"
+      },
+      "outcomes": {
+        "crit_success": {
+          "text": "The pepernot catches {enemy} square in the eye socket. Stale as a Tikkie, hard as a deadline. {enemy} makes a sound you will remember."
+        },
+        "success": {
+          "text": "A pepernot ricochets off {enemy}'s forehead with a crack like a small, festive gunshot."
+        },
+        "fail": {
+          "text": "The pepernot sails past {enemy}'s ear and shatters against a wall. December 5th, 1994, dies again."
+        },
+        "crit_fail": {
+          "text": "You throw the pepernot straight up. It comes down. On you."
+        }
+      }
+    },
+    {
+      "id": "combat_intimidate",
+      "label": "Talk {enemy} down (Intimidation)",
+      "kind": "check",
+      "skill": "Intimidation",
+      "dc": 12,
+      "outcomes": {
+        "crit_success": {
+          "text": "You explain the situation in the tone of a person who has already filled out the form. Halfway through, {enemy} sits down. Not defeated. Reassigned."
+        },
+        "success": {
+          "text": "You explain the situation in the tone of a person who has already filled out the form. {enemy} decides, visibly, that you are not worth the paperwork."
+        },
+        "partial": {
+          "text": "{enemy} backs off, but keeps their dignity, loudly, and the whole barn hears about it."
+        },
+        "fail": {
+          "text": "{enemy} isn't listening. {enemy} is deciding whether you're worth the paperwork."
+        },
+        "crit_fail": {
+          "text": "You lose your train of thought halfway through. {enemy} finishes the sentence for you. It's funnier when {enemy} says it."
+        }
+      }
+    },
+    {
+      "id": "combat_flee",
+      "label": "Run for it (Stealth)",
+      "kind": "check",
+      "skill": "Stealth",
+      "dc": 12,
+      "outcomes": {
+        "crit_success": {
+          "text": "You leave. Quickly, and in a direction nobody expected, including you."
+        },
+        "success": {
+          "text": "You leave. Nobody follows. {enemy} is too proud to chase and too winded to admit it."
+        },
+        "partial": {
+          "text": "You get out, but not cleanly. {enemy} gets a parting word in, and it lands."
+        },
+        "fail": {
+          "text": "You don't get far. You get, specifically, to the door, which is where {enemy} is already standing."
+        },
+        "crit_fail": {
+          "text": "You trip over the one thing in the room there was to trip over. {enemy} waits for you to get up. It's worse that way."
+        }
+      }
+    }
+  ]
+}

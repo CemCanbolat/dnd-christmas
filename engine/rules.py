@@ -1,0 +1,857 @@
+"""Deterministic game rules.
+
+Everything that changes game state happens here. The LLM never decides an
+outcome, never rolls dice, and never sees a fact the player hasn't unlocked.
+"""
+import random
+
+from . import dice, prompts
+from .state import add_item, has_flag, has_item, log, push_narration, remove_item, set_flag
+
+SKILL_ABILITY = {
+    "Deception": "CHA",
+    "Persuasion": "CHA",
+    "Intimidation": "CHA",
+    "Investigation": "INT",
+    "Insight": "WIS",
+    "Stealth": "DEX",
+    "Sleight of Hand": "DEX",
+    "Attack": "DEX",
+}
+
+TIER_LABELS = {
+    "crit_success": "Critical success",
+    "success": "Success",
+    "partial": "Partial success",
+    "fail": "Failure",
+    "crit_fail": "Critical failure",
+    "none": "No roll",
+}
+
+DEFAULT_TIER_EFFECTS = {
+    "partial": [{"op": "suspicion", "value": 1}],
+    "crit_fail": [{"op": "suspicion", "value": 1}],
+}
+
+SUSPICION_LABELS = {
+    "none": "Unnoticed",
+    "tailed": "Tailed by the Cheer Patrol (+1 DC)",
+    "person_of_interest": "Person of Interest (+2 DC, NPCs clam up)",
+    "grinkle": "Certified Grinkle",
+}
+
+# Order matters: the first match wins when the arbiter is offline.
+FREE_TEXT_KEYWORDS = (
+    ("Attack", ("hit", "punch", "attack", "stamp", "kick", "smash", "swing", "slap")),
+    ("Sleight of Hand", ("steal", "pick", "pocket", "lift", "untie", "snatch", "pickpocket")),
+    ("Stealth", ("sneak", "hide", "creep", "slip past", "quiet", "tiptoe", "unseen")),
+    ("Intimidation", ("threaten", "intimidate", "scare", "stare down", "demand", "shout", "yell")),
+    ("Deception", ("lie", "pretend", "bluff", "fake", "claim", "insist")),
+    ("Insight", ("read", "sense", "study", "tell if", "figure out")),
+    ("Investigation", ("search", "look", "examine", "inspect", "check", "find", "investigate")),
+    ("Persuasion", ("ask", "persuade", "convince", "beg", "talk", "bribe", "offer", "tell", "promise", "flatter")),
+)
+
+
+class RuleError(Exception):
+    """The client asked for something the rules don't allow."""
+
+
+# ------------------------------------------------------------------ suspicion
+
+def suspicion_tier(value: int) -> str:
+    if value >= 10:
+        return "grinkle"
+    if value >= 6:
+        return "person_of_interest"
+    if value >= 3:
+        return "tailed"
+    return "none"
+
+
+def suspicion_label(value: int) -> str:
+    return SUSPICION_LABELS[suspicion_tier(value)]
+
+
+def dc_adjustment(state: dict) -> int:
+    """Suspicion 3-5: +1 DC. Suspicion 6+: +2 DC."""
+    return {"none": 0, "tailed": 1, "person_of_interest": 2, "grinkle": 2}[suspicion_tier(state["suspicion"])]
+
+
+# ---------------------------------------------------------------- requirements
+
+def meets(state: dict, requirement) -> bool:
+    if not requirement:
+        return True
+    if "flag" in requirement and not has_flag(state, requirement["flag"]):
+        return False
+    if "not_flag" in requirement and has_flag(state, requirement["not_flag"]):
+        return False
+    if "any_flags" in requirement and not any(has_flag(state, f) for f in requirement["any_flags"]):
+        return False
+    if "all_flags" in requirement and not all(has_flag(state, f) for f in requirement["all_flags"]):
+        return False
+    if "item" in requirement and not has_item(state, requirement["item"], requirement.get("qty", 1)):
+        return False
+    if "suspicion_below" in requirement and state["suspicion"] >= requirement["suspicion_below"]:
+        return False
+    if "suspicion_above" in requirement and state["suspicion"] <= requirement["suspicion_above"]:
+        return False
+    if "combat" in requirement and bool(state.get("combat")) != requirement["combat"]:
+        return False
+    return True
+
+
+# ---------------------------------------------------------------------- rolls
+
+def skill_modifier(state: dict, skill: str) -> int:
+    ability = SKILL_ABILITY.get(skill, "DEX")
+    modifier = state["pc"]["abilities"][ability]["mod"]
+    if skill in state["pc"]["proficient"]:
+        modifier += state["pc"]["prof_bonus"]
+    return modifier
+
+
+def effective_dc(state: dict, action: dict) -> int:
+    dc = int(action.get("dc", 12))
+    for mod in action.get("dc_mod_if", []):
+        requirement = mod.get("requires") or ({"flag": mod["flag"]} if "flag" in mod else None)
+        if meets(state, requirement):
+            dc += int(mod.get("mod", 0))
+    return dc
+
+
+def _wants_advantage(state: dict, action: dict) -> bool:
+    if state.get("advantage_next"):
+        return True
+    return bool(action.get("advantage_if") and meets(state, action["advantage_if"]))
+
+
+def _roll_pair(advantage: bool) -> list[int]:
+    return [dice.roll_d20(), dice.roll_d20()] if advantage else [dice.roll_d20()]
+
+
+def _note_crit(state: dict, tier: str) -> bool:
+    """A Nat 20 buys a point of goodwill. Returns whether it did."""
+    if tier == "crit_success":
+        state["stats"]["crit_success"] += 1
+        if state["suspicion"] > 0:
+            state["suspicion"] -= 1
+            return True
+    elif tier == "crit_fail":
+        state["stats"]["crit_fail"] += 1
+    return False
+
+
+def make_check(state: dict, skill: str, base_dc: int, advantage: bool = False) -> dict:
+    if state.get("advantage_next"):
+        advantage = True
+        state["advantage_next"] = False
+    rolls = _roll_pair(advantage)
+    d20 = max(rolls)
+    modifier = skill_modifier(state, skill)
+    dc = base_dc + dc_adjustment(state)
+    total = d20 + modifier
+    tier = dice.tier_for(d20, total, dc)
+    return {
+        "kind": "check",
+        "skill": skill,
+        "d20": d20,
+        "rolls": rolls,
+        "mod": modifier,
+        "total": total,
+        "dc": dc,
+        "tier": tier,
+        "label": TIER_LABELS[tier],
+        "advantage": advantage,
+        "goodwill": _note_crit(state, tier),
+    }
+
+
+def _roll_damage(expression: str, crit: bool) -> int:
+    roll = dice.roll_expression(expression)
+    return roll["total"] + (sum(roll["rolls"]) if crit else 0)
+
+
+def make_attack_roll(state: dict, enemy: dict, damage: str, advantage: bool = False) -> dict:
+    if state.get("advantage_next"):
+        advantage = True
+        state["advantage_next"] = False
+    rolls = _roll_pair(advantage)
+    d20 = max(rolls)
+    modifier = skill_modifier(state, "Attack")
+    total = d20 + modifier
+    ac = int(enemy["combat"]["ac"])
+    hit = d20 == 20 or (d20 != 1 and total >= ac)
+    tier = "crit_success" if d20 == 20 else "crit_fail" if d20 == 1 else "success" if hit else "fail"
+    return {
+        "kind": "attack",
+        "skill": "Attack",
+        "enemy": enemy["name"],
+        "d20": d20,
+        "rolls": rolls,
+        "mod": modifier,
+        "total": total,
+        "dc": ac,
+        "vs": "AC",
+        "tier": tier,
+        "label": TIER_LABELS[tier],
+        "advantage": advantage,
+        "hit": hit,
+        "damage": _roll_damage(damage, tier == "crit_success") if hit else 0,
+        "goodwill": _note_crit(state, tier),
+    }
+
+
+# -------------------------------------------------------------------- effects
+
+def apply_effects(state: dict, content, effects) -> list[str]:
+    """Apply engine ops. Returns human-readable events for the log and the LLM."""
+    events = []
+    for effect in effects or []:
+        op = effect.get("op")
+        value = effect.get("value")
+        if op == "flag":
+            set_flag(state, value)
+        elif op == "suspicion":
+            before = state["suspicion"]
+            state["suspicion"] = max(0, min(10, before + int(value)))
+            events.append(f"Suspicion {state['suspicion'] - before:+d} (now {state['suspicion']}/10)")
+        elif op == "suspicion_set":
+            state["suspicion"] = max(0, min(10, int(value)))
+            events.append(f"Suspicion is now {state['suspicion']}/10")
+        elif op == "item":
+            qty = int(effect.get("qty", 1))
+            value = value or effect.get("id")
+            name = content.items.get(value, {}).get("name", value)
+            if qty > 0:
+                add_item(state, value, qty)
+                events.append(f"Gained {name} x{qty}")
+            else:
+                remove_item(state, value, -qty)
+                events.append(f"Lost {name}")
+        elif op == "hp":
+            before = state["pc"]["hp"]
+            state["pc"]["hp"] = max(0, min(state["pc"]["max_hp"], before + int(value)))
+            events.append(f"HP {state['pc']['hp'] - before:+d} (now {state['pc']['hp']}/{state['pc']['max_hp']})")
+        elif op == "beat":
+            advance_beat(state, content, value)
+        elif op == "tikkie":
+            state["tikkies"] += 1
+            state["stats"]["tikkies"] += 1
+            state["tikkie_total"] = round(state["tikkie_total"] + float(value), 2)
+            events.append(f"Tikkie received: EUR {float(value):.2f} (total EUR {state['tikkie_total']:.2f})")
+        elif op == "ending":
+            state["ending"] = value
+            advance_beat(state, content, "ending")
+        elif op == "move":
+            move_to(state, content, value)
+            events.append(f"Moved to {content.scene(value)['name']}")
+        elif op == "combat_start":
+            start_combat(state, content, value)
+            events.append(f"Fight started: {content.npc(value)['name']}")
+        elif op == "advantage":
+            state["advantage_next"] = True
+            events.append("Advantage on your next check here")
+        elif op == "forced":
+            state["forced"] = value
+        elif op == "clear_forced":
+            state["forced"] = None
+        elif op == "phase":
+            state["phase"] = value
+        elif op == "stat":
+            key = value
+            state["stats"][key] = state["stats"].get(key, 0) + int(effect.get("amount", 1))
+        elif op == "note":
+            events.append(f"Note: {value}")
+    return events
+
+
+def advance_beat(state: dict, content, beat_id: str) -> None:
+    order = content.beats["order"]
+    if beat_id in order and order.index(beat_id) > order.index(state["beat"]):
+        state["beat"] = beat_id
+
+
+def current_act(state: dict, content) -> dict:
+    """Acts are a pacing and tone layer over the beats. Derived, never stored as truth."""
+    acts = content.beats.get("acts", [])
+    for act in acts:
+        if state["beat"] in act.get("beats", []):
+            return act
+    return acts[-1] if acts else {}
+
+
+def sync_act(state: dict, content) -> bool:
+    """Record the current act and drop an act card into the history when it changes."""
+    act = current_act(state, content)
+    previous = state.get("act")
+    state["act"] = act.get("id")
+    if previous is not None and previous != act.get("id"):
+        state["history"].append({
+            "turn": state["turn"],
+            "kind": "act",
+            "title": act.get("title", ""),
+            "text": act.get("card", ""),
+        })
+        return True
+    return False
+
+
+# ----------------------------------------------------------------- movement
+
+def move_to(state: dict, content, scene_id: str) -> dict:
+    scene = content.scene(scene_id)
+    state["scene"] = scene_id
+    state["combat"] = None
+    state["advantage_next"] = False
+    first = scene_id not in state["visited"]
+    events = []
+    if first:
+        state["visited"].append(scene_id)
+        events += apply_effects(state, content, scene.get("on_first_enter", []))
+    if scene.get("beat"):
+        advance_beat(state, content, scene["beat"])
+    forced = scene.get("enter_forced")
+    if forced and meets(state, scene.get("enter_forced_requires")):
+        state["forced"] = forced
+    else:
+        state["forced"] = None
+    tilly = maybe_place_tilly(state, scene)
+    return {"first": first, "events": events, "tilly": tilly}
+
+
+def maybe_place_tilly(state: dict, scene: dict):
+    """Tilly turns up in impossible spots, bored."""
+    state["tilly_spot"] = None
+    spots = [pin for pin in scene.get("pins", []) if pin.get("type") == "tilly_spot"]
+    if spots and dice.roll_int(1, 100) <= int(scene.get("tilly_chance", 0)):
+        spot = random.choice(spots)
+        state["tilly_spot"] = spot["id"]
+        return spot
+    return None
+
+
+def try_move(state: dict, content, pin_id: str) -> dict:
+    scene = content.scene(state["scene"])
+    pin = next((p for p in scene["pins"] if p["id"] == pin_id), None)
+    if pin is None or pin.get("type") != "exit":
+        raise RuleError("You can't go that way.")
+    if state.get("forced"):
+        raise RuleError("You're not going anywhere.")
+    if pin.get("requires") and not meets(state, pin.get("requires")):
+        return {"ok": False, "reason": pin.get("locked_text", "Not yet.")}
+    blocked = pin.get("blocked_by")
+    if blocked and meets(state, blocked.get("requires")):
+        info = move_to(state, content, blocked["redirect"])
+        return {"ok": True, "redirect": True, **_arrival(state, content, info)}
+    info = move_to(state, content, pin["to"])
+    return {"ok": True, **_arrival(state, content, info)}
+
+
+def _arrival(state: dict, content, info: dict) -> dict:
+    scene = content.scene(state["scene"])
+    text = scene["intro"] if info["first"] else scene.get("return", scene["intro"])
+    return {"first": info["first"], "text": text, "events": info["events"], "tilly": bool(info["tilly"])}
+
+
+# -------------------------------------------------------------------- combat
+
+def start_combat(state: dict, content, enemy_id: str) -> None:
+    enemy = content.npc(enemy_id)
+    spec = enemy["combat"]
+    state["combat"] = {
+        "enemy": enemy_id,
+        "name": enemy["name"],
+        "hp": spec["hp"],
+        "max_hp": spec["hp"],
+        "round": 1,
+    }
+
+
+def enemy_turn(state: dict, content) -> dict:
+    combat = state["combat"]
+    enemy = content.npc(combat["enemy"])
+    spec = enemy["combat"]
+    d20 = dice.roll_d20()
+    total = d20 + int(spec.get("attack_bonus", 3))
+    hit = d20 == 20 or (d20 != 1 and total >= state["pc"]["ac"])
+    damage = dice.roll_expression(spec["damage"])["total"] if hit else 0
+    if hit:
+        state["pc"]["hp"] = max(0, state["pc"]["hp"] - damage)
+    combat["round"] += 1
+    return {
+        "enemy": enemy["name"],
+        "move": spec.get("move_name", "attacks"),
+        "d20": d20,
+        "total": total,
+        "target": state["pc"]["ac"],
+        "hit": hit,
+        "damage": damage,
+    }
+
+
+def end_combat(state: dict, content, outcome: str):
+    """outcome is 'defeated' or 'yield'. Returns (text, events)."""
+    enemy = content.npc(state["combat"]["enemy"])
+    result = enemy["combat"].get(f"on_{outcome}", {})
+    state["combat"] = None
+    events = apply_effects(state, content, result.get("apply", []))
+    return format_text(result.get("text", ""), state, content, enemy=enemy["name"]), events
+
+
+def knocked_out(state: dict, content) -> str:
+    """HP 0 never ends a one-shot. The Patrol scrape you up and fine you."""
+    state["pc"]["hp"] = max(1, state["pc"]["max_hp"] // 4)
+    state["combat"] = None
+    state["suspicion"] = min(10, state["suspicion"] + 2)
+    set_flag(state, "knocked_out")
+    move_to(state, content, content.index.get("knockout_scene", "square"))
+    return content.fallbacks["generic"]["knocked_out"]
+
+
+# ------------------------------------------------------------------- actions
+
+def _combat_actions(state: dict, content) -> list[dict]:
+    if not state.get("combat"):
+        return []
+    enemy = content.npc(state["combat"]["enemy"])
+    spec = enemy["combat"]
+    actions = []
+    for template in content.common_actions.get("combat", []):
+        action = dict(template)
+        action["label"] = action["label"].replace("{enemy}", enemy["name"])
+        if action["id"] == "combat_intimidate":
+            action["dc"] = int(spec.get("morale_dc", 12))
+        elif action["id"] == "combat_flee":
+            action["dc"] = int(spec.get("pursuit_dc", 12))
+        actions.append(action)
+    return actions
+
+
+def action_visible(state: dict, action: dict) -> bool:
+    group = action.get("forced_group")
+    if state.get("forced"):
+        return group == state["forced"]
+    if group:
+        return False
+    if action.get("once") and has_flag(state, action["once"]):
+        return False
+    if action.get("requires") and not meets(state, action["requires"]):
+        return False
+    if action.get("hide_if") and meets(state, action["hide_if"]):
+        return False
+    if action.get("once_per_scene") and f"{action['id']}:{state['scene']}" in state["scene_uses"]:
+        return False
+    return True
+
+
+def available_actions(state: dict, content) -> list[dict]:
+    scene = content.scene(state["scene"])
+    candidates = list(scene.get("actions", [])) + _combat_actions(state, content)
+    candidates += content.common_actions.get("always", [])
+    return [action for action in candidates if action_visible(state, action)]
+
+
+def find_action(state: dict, content, action_id: str):
+    for action in available_actions(state, content):
+        if action["id"] == action_id:
+            return action
+    return None
+
+
+def pick_outcome(content, action: dict, tier: str) -> dict:
+    outcomes = action.get("outcomes") or {}
+    if tier in outcomes:
+        return outcomes[tier]
+    if tier == "crit_success" and "success" in outcomes:
+        return {**outcomes["success"], "crit": True}
+    if tier == "crit_fail" and "fail" in outcomes:
+        return {**outcomes["fail"], "crit": True}
+    skill_fallbacks = content.fallbacks.get(action.get("skill"), {})
+    text = skill_fallbacks.get(tier) or content.fallbacks["generic"].get(tier, "")
+    return {"text": text, "apply": DEFAULT_TIER_EFFECTS.get(tier, []), "fallback": True}
+
+
+def format_text(text: str, state: dict, content, enemy: str = "") -> str:
+    return (text or "").replace("{enemy}", enemy or "them").replace("{pc}", state["pc"]["name"])
+
+
+def _public_action(action: dict, text) -> dict:
+    return {
+        "id": action.get("id"),
+        "label": action.get("label", ""),
+        "skill": action.get("skill"),
+        "target": action.get("target"),
+        "raw": text,
+    }
+
+
+# ------------------------------------------------------------------ free text
+
+def heuristic_classify(text: str) -> dict:
+    lowered = text.lower()
+    for skill, words in FREE_TEXT_KEYWORDS:
+        if any(word in lowered for word in words):
+            return {"skill": skill, "target": "environment", "intent": "chat", "summary": text[:80]}
+    return {"skill": "None", "target": "environment", "intent": "chat", "summary": text[:80]}
+
+
+def _present_npcs(state: dict, scene: dict) -> list[str]:
+    present = []
+    for pin in scene.get("pins", []):
+        if pin.get("type") == "npc" and meets(state, pin.get("requires")) and not meets(state, pin.get("hide_if")):
+            present.append(pin["npc"])
+    if state.get("tilly_spot"):
+        present.append("tilly")
+    if state["suspicion"] >= 3 and scene.get("patrol_follows", True):
+        present.append("patrol")
+    if has_flag(state, "has_dog") and scene.get("dog_follows", True):
+        present.append("dog")
+    return present
+
+
+def classify_free_action(state: dict, content, llm, scene: dict, text: str) -> dict:
+    present = _present_npcs(state, scene)
+    verdict = llm.classify(text, present, scene["name"], content) if llm.online else None
+    if not verdict:
+        verdict = heuristic_classify(text)
+    skill = verdict.get("skill")
+    if skill not in SKILL_ABILITY:
+        skill = "None"
+    target = verdict.get("target") if verdict.get("target") in present else "environment"
+    summary = (verdict.get("summary") or text).strip()[:120]
+    base = {"id": "free", "label": summary, "target": target, "raw": text}
+
+    if state.get("combat"):
+        if skill in ("Attack", "Sleight of Hand"):
+            return {**base, "kind": "attack", "damage": "1d6+2"}
+        if skill in ("Intimidation", "Persuasion", "Deception"):
+            morale = int(content.npc(state["combat"]["enemy"])["combat"].get("morale_dc", 12))
+            return {**base, "kind": "check", "skill": "Intimidation", "treat_as": "combat_intimidate", "dc": morale}
+        if skill == "Stealth":
+            pursuit = int(content.npc(state["combat"]["enemy"])["combat"].get("pursuit_dc", 12))
+            return {**base, "kind": "check", "skill": "Stealth", "treat_as": "combat_flee", "dc": pursuit}
+        return {**base, "kind": "none"}
+
+    if skill == "Attack":
+        if target in scene.get("attackable", []):
+            return {**base, "kind": "event", "target": target, "text": scene.get("attack_text", ""),
+                    "apply": [{"op": "combat_start", "value": target}]}
+        return {**base, "kind": "none"}
+    if skill == "None":
+        return {**base, "kind": "none"}
+    free_dc = scene.get("free_dc", {})
+    return {
+        **base,
+        "kind": "check",
+        "skill": skill,
+        "dc": int(free_dc.get(skill, free_dc.get("default", 12))),
+        "outcomes": scene.get("free_outcomes", {}).get(skill) or {},
+    }
+
+
+# ---------------------------------------------------------------------- turns
+
+def resolve_turn(state: dict, content, llm, kind: str, action_id=None, text=None) -> dict:
+    """Resolve one player action deterministically and build the narrator payload."""
+    scene = content.scene(state["scene"])
+    state["turn"] += 1
+    events = []
+
+    if kind == "free":
+        action = classify_free_action(state, content, llm, scene, (text or "").strip())
+    else:
+        action = find_action(state, content, action_id)
+    if action is None:
+        raise RuleError("That isn't available right now.")
+
+    if action.get("consumes"):
+        consumed = action["consumes"]
+        remove_item(state, consumed["item"], int(consumed.get("qty", 1)))
+
+    roll = None
+    enemy_result = None
+    seed = ""
+    action_kind = action.get("kind", "check")
+
+    if action_kind == "event":
+        seed = format_text(action.get("text", ""), state, content)
+        events += apply_effects(state, content, action.get("apply", []))
+    elif action_kind == "attack":
+        if not state.get("combat"):
+            raise RuleError("There's nothing to hit.")
+        enemy = content.npc(state["combat"]["enemy"])
+        roll = make_attack_roll(state, enemy, action.get("damage", "1d6+2"), _wants_advantage(state, action))
+        if roll["hit"]:
+            state["combat"]["hp"] = max(0, state["combat"]["hp"] - roll["damage"])
+            events.append(f"{enemy['name']} takes {roll['damage']} damage ({state['combat']['hp']}/{state['combat']['max_hp']} HP)")
+        outcome = pick_outcome(content, action, roll["tier"])
+        seed = format_text(outcome.get("text", ""), state, content, enemy=enemy["name"])
+        events += apply_effects(state, content, outcome.get("apply", []))
+        if state["combat"]["hp"] <= 0:
+            text_after, end_events = end_combat(state, content, "defeated")
+            seed = f"{seed} {text_after}".strip()
+            events += end_events
+    elif action_kind == "none":
+        seed = ""
+    else:
+        base_dc = effective_dc(state, action)
+        roll = make_check(state, action["skill"], base_dc, _wants_advantage(state, action))
+        outcome = pick_outcome(content, action, roll["tier"])
+        seed = format_text(outcome.get("text", ""), state, content)
+        events += apply_effects(state, content, outcome.get("apply", []))
+        if state.get("combat"):
+            enemy = content.npc(state["combat"]["enemy"])
+            resolved = action.get("id") == "combat_intimidate" or action.get("treat_as") == "combat_intimidate"
+            fleeing = action.get("id") == "combat_flee" or action.get("treat_as") == "combat_flee"
+            if roll["tier"] in ("crit_success", "success", "partial") and resolved:
+                text_after, end_events = end_combat(state, content, "yield")
+                seed = f"{seed} {text_after}".strip()
+                events += end_events
+            elif roll["tier"] in ("crit_success", "success", "partial") and fleeing:
+                destination = enemy["combat"].get("flee_to", "square")
+                state["combat"] = None
+                move_to(state, content, destination)
+                events.append(f"You got away to {content.scene(destination)['name']}.")
+
+    if roll and roll.get("goodwill"):
+        events.append("Suspicion -1 (a Nat 20 buys goodwill)")
+
+    if action.get("once_per_scene"):
+        state["scene_uses"].append(f"{action['id']}:{state['scene']}")
+
+    if state.get("combat") and state["combat"]["hp"] > 0:
+        enemy_result = enemy_turn(state, content)
+        if enemy_result["hit"]:
+            events.append(f"{enemy_result['enemy']} hits you for {enemy_result['damage']} ({state['pc']['hp']}/{state['pc']['max_hp']} HP)")
+        else:
+            events.append(f"{enemy_result['enemy']} misses")
+        if state["pc"]["hp"] <= 0:
+            seed = f"{seed} {knocked_out(state, content)}".strip()
+            events.append("You were knocked out and woke up in the Square.")
+            enemy_result = None
+
+    result = {
+        "action": _public_action(action, text),
+        "roll": roll,
+        "enemy_turn": enemy_result,
+        "seed": seed,
+        "events": events,
+        "npc_lines": [],
+    }
+    result["moved_to"] = state["scene"] if state["scene"] != scene["id"] else None
+    settings = getattr(llm, "settings", {}) if llm else {}
+    result["messages"] = prompts.narrator_messages(settings, state, content, content.scene(state["scene"]), result)
+    return result
+
+
+def post_turn(state: dict, content) -> list[str]:
+    """Consequences that land after the narration: the Grinkle hearing."""
+    events = []
+    if state.get("phase") == "epilogue" or state.get("ending"):
+        return events
+    if state["suspicion"] >= 10 and not state.get("forced"):
+        scene = content.scene(state["scene"])
+        if state["scene"] != "square" and not scene.get("safe_from_hearing"):
+            move_to(state, content, "square")
+            events.append("The Cheer Patrol escorts you back to the Town Square.")
+        if state["scene"] == "square":
+            state["forced"] = "hearing"
+            events.append("Grinkle hearing convened.")
+    return events
+
+
+def finish_turn(state: dict, content, result: dict, narration: str, source: str, window: int = 3) -> list[str]:
+    state["history"].append({
+        "turn": state["turn"],
+        "kind": "narration",
+        "text": narration,
+        "action": result["action"].get("raw") or result["action"].get("label"),
+        "roll": result["roll"],
+        "enemy_turn": result["enemy_turn"],
+        "source": source,
+    })
+    push_narration(state, narration, window)
+    for event in result["events"]:
+        log(state, event)
+    extra = post_turn(state, content)
+    for event in extra:
+        log(state, event)
+    if result.get("moved_to") and state["scene"] == result["moved_to"]:
+        arrival = content.scene(result["moved_to"])
+        state["history"].append({
+            "turn": state["turn"],
+            "kind": "scene",
+            "scene": arrival["name"],
+            "text": arrival.get("intro", ""),
+        })
+    if extra:
+        scene = content.scene(state["scene"])
+        text = scene.get("forced_texts", {}).get(state.get("forced"), " ".join(extra))
+        state["history"].append({"turn": state["turn"], "kind": "system", "text": text})
+    sync_act(state, content)
+    return extra
+
+
+# -------------------------------------------------------------------- talking
+
+def _clammed(state: dict, npc: dict) -> bool:
+    return bool(npc.get("clam", True)) and state["suspicion"] >= 6
+
+
+def dialogue_options(state: dict, content, npc_id: str) -> dict:
+    npc = content.npc(npc_id)
+    clammed = _clammed(state, npc)
+    topics = []
+    if npc_id == "tilly":
+        topics = [{"id": "talk", "label": "Listen", "skill": None}]
+    else:
+        for topic in npc.get("topics", []):
+            if topic.get("info") and clammed:
+                continue
+            if topic.get("once") and has_flag(state, topic["once"]):
+                continue
+            if not meets(state, topic.get("requires")) or meets(state, topic.get("hide_if")):
+                continue
+            topics.append({
+                "id": topic["id"],
+                "label": topic["label"],
+                "skill": (topic.get("roll") or {}).get("skill"),
+            })
+    return {
+        "npc": {"id": npc_id, "name": npc["name"], "voice": npc.get("voice", "")},
+        "topics": topics,
+        "clammed": clammed,
+        "clam_line": npc.get("clam_line") if clammed else None,
+    }
+
+
+def tilly_entry(state: dict, content) -> dict:
+    chosen = None
+    for entry in content.secrets.get("tilly_lines", []):
+        if meets(state, entry.get("requires")):
+            chosen = entry
+    return chosen or {"lines": ["'Hi,' Tilly says, bored."]}
+
+
+def resolve_topic(state: dict, content, npc_id: str, topic_id: str) -> dict:
+    if state.get("forced"):
+        raise RuleError("Not now. The podium has the floor.")
+    npc = content.npc(npc_id)
+    if npc_id == "tilly":
+        entry = tilly_entry(state, content)
+        lines = entry["lines"]
+        events = apply_effects(state, content, entry.get("apply", []))
+        state["tilly_spot"] = None
+        state["history"].append({"turn": state["turn"], "kind": "npc", "speaker": npc["name"], "text": "\n".join(lines)})
+        for event in events:
+            log(state, event)
+        return {"npc": npc["name"], "lines": lines, "roll": None, "events": events}
+
+    topic = next((t for t in npc.get("topics", []) if t["id"] == topic_id), None)
+    if topic is None or not meets(state, topic.get("requires")) or (topic.get("hide_if") and meets(state, topic["hide_if"])):
+        raise RuleError("They have nothing to say about that.")
+    if topic.get("once") and has_flag(state, topic["once"]):
+        raise RuleError("Nothing more to add there.")
+    if topic.get("info") and _clammed(state, npc):
+        return {"npc": npc["name"], "lines": [npc.get("clam_line", "They have nothing to say.")], "roll": None, "events": [], "clammed": True}
+
+    roll = None
+    key = None
+    if topic.get("roll"):
+        roll_spec = topic["roll"]
+        base_dc = effective_dc(state, {**roll_spec, "dc_mod_if": topic.get("dc_mod_if", [])})
+        roll = make_check(state, roll_spec["skill"], base_dc, _wants_advantage(state, topic))
+        key = {"crit_success": "success", "success": "success", "partial": "partial", "fail": "fail", "crit_fail": "fail"}[roll["tier"]]
+
+    if key:
+        lines = topic.get(f"{key}_lines") or topic.get("lines")
+        effects = topic.get(f"{key}_apply", [])
+    else:
+        lines = topic.get("lines", [])
+        effects = topic.get("apply", [])
+    if lines is None:
+        lines = [content.fallbacks.get(roll["skill"], {}).get(roll["tier"], "They say nothing useful.")]
+        effects = []
+    state["turn"] += 1
+    events = apply_effects(state, content, effects)
+    if roll and roll.get("goodwill"):
+        events.append("Suspicion -1 (a Nat 20 buys goodwill)")
+    state["history"].append({
+        "turn": state["turn"],
+        "kind": "npc",
+        "speaker": npc["name"],
+        "text": "\n".join(lines),
+        "roll": roll,
+    })
+    for event in events:
+        log(state, event)
+    extra = post_turn(state, content)
+    sync_act(state, content)
+    return {"npc": npc["name"], "lines": lines, "roll": roll, "events": events + extra}
+
+
+# ---------------------------------------------------------------------- items
+
+def use_item(state: dict, content, item_id: str, use_id: str) -> dict:
+    if not has_item(state, item_id):
+        raise RuleError("You don't have that.")
+    item = content.items[item_id]
+    use = next((u for u in item.get("uses", []) if u["id"] == use_id), None)
+    if use is None:
+        raise RuleError("You can't use it that way.")
+    if use.get("damage") and state.get("combat"):
+        raise RuleError("Use the Throw action during a fight.")
+    remove_item(state, item_id, 1)
+    events = []
+    if "heal" in use:
+        heal = use["heal"]
+        amount = dice.roll_expression(heal)["total"] if "d" in str(heal) else int(heal)
+        before = state["pc"]["hp"]
+        state["pc"]["hp"] = min(state["pc"]["max_hp"], before + amount)
+        events.append(f"{item['name']}: +{state['pc']['hp'] - before} HP (now {state['pc']['hp']}/{state['pc']['max_hp']})")
+        if item_id == "cookie":
+            state["stats"]["cookies"] += 1
+    if use.get("effect") == "advantage":
+        state["advantage_next"] = True
+        events.append("Advantage on your next check here")
+    enemy_result = None
+    if state.get("combat"):
+        enemy_result = enemy_turn(state, content)
+        events.append(
+            f"{enemy_result['enemy']} hits you for {enemy_result['damage']}" if enemy_result["hit"] else f"{enemy_result['enemy']} misses"
+        )
+        if state["pc"]["hp"] <= 0:
+            events.append(knocked_out(state, content))
+            enemy_result = None
+    state["turn"] += 1
+    text = format_text(use.get("text", ""), state, content)
+    state["history"].append({"turn": state["turn"], "kind": "system", "text": text, "enemy_turn": enemy_result})
+    for event in events:
+        log(state, event)
+    extra = post_turn(state, content)
+    sync_act(state, content)
+    return {"text": text, "events": events + extra, "enemy_turn": enemy_result}
+
+
+# ---------------------------------------------------------------------- props
+
+def resolve_prop(state: dict, content, pin_id: str) -> dict:
+    """Clickable scenery. May carry one-shot effects (the pepernoten bowl)."""
+    scene = content.scene(state["scene"])
+    prop = (scene.get("props") or {}).get(pin_id)
+    if prop is None:
+        raise RuleError("There's nothing there.")
+    if state.get("forced"):
+        raise RuleError("Not now.")
+    once = prop.get("once")
+    if once and has_flag(state, once):
+        return {"text": prop.get("after", prop.get("text", "")), "events": [], "already": True}
+    events = apply_effects(state, content, prop.get("apply", []))
+    if once:
+        set_flag(state, once)
+    for event in events:
+        log(state, event)
+    state["history"].append({"turn": state["turn"], "kind": "prop", "text": prop.get("text", "")})
+    return {"text": prop.get("text", ""), "events": events, "already": False}

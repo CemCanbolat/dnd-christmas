@@ -1,0 +1,521 @@
+{
+  "id": "square",
+  "name": "Hoo-ville Town Square",
+  "background": "square",
+  "beat": "arrival",
+  "mood": "Mandatory cheer at maximum volume. The tree leans. The carolers don't blink. The cocoa stand is just a cocoa stand.",
+  "intro": "Hoo-ville Town Square, eleven days before the Big Night. The tree is nine stories of green plastic leaning fifteen degrees to the left. Carolers stand in a semicircle singing with their eyes very wide, and nobody has blinked since you got off the tram. At the far side a woman in a wool hat tends a cocoa stand, and the line for it is longer than the line for the Mayor's podium.",
+  "return": "Back in the Square. The carolers have not blinked. The tree leans. The cocoa stand is still open.",
+  "pc_xy": [
+    44,
+    170
+  ],
+  "patrol_xy": [
+    300,
+    168
+  ],
+  "dog_xy": [
+    60,
+    174
+  ],
+  "tilly_chance": 35,
+  "enter_forced": "hearing",
+  "enter_forced_requires": {
+    "suspicion_above": 9
+  },
+  "forced_texts": {
+    "hearing": "The Cheer Patrol forms a semicircle around you, which is the town's favorite shape. The Mayor takes the podium. 'This is a Grinkle hearing,' she announces, delighted. 'It's like a zoning hearing, but for a person.' Two Hoos hold up a green felt suit in your size."
+  },
+  "pins": [
+    {
+      "id": "mayor",
+      "type": "npc",
+      "npc": "mayor",
+      "x": 236,
+      "y": 122,
+      "label": "Mayor Carol Sington"
+    },
+    {
+      "id": "hilda",
+      "type": "npc",
+      "npc": "hilda",
+      "x": 166,
+      "y": 131,
+      "label": "Hilda (cocoa stand)"
+    },
+    {
+      "id": "carolers",
+      "type": "prop",
+      "x": 72,
+      "y": 122,
+      "label": "Carolers (unblinking)"
+    },
+    {
+      "id": "tree",
+      "type": "prop",
+      "x": 128,
+      "y": 100,
+      "label": "The Tree (plastic, crooked)"
+    },
+    {
+      "id": "checkpoint",
+      "type": "prop",
+      "x": 190,
+      "y": 132,
+      "label": "Smile Checkpoint"
+    },
+    {
+      "id": "notice",
+      "type": "prop",
+      "x": 294,
+      "y": 112,
+      "label": "Notice board"
+    },
+    {
+      "id": "exit_tavern",
+      "type": "exit",
+      "to": "tavern",
+      "x": 14,
+      "y": 128,
+      "label": "The Tinsel & Tonic"
+    },
+    {
+      "id": "exit_council",
+      "type": "exit",
+      "to": "council",
+      "x": 306,
+      "y": 130,
+      "label": "Council Hall / Toy Works"
+    },
+    {
+      "id": "exit_barn",
+      "type": "exit",
+      "to": "barn",
+      "x": 272,
+      "y": 52,
+      "label": "Mount Crumpit Trail"
+    },
+    {
+      "id": "tilly_spot",
+      "type": "tilly_spot",
+      "x": 150,
+      "y": 92,
+      "label": "Tilly (on the tree)"
+    }
+  ],
+  "props": {
+    "carolers": {
+      "text": "You watch the carolers for a full verse. They're singing Deck the Halls in perfect unison and breathing through their noses in unison too. One of them mouths 'smile' at you without breaking the melody."
+    },
+    "tree": {
+      "text": "The tree is plastic. The lights are plastic. The star is a repurposed traffic cone. The plaque says DONATED BY THE COUNCIL, IN THE SPIRIT OF NOT SPENDING MONEY ON A REAL ONE."
+    },
+    "checkpoint": {
+      "text": "A folding table with a laminated smile chart from 1 (Frowning, Naughty) to 10 (Zoning Application Approved). The attendant stamps a Hoo's hand and slowly caps the stamp."
+    },
+    "notice": {
+      "text": "NOTICE: The Grinkle is at a conference. Notices about this notice will be treated as flyers. Cheer Council. Below it: TOY WORKS IS HIRING. MUST BE OK WITH FLOUR AND RAIN."
+    }
+  },
+  "actions": [
+    {
+      "id": "smile_checkpoint",
+      "label": "Smile for the checkpoint",
+      "kind": "check",
+      "skill": "Deception",
+      "dc": 9,
+      "once": "smiled_at_checkpoint",
+      "outcomes": {
+        "crit_success": {
+          "text": "You smile. The attendant holds the chart up next to your face, compares, and gives you a ten. The line behind you applauds quietly, the way people applaud a bus that came on time.",
+          "apply": [
+            {
+              "op": "suspicion",
+              "value": -1
+            }
+          ]
+        },
+        "success": {
+          "text": "You smile. The attendant checks it against the chart, nods, and stamps your hand. 'Have a compliant day.'",
+          "apply": [
+            {
+              "op": "suspicion",
+              "value": -1
+            }
+          ]
+        },
+        "partial": {
+          "text": "The attendant studies your smile for too long, then stamps you anyway and writes something down. 'We'll be doing random re-checks,' she says, to the whole square.",
+          "apply": [
+            {
+              "op": "suspicion",
+              "value": 1
+            }
+          ]
+        },
+        "fail": {
+          "text": "'That's a four,' the attendant says, loudly. 'Borderline Grinkle-adjacent.' She stamps a red F on your hand in ink that will never come off.",
+          "apply": [
+            {
+              "op": "suspicion",
+              "value": 1
+            }
+          ]
+        },
+        "crit_fail": {
+          "text": "You smile so hard something in your neck clicks and the attendant recoils, knocking over the smile chart. Two carolers stop singing. The square goes quiet enough to hear the tree creak. 'Everyone remain calm,' the attendant says into her radio.",
+          "apply": [
+            {
+              "op": "suspicion",
+              "value": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "listen_carolers",
+      "label": "Listen to the carolers properly",
+      "kind": "check",
+      "skill": "Insight",
+      "dc": 10,
+      "once": "heard_carolers",
+      "outcomes": {
+        "success": {
+          "text": "Under the harmonies, the carolers are breathing in a pattern: four in, four out, like a machine keeping time. The soprano's eyes flick to the Mayor's podium after every line, checking for permission to continue.",
+          "apply": [
+            {
+              "op": "flag",
+              "value": "carolers_take_cues"
+            }
+          ]
+        },
+        "partial": {
+          "text": "You catch the soprano glancing at the podium mid-line. She catches you catching her and sings the next verse directly at your face, an inch closer than the last.",
+          "apply": [
+            {
+              "op": "suspicion",
+              "value": 1
+            }
+          ]
+        },
+        "fail": {
+          "text": "You listen for a full verse and learn only that the bass has a whistle in his throat and the soprano knows the words naughty and list in every carol. Which, to be fair, she does."
+        },
+        "crit_fail": {
+          "text": "You lean in to listen and the whole semicircle pivots to face you without missing a note. They perform the rest of Joy to the World at you personally. A passing Hoo takes a photo.",
+          "apply": [
+            {
+              "op": "suspicion",
+              "value": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "hearing_plead",
+      "label": "Plead your case (Persuasion)",
+      "forced_group": "hearing",
+      "kind": "check",
+      "skill": "Persuasion",
+      "dc": 14,
+      "outcomes": {
+        "crit_success": {
+          "text": "You explain yourself so clearly that the Mayor has to sit down. 'Provisional,' she decides, and the Patrol lowers their candy-cane batons by a full inch. 'Person of Interest. It's a promotion from Grinkle. Don't make it a demotion.'",
+          "apply": [
+            {
+              "op": "suspicion_set",
+              "value": 5
+            },
+            {
+              "op": "clear_forced"
+            },
+            {
+              "op": "flag",
+              "value": "survived_hearing"
+            }
+          ]
+        },
+        "success": {
+          "text": "'Provisional,' the Mayor decides, and the Patrol lowers their candy-cane batons by an inch. 'You're a Person of Interest now. It's a promotion from Grinkle. Don't make it a demotion.'",
+          "apply": [
+            {
+              "op": "suspicion_set",
+              "value": 6
+            },
+            {
+              "op": "clear_forced"
+            },
+            {
+              "op": "flag",
+              "value": "survived_hearing"
+            }
+          ]
+        },
+        "partial": {
+          "text": "She lets you go with a warning, a citation, and a smile that arrives a second before the rest of her face. 'Provisionally provisional,' she says, which is somehow a legal category here.",
+          "apply": [
+            {
+              "op": "suspicion_set",
+              "value": 8
+            },
+            {
+              "op": "clear_forced"
+            },
+            {
+              "op": "flag",
+              "value": "survived_hearing"
+            }
+          ]
+        },
+        "fail": {
+          "text": "'The Bureau sends its best,' the Mayor says, 'and its best smiles like that.' She signs the certificate. The green felt suit is surprisingly soft.",
+          "apply": [
+            {
+              "op": "ending",
+              "value": "grinkled"
+            },
+            {
+              "op": "clear_forced"
+            },
+            {
+              "op": "phase",
+              "value": "epilogue"
+            }
+          ]
+        },
+        "crit_fail": {
+          "text": "You plead so badly that the Patrol asks if you need to sit down, and then, when you do, certifies you at chair-height. The Mayor takes a photo with you. It's in the newsletter by the time you reach the curb.",
+          "apply": [
+            {
+              "op": "ending",
+              "value": "grinkled"
+            },
+            {
+              "op": "clear_forced"
+            },
+            {
+              "op": "phase",
+              "value": "epilogue"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "hearing_bribe",
+      "label": "Blame it all on Brad (Deception)",
+      "forced_group": "hearing",
+      "kind": "check",
+      "skill": "Deception",
+      "dc": 12,
+      "requires": {
+        "flag": "knows_brad_is_fake"
+      },
+      "outcomes": {
+        "crit_success": {
+          "text": "You lay out Brad's eleven-day reign of error with dates. The Mayor listens with the expression of a woman doing math about liability. 'Brad,' she says, at last, like a word she's just learned. 'Release the auditor.'",
+          "apply": [
+            {
+              "op": "suspicion_set",
+              "value": 4
+            },
+            {
+              "op": "clear_forced"
+            },
+            {
+              "op": "flag",
+              "value": "survived_hearing"
+            }
+          ]
+        },
+        "success": {
+          "text": "You lay out Brad's eleven-day reign of error with dates. The Mayor listens with the expression of a woman doing math about liability. 'Release the auditor,' she says. 'Find Brad.'",
+          "apply": [
+            {
+              "op": "suspicion_set",
+              "value": 6
+            },
+            {
+              "op": "clear_forced"
+            },
+            {
+              "op": "flag",
+              "value": "survived_hearing"
+            }
+          ]
+        },
+        "partial": {
+          "text": "The Mayor believes you enough to let you go and not enough to stop watching. 'If Brad's the problem,' she says, 'you'll fix Brad. By tonight. Or you're both the problem.'",
+          "apply": [
+            {
+              "op": "suspicion_set",
+              "value": 8
+            },
+            {
+              "op": "clear_forced"
+            },
+            {
+              "op": "flag",
+              "value": "survived_hearing"
+            }
+          ]
+        },
+        "fail": {
+          "text": "'Blaming the replacement,' the Mayor says, shaking her head. 'That's exactly what a Grinkle would say.' She signs. The Patrol hums the anthem.",
+          "apply": [
+            {
+              "op": "ending",
+              "value": "grinkled"
+            },
+            {
+              "op": "clear_forced"
+            },
+            {
+              "op": "phase",
+              "value": "epilogue"
+            }
+          ]
+        },
+        "crit_fail": {
+          "text": "You say the word Brad with a wobble that the entire square hears as a confession. The Mayor doesn't even sit down to sign.",
+          "apply": [
+            {
+              "op": "ending",
+              "value": "grinkled"
+            },
+            {
+              "op": "clear_forced"
+            },
+            {
+              "op": "phase",
+              "value": "epilogue"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "hearing_cookie",
+      "label": "Offer the Patrol a cookie (Persuasion)",
+      "forced_group": "hearing",
+      "kind": "check",
+      "skill": "Persuasion",
+      "dc": 10,
+      "consumes": {
+        "item": "cookie",
+        "qty": 1
+      },
+      "requires": {
+        "item": "cookie"
+      },
+      "outcomes": {
+        "crit_success": {
+          "text": "The Patrol takes the cookie, splits it with ceremonial precision, and finds it compliant. 'We can't certify someone who bakes,' the tall one says. The Mayor, outnumbered by dessert, agrees.",
+          "apply": [
+            {
+              "op": "suspicion_set",
+              "value": 5
+            },
+            {
+              "op": "clear_forced"
+            },
+            {
+              "op": "flag",
+              "value": "survived_hearing"
+            }
+          ]
+        },
+        "success": {
+          "text": "The Patrol takes the cookie and shares it. 'We can't certify someone who bakes,' the tall one says, and the Mayor, outnumbered by dessert, lets you go.",
+          "apply": [
+            {
+              "op": "suspicion_set",
+              "value": 6
+            },
+            {
+              "op": "clear_forced"
+            },
+            {
+              "op": "flag",
+              "value": "survived_hearing"
+            }
+          ]
+        },
+        "partial": {
+          "text": "The Patrol eats the cookie and lets you go, but the Mayor writes 'BRIBERY (COOKIE)' on your file in a hand that lingers.",
+          "apply": [
+            {
+              "op": "suspicion_set",
+              "value": 8
+            },
+            {
+              "op": "clear_forced"
+            },
+            {
+              "op": "flag",
+              "value": "survived_hearing"
+            }
+          ]
+        },
+        "fail": {
+          "text": "'A cookie,' the Mayor says. 'You're offering the Cheer Patrol a cookie.' The Patrol looks at the cookie, then at her, then takes the cookie anyway. It doesn't help you.",
+          "apply": [
+            {
+              "op": "ending",
+              "value": "grinkled"
+            },
+            {
+              "op": "clear_forced"
+            },
+            {
+              "op": "phase",
+              "value": "epilogue"
+            }
+          ]
+        },
+        "crit_fail": {
+          "text": "The cookie is stale. It bounces off the podium. The Patrol is so offended by the quality of the bribe that they certify you on principle.",
+          "apply": [
+            {
+              "op": "ending",
+              "value": "grinkled"
+            },
+            {
+              "op": "clear_forced"
+            },
+            {
+              "op": "phase",
+              "value": "epilogue"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "hearing_confess",
+      "label": "Confess everything",
+      "forced_group": "hearing",
+      "kind": "event",
+      "text": "You confess to everything, including things you didn't do, because the microphone was there and it felt rude not to. The Mayor shakes your hand with both of hers. 'So refreshing,' she says, signing. The suit fits.",
+      "apply": [
+        {
+          "op": "ending",
+          "value": "grinkled"
+        },
+        {
+          "op": "clear_forced"
+        },
+        {
+          "op": "phase",
+          "value": "epilogue"
+        }
+      ]
+    }
+  ],
+  "free_dc": {
+    "default": 11
+  },
+  "free_outcomes": {}
+}

@@ -1,0 +1,51 @@
+{
+  "generic": {
+    "success": "It works. Cleanly, even. The town doesn't know what to do with that, so it watches.",
+    "partial": "You get what you wanted, and something small and petty gets you back for it. A Hoo notices. A Hoo always notices.",
+    "fail": "It doesn't work, and the way it doesn't work is public.",
+    "crit_fail": "It goes so badly that a caroler stops singing to watch. That's how you know.",
+    "knocked_out": "The Cheer Patrol scrape you off the ground with the efficiency of people who do this weekly. You wake up in the Square with a citation for bleeding on public property and a lollipop that says SMILE."
+  },
+  "Deception": {
+    "success": "The lie lands. They nod. They believe you. You feel the specific warmth of a falsified document that's been accepted.",
+    "partial": "They believe you, mostly, and ask a follow-up question you don't have a form for.",
+    "fail": "They don't believe you. They don't say so. They just stop moving their mouth when they smile.",
+    "crit_fail": "You lie so badly that a passing caroler harmonizes with the sound of your voice cracking."
+  },
+  "Persuasion": {
+    "success": "You ask like a person, and they answer like one. It's the most normal thing that's happened all day.",
+    "partial": "They give you what you asked for, and a lecture you didn't.",
+    "fail": "'No,' they say, and then, worse, they explain why, at length.",
+    "crit_fail": "You ask nicely. You ask so nicely that two Hoos start crying, and none of it helps."
+  },
+  "Intimidation": {
+    "success": "You raise the clipboard. Whatever they expected, it wasn't the clipboard. They fold.",
+    "partial": "They flinch, which is almost respect, and then they remember they're supposed to report this.",
+    "fail": "You try to look threatening. You look like a form that's been left out in the rain.",
+    "crit_fail": "You attempt menace and produce a sound like a balloon deflating. Children laugh. Tilly doesn't, which is worse."
+  },
+  "Investigation": {
+    "success": "You find it. Whatever it was, it was filed under the wrong thing, because everything here is.",
+    "partial": "You find it, and you find the person who didn't want you to, watching you find it.",
+    "fail": "You find a peanut, a rubber band, and a sticker that says SMILE, IT'S THE LAW.",
+    "crit_fail": "You knock something over. It makes a noise like a filing cabinet giving birth. Everyone looks."
+  },
+  "Insight": {
+    "success": "You read them like a form. Line 4 is a lie. The signature is the Mayor's.",
+    "partial": "You read them, and they read you reading them, and now you both know.",
+    "fail": "They're a closed book. A closed book that's smiling at you. Badly.",
+    "crit_fail": "You stare meaningfully into the middle distance and learn only that you're tired."
+  },
+  "Stealth": {
+    "success": "You move like a rumor. Nobody sees you. The carolers sing on, blind and proud.",
+    "partial": "You're not seen, but you're heard, and someone is now looking in your direction with the patience of a person paid by the hour.",
+    "fail": "A caroler stops mid-note. That's the alarm. That's the whole alarm, and it works.",
+    "crit_fail": "You step on the one thing in Hoo-ville that squeaks. It squeaks in the key of the anthem."
+  },
+  "Sleight of Hand": {
+    "success": "Your fingers do the paperwork and nobody signs off on it. It's yours.",
+    "partial": "You get it. You also get seen by someone who decides, for now, to be interested from a distance.",
+    "fail": "Your fingers get the wrong thing, which is a paperclip, which, fine.",
+    "crit_fail": "You fumble it in front of everyone. It rolls. Everyone watches it roll. Tilly looks up."
+  }
+}

@@ -1,0 +1,327 @@
+{
+  "id": "barn",
+  "name": "Reindeer Barn (Mount Crumpit Trail)",
+  "background": "barn",
+  "beat": "trail",
+  "mood": "Heat, hay, and an animal that knows it's better than you. The trail switchbacks up to a shack the size of a lie.",
+  "intro": "The barn sits at the foot of Mount Crumpit with its big door open to the trail, which switchbacks up to a shack the size of a lie. Inside: hay, heat, and the smell of an animal that knows it's better than you. A reindeer with the face of a nightclub bouncer stands in the middle stall with a key on his collar and the posture of someone who has never once been told no. A small scruffy dog is tied to a post, watching the door.",
+  "return": "Back in the barn. Prancer is exactly where you left him, which he'd tell you is a matter of discipline.",
+  "pc_xy": [
+    40,
+    170
+  ],
+  "patrol_xy": [
+    300,
+    168
+  ],
+  "dog_xy": [
+    62,
+    172
+  ],
+  "tilly_chance": 45,
+  "attackable": [
+    "prancer"
+  ],
+  "attack_text": "You square up against a reindeer. Somewhere, a risk-assessment form turns in its file.",
+  "pins": [
+    {
+      "id": "prancer",
+      "type": "npc",
+      "npc": "prancer",
+      "x": 180,
+      "y": 124,
+      "label": "Prancer (lead reindeer)"
+    },
+    {
+      "id": "dog",
+      "type": "npc",
+      "npc": "dog",
+      "x": 96,
+      "y": 134,
+      "label": "A scruffy dog (tied)",
+      "hide_if": {
+        "flag": "has_dog"
+      }
+    },
+    {
+      "id": "exit_square",
+      "type": "exit",
+      "to": "square",
+      "x": 14,
+      "y": 128,
+      "label": "Down the trail to the Square"
+    },
+    {
+      "id": "exit_hideout",
+      "type": "exit",
+      "to": "hideout",
+      "x": 296,
+      "y": 60,
+      "label": "Up to the Crumpit shack",
+      "blocked_by": {
+        "requires": {
+          "not_flag": "brad_resolved"
+        },
+        "redirect": "standoff"
+      }
+    },
+    {
+      "id": "tilly_spot",
+      "type": "tilly_spot",
+      "x": 250,
+      "y": 80,
+      "label": "Tilly (in the hayloft)"
+    }
+  ],
+  "props": {},
+  "actions": [
+    {
+      "id": "untie_dog",
+      "label": "Untie the dog",
+      "kind": "check",
+      "skill": "Sleight of Hand",
+      "dc": 11,
+      "advantage_if": {
+        "flag": "prancer_dog_ok"
+      },
+      "hide_if": {
+        "flag": "has_dog"
+      },
+      "outcomes": {
+        "success": {
+          "text": "The knot is a slipknot held together by the dog's politeness. He stands up, shakes, and looks at you like you're the first thing that's made sense all year. He does not look back at the post.",
+          "apply": [
+            {
+              "op": "flag",
+              "value": "has_dog"
+            },
+            {
+              "op": "flag",
+              "value": "knows_dog_is_nicks"
+            }
+          ]
+        },
+        "partial": {
+          "text": "You get the knot, and Prancer watches you do it with the cold interest of a creature making a list. 'That's the Grinkle's dog,' he says. 'He'll want it back. He won't thank you. He never thanked me either.'",
+          "apply": [
+            {
+              "op": "flag",
+              "value": "has_dog"
+            },
+            {
+              "op": "flag",
+              "value": "knows_dog_is_nicks"
+            }
+          ]
+        },
+        "fail": {
+          "text": "The dog looks at the knot, looks at you, and lies back down. He's been tied up longer than you've been an auditor, and he's better at it."
+        },
+        "crit_fail": {
+          "text": "You pull the wrong end. The dog slides across the hay like a hoover. Prancer laughs. It's a horrible sound, like a chair dragging across a gymnasium."
+        }
+      }
+    },
+    {
+      "id": "prancer_steal_key",
+      "label": "Lift the key off Prancer's collar",
+      "kind": "check",
+      "skill": "Sleight of Hand",
+      "dc": 13,
+      "hide_if": {
+        "flag": "has_key"
+      },
+      "outcomes": {
+        "success": {
+          "text": "You scratch his ear with one hand and free the key with the other. He leans into the scratch. He never knows. He'd die if he knew.",
+          "apply": [
+            {
+              "op": "flag",
+              "value": "has_key"
+            }
+          ]
+        },
+        "partial": {
+          "text": "You get the key. He gets a mouthful of your coat, and, incidentally, your wrist. He spits both out, unhurt, and now he's watching you with one eye. Always one eye.",
+          "apply": [
+            {
+              "op": "flag",
+              "value": "has_key"
+            },
+            {
+              "op": "hp",
+              "value": -1
+            }
+          ]
+        },
+        "fail": {
+          "text": "Prancer turns his head exactly as your fingers arrive. 'No,' he says. Just that. It's the most confident word you've ever heard."
+        },
+        "crit_fail": {
+          "text": "He sneezes on your hand. The key swings. You catch nothing. From the hayloft, someone very small says 'nice.'"
+        }
+      }
+    },
+    {
+      "id": "prancer_ask",
+      "label": "Ask Prancer for the key",
+      "kind": "check",
+      "skill": "Persuasion",
+      "dc": 12,
+      "hide_if": {
+        "flag": "has_key"
+      },
+      "outcomes": {
+        "success": {
+          "text": "'Fine,' Prancer says, bored. 'Take it. He's up there in a bathrobe watching cooking shows. Tell him I said his heart is three sizes too small. He loves that.' He lowers his head so you can reach.",
+          "apply": [
+            {
+              "op": "flag",
+              "value": "has_key"
+            },
+            {
+              "op": "flag",
+              "value": "knows_hideout_location"
+            }
+          ]
+        },
+        "partial": {
+          "text": "He agrees, but loudly, so the whole barn knows. 'THE AUDITOR IS GOING UP THE MOUNTAIN TO SEE THE GRINKLE. EVERYONE HEAR THAT? GREAT.' Somewhere, a stable hand writes it down.",
+          "apply": [
+            {
+              "op": "flag",
+              "value": "has_key"
+            },
+            {
+              "op": "flag",
+              "value": "knows_hideout_location"
+            },
+            {
+              "op": "suspicion",
+              "value": 1
+            }
+          ]
+        },
+        "fail": {
+          "text": "'No,' Prancer says, chewing. 'The dog asked nicer, and the dog can't talk.'"
+        },
+        "crit_fail": {
+          "text": "Prancer looks at you for a long time. Then he turns around completely, which for a reindeer is the rudest thing it's possible to do."
+        }
+      }
+    },
+    {
+      "id": "prancer_intimidate",
+      "label": "Stare him down",
+      "kind": "check",
+      "skill": "Intimidation",
+      "dc": 13,
+      "hide_if": {
+        "flag": "has_key"
+      },
+      "outcomes": {
+        "success": {
+          "text": "You produce the clipboard. Something about it, maybe the way it catches the light, reaches whatever part of a reindeer cares about consequences. He lowers his head. The key swings free.",
+          "apply": [
+            {
+              "op": "flag",
+              "value": "has_key"
+            }
+          ]
+        },
+        "partial": {
+          "text": "He gives up the key, and then headbutts you, once, not hard, just so the record shows he didn't want to.",
+          "apply": [
+            {
+              "op": "flag",
+              "value": "has_key"
+            },
+            {
+              "op": "hp",
+              "value": -2
+            }
+          ]
+        },
+        "fail": {
+          "text": "Prancer stares back. You have stared at accountants. He has stared into the abyss, and the abyss blinked."
+        },
+        "crit_fail": {
+          "text": "He steps on your foot. All of it. Then he smiles, and you realize reindeer can't smile, and this one is doing it anyway.",
+          "apply": [
+            {
+              "op": "hp",
+              "value": -2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "prancer_fight",
+      "label": "Fight Prancer for the key",
+      "kind": "event",
+      "hide_if": {
+        "flag": "has_key"
+      },
+      "text": "You square up against a reindeer. Somewhere, a risk-assessment form turns in its file.",
+      "apply": [
+        {
+          "op": "combat_start",
+          "value": "prancer"
+        }
+      ]
+    },
+    {
+      "id": "search_barn",
+      "label": "Search the stalls",
+      "kind": "check",
+      "skill": "Investigation",
+      "dc": 10,
+      "once": "searched_barn",
+      "outcomes": {
+        "success": {
+          "text": "Tacked to a beam: a Council work order. RE: Relocation of Grinkle's dog (Knuffel) to Barn 2, pending figurehead resolution. Reason: morale asset. Under it, a second sheet. RE: Grinkle. Do not visit the shack. He'll come back when the flour money clears. C.S.",
+          "apply": [
+            {
+              "op": "flag",
+              "value": "knows_hideout_location"
+            },
+            {
+              "op": "flag",
+              "value": "knows_dog_is_nicks"
+            }
+          ]
+        },
+        "partial": {
+          "text": "You find the work order about the dog. You also find a stable hand who finds you finding it, and who has a pencil.",
+          "apply": [
+            {
+              "op": "flag",
+              "value": "knows_dog_is_nicks"
+            },
+            {
+              "op": "suspicion",
+              "value": 1
+            }
+          ]
+        },
+        "fail": {
+          "text": "Hay, a horseshoe for an animal with no horses, and a calendar of reindeer pin-ups that you immediately wish you hadn't seen."
+        },
+        "crit_fail": {
+          "text": "You pull the wrong bale and a tower of hay comes down on you, gently, like the world's driest avalanche. Prancer doesn't look up. Tilly, from the loft, says 'huh.'",
+          "apply": [
+            {
+              "op": "hp",
+              "value": -1
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "free_dc": {
+    "default": 12
+  },
+  "free_outcomes": {}
+}

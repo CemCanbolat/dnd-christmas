@@ -1,0 +1,157 @@
+{
+  "id": "tavern",
+  "name": "The Tinsel & Tonic",
+  "background": "tavern",
+  "beat": "first_lead",
+  "mood": "A dive bar that gave up on cheer and settled for tonic. Pine disinfectant, old beer, a television with the sound off.",
+  "intro": "The Tinsel & Tonic smells like pine disinfectant and beer that has been poured with resentment. A rusty bicycle leans against the wall indoors, under a plaque. Behind the bar an elf the size of a fire hydrant is polishing a glass that was never clean. At the end of the bar, in a full red suit and hat, a man is drinking something amber and staring at himself in the bottle mirror.",
+  "return": "Back in the Tinsel & Tonic. The bicycle is still indoors. Vex is still polishing. Brad is still Santa.",
+  "pc_xy": [
+    40,
+    170
+  ],
+  "patrol_xy": [
+    300,
+    168
+  ],
+  "dog_xy": [
+    60,
+    174
+  ],
+  "tilly_chance": 30,
+  "pins": [
+    {
+      "id": "vex",
+      "type": "npc",
+      "npc": "vex",
+      "x": 150,
+      "y": 130,
+      "label": "Vex (bartender)"
+    },
+    {
+      "id": "brad",
+      "type": "npc",
+      "npc": "brad",
+      "x": 232,
+      "y": 126,
+      "label": "Brad ('the Grinkle')"
+    },
+    {
+      "id": "bowl",
+      "type": "prop",
+      "x": 112,
+      "y": 120,
+      "label": "Bowl of pepernoten"
+    },
+    {
+      "id": "bicycle",
+      "type": "prop",
+      "x": 272,
+      "y": 130,
+      "label": "Rusty bicycle (indoors)"
+    },
+    {
+      "id": "exit_square",
+      "type": "exit",
+      "to": "square",
+      "x": 14,
+      "y": 128,
+      "label": "Back to the Square"
+    },
+    {
+      "id": "tilly_spot",
+      "type": "tilly_spot",
+      "x": 196,
+      "y": 84,
+      "label": "Tilly (in the corner booth)"
+    }
+  ],
+  "props": {
+    "bowl": {
+      "once": "took_pepernoten",
+      "text": "A bowl of pepernoten sits under a sign reading FRESH SINCE 5 DECEMBER. The year has been scratched off. You take a bag; for stale spice, it weighs a lot.",
+      "after": "The bowl is empty now except for a sign reading FRESH SINCE 5 DECEMBER and a faint smell of 1994.",
+      "apply": [
+        {
+          "op": "item",
+          "id": "pepernoten",
+          "qty": 6
+        }
+      ]
+    },
+    "bicycle": {
+      "text": "A rusty bicycle leans against the wall. Indoors. The plaque says HISTORIC BICYCLE. PARKED OUTSIDE THE TINSEL & TONIC SINCE 1962. CURRENTLY INSIDE DUE TO WEATHER. Someone has written underneath: since 1994. The front wheel turns slowly when nobody is looking, which is the only honest thing in this town."
+    }
+  },
+  "actions": [
+    {
+      "id": "buy_round",
+      "label": "Buy the bar a round on the Bureau",
+      "kind": "event",
+      "once": "bought_round",
+      "text": "You put a round of Tinsel Tonic on the Bureau's expense form, 9-C: Morale. The bar cheers. Vex writes TAX DEDUCTIBLE on the receipt without being asked. For one shining moment, nobody in the room is watching you.",
+      "apply": [
+        {
+          "op": "suspicion",
+          "value": -2
+        },
+        {
+          "op": "flag",
+          "value": "bought_round"
+        }
+      ]
+    },
+    {
+      "id": "search_bar",
+      "label": "Search the bar top",
+      "kind": "check",
+      "skill": "Investigation",
+      "dc": 10,
+      "once": "searched_bar",
+      "outcomes": {
+        "success": {
+          "text": "Under a coaster you find a Council memo being used as a beer mat. RE: Figurehead contingency. Brad Kowalski, 44, mall experience, own suit. Starts Monday. DO NOT tell the Grinkle until the paperwork clears. It's signed by the Mayor in a pen that, judging by the ink, is older than Brad.",
+          "apply": [
+            {
+              "op": "flag",
+              "value": "knows_brad_is_fake"
+            },
+            {
+              "op": "flag",
+              "value": "knows_figurehead_missing"
+            }
+          ]
+        },
+        "partial": {
+          "text": "You find the memo. Brad leans over your shoulder to read it too, breathing amber. 'That's me,' he says, proud, and then reads the word contingency and stops being proud.",
+          "apply": [
+            {
+              "op": "flag",
+              "value": "knows_brad_is_fake"
+            },
+            {
+              "op": "suspicion",
+              "value": 1
+            }
+          ]
+        },
+        "fail": {
+          "text": "You find a peanut, a toothpick, and a coaster that says SMILE, IT'S THE LAW."
+        },
+        "crit_fail": {
+          "text": "You knock a bottle off the bar. It doesn't break. It bounces. Vex looks at the ceiling. 'Fourth one this month. They bounce now. Council switched suppliers.'",
+          "apply": [
+            {
+              "op": "suspicion",
+              "value": 1
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "free_dc": {
+    "default": 11
+  },
+  "free_outcomes": {}
+}

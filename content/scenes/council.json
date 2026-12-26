@@ -1,0 +1,391 @@
+{
+  "id": "council",
+  "name": "Council Hall Sublevel (The Toy Works)",
+  "background": "council",
+  "beat": "paper_trail",
+  "mood": "Fluorescent hum, indoor rain, filing cabinets like headstones, and a conveyor of white bags that everyone insists is flour.",
+  "enter_forced": "sneak",
+  "enter_forced_requires": {
+    "not_flag": "entered_council"
+  },
+  "intro": "The Toy Works sublevel is a windowless hallway lit by tubes that hum in a minor key. Filing cabinets line the walls in rows like headstones. At a metal desk under a sign reading COUNCIL CLERK. G. VAN DER PLAS. NO SMALL TALK, a thin man in a wet raincoat is stamping documents and staring at nothing. Further down, through a smeared window, an elf in a hairnet watches a conveyor of white paper bags labelled NORTH POLE BAKING FLOUR and does not blink. There is rain indoors. You decide not to ask.",
+  "return": "Back in the sublevel. It is still raining in here. Gerald is still stamping. The conveyor has not stopped.",
+  "pc_xy": [
+    40,
+    170
+  ],
+  "patrol_xy": [
+    300,
+    168
+  ],
+  "dog_xy": [
+    60,
+    174
+  ],
+  "tilly_chance": 45,
+  "forced_texts": {
+    "sneak": "A Patrol desk guards the stairwell. Two Hoos in red sashes are checking badges with the seriousness of people who have been told what badges are but not why."
+  },
+  "pins": [
+    {
+      "id": "gerald",
+      "type": "npc",
+      "npc": "gerald",
+      "x": 96,
+      "y": 124,
+      "label": "Gerald (Council Clerk)"
+    },
+    {
+      "id": "pip",
+      "type": "npc",
+      "npc": "pip",
+      "x": 214,
+      "y": 118,
+      "label": "Pip (foreman)"
+    },
+    {
+      "id": "cabinets",
+      "type": "prop",
+      "x": 160,
+      "y": 108,
+      "label": "Filing cabinets"
+    },
+    {
+      "id": "flour",
+      "type": "prop",
+      "x": 262,
+      "y": 112,
+      "label": "'Baking flour' line"
+    },
+    {
+      "id": "exit_square",
+      "type": "exit",
+      "to": "square",
+      "x": 14,
+      "y": 128,
+      "label": "Up to the Square"
+    },
+    {
+      "id": "tilly_spot",
+      "type": "tilly_spot",
+      "x": 178,
+      "y": 84,
+      "label": "Tilly (on top of a cabinet)"
+    }
+  ],
+  "props": {
+    "cabinets": {
+      "text": "The labels are a confession in manila. FIGUREHEAD PERSONNEL. FIGUREHEAD CONTINGENCY. FLOUR (BAKING). FLOUR (NOT BAKING).",
+      "apply": [
+        {
+          "op": "flag",
+          "value": "knows_resignation_exists"
+        }
+      ]
+    },
+    "flour": {
+      "text": "The bags are filled from a machine that has never seen wheat. Every elf on the line has the same white dust on their nose and the same expression of total, ecstatic focus. One is stacking with his eyes closed. 'Dry winter air,' says the foreman, unprompted.",
+      "apply": [
+        {
+          "op": "flag",
+          "value": "knows_pip_flour"
+        }
+      ]
+    }
+  },
+  "actions": [
+    {
+      "id": "sneak_stealth",
+      "label": "Slip past the Patrol desk (Stealth)",
+      "forced_group": "sneak",
+      "kind": "check",
+      "skill": "Stealth",
+      "dc": 11,
+      "outcomes": {
+        "success": {
+          "text": "You time your walk to the hum of the tubes and the rhythm of the stamping. The Patrol looks at your shoes, decides shoes are fine, and looks away. You are in.",
+          "apply": [
+            {
+              "op": "flag",
+              "value": "entered_council"
+            },
+            {
+              "op": "clear_forced"
+            }
+          ]
+        },
+        "partial": {
+          "text": "You're in, but the younger Patrol Hoo watched you the whole way and wrote down 'shoes.' You are in, with a file.",
+          "apply": [
+            {
+              "op": "flag",
+              "value": "entered_council"
+            },
+            {
+              "op": "clear_forced"
+            },
+            {
+              "op": "suspicion",
+              "value": 1
+            }
+          ]
+        },
+        "fail": {
+          "text": "'Badge,' says the Patrol Hoo. You show it. He looks at it for a long time, the way Gerald looks at the rain. Then he points up the stairs with his baton and holds the point.",
+          "apply": [
+            {
+              "op": "suspicion",
+              "value": 2
+            },
+            {
+              "op": "move",
+              "value": "square"
+            },
+            {
+              "op": "clear_forced"
+            }
+          ]
+        },
+        "crit_fail": {
+          "text": "You trip on the top step and slide down the entire staircase on your clipboard, which is the one thing it has ever been good for. The Patrol applauds. It's policy.",
+          "apply": [
+            {
+              "op": "suspicion",
+              "value": 2
+            },
+            {
+              "op": "move",
+              "value": "square"
+            },
+            {
+              "op": "clear_forced"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "sneak_badge",
+      "label": "Flash your badge like you belong here (Deception)",
+      "forced_group": "sneak",
+      "kind": "check",
+      "skill": "Deception",
+      "dc": 12,
+      "outcomes": {
+        "success": {
+          "text": "You hold the badge up and walk at the speed of a man who has always walked here. The Patrol Hoo nods at the badge. The badge does not nod back, but it doesn't have to.",
+          "apply": [
+            {
+              "op": "flag",
+              "value": "entered_council"
+            },
+            {
+              "op": "clear_forced"
+            }
+          ]
+        },
+        "partial": {
+          "text": "'Grade three,' the Patrol Hoo says, reading it slowly. 'They usually send a five.' He lets you through and writes down the number.",
+          "apply": [
+            {
+              "op": "flag",
+              "value": "entered_council"
+            },
+            {
+              "op": "clear_forced"
+            },
+            {
+              "op": "suspicion",
+              "value": 1
+            }
+          ]
+        },
+        "fail": {
+          "text": "The Patrol Hoo takes the badge, licks his thumb, and rubs it. Laminates come off on his thumb. He hands it back and points up the stairs.",
+          "apply": [
+            {
+              "op": "suspicion",
+              "value": 2
+            },
+            {
+              "op": "move",
+              "value": "square"
+            },
+            {
+              "op": "clear_forced"
+            }
+          ]
+        },
+        "crit_fail": {
+          "text": "You flash the badge with such confidence that it leaves your hand, skitters across the floor, and slides under Gerald's desk. Gerald looks at it, then at you, and sends you a Tikkie for 'storage.'",
+          "apply": [
+            {
+              "op": "suspicion",
+              "value": 2
+            },
+            {
+              "op": "tikkie",
+              "value": 1.5
+            },
+            {
+              "op": "move",
+              "value": "square"
+            },
+            {
+              "op": "clear_forced"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "sneak_wait",
+      "label": "Walk in behind a maintenance Hoo with a bucket",
+      "forced_group": "sneak",
+      "kind": "event",
+      "text": "You wait for the rain to get worse and walk in behind a maintenance Hoo with a bucket. Nobody stops you. Nobody helps you either. Gerald watches you the whole way and sends you a Tikkie for 'supervision.'",
+      "apply": [
+        {
+          "op": "flag",
+          "value": "entered_council"
+        },
+        {
+          "op": "clear_forced"
+        },
+        {
+          "op": "suspicion",
+          "value": 1
+        },
+        {
+          "op": "tikkie",
+          "value": 1.5
+        }
+      ]
+    },
+    {
+      "id": "steal_letter",
+      "label": "Pick Gerald's cabinet for the resignation letter",
+      "kind": "check",
+      "skill": "Sleight of Hand",
+      "dc": 12,
+      "requires": {
+        "flag": "knows_resignation_exists"
+      },
+      "hide_if": {
+        "flag": "has_letter"
+      },
+      "dc_mod_if": [
+        {
+          "flag": "gerald_allied",
+          "mod": -2
+        },
+        {
+          "flag": "pip_distracted",
+          "mod": -2
+        }
+      ],
+      "outcomes": {
+        "success": {
+          "text": "The lock is a suggestion. Inside, in a folder marked FIGUREHEAD PERSONNEL: a resignation letter, three weeks old, signed THE GRINKLE in handwriting far neater than the signature on the town's welcome sign.",
+          "apply": [
+            {
+              "op": "item",
+              "id": "letter"
+            },
+            {
+              "op": "flag",
+              "value": "has_letter"
+            }
+          ]
+        },
+        "partial": {
+          "text": "You get the letter. You also get a paper cut, and Gerald's raincoat turns toward you very slowly, the way weather does.",
+          "apply": [
+            {
+              "op": "item",
+              "id": "letter"
+            },
+            {
+              "op": "flag",
+              "value": "has_letter"
+            },
+            {
+              "op": "suspicion",
+              "value": 1
+            }
+          ]
+        },
+        "fail": {
+          "text": "The drawer resists. From behind you, flatly: 'That's locked. I'd charge you to open it but you've failed already.' Your phone buzzes. Tikkie. One fifty. For the observation.",
+          "apply": [
+            {
+              "op": "suspicion",
+              "value": 1
+            },
+            {
+              "op": "tikkie",
+              "value": 1.5
+            }
+          ]
+        },
+        "crit_fail": {
+          "text": "The cabinet tips. Then all of them tip, a domino run of drawers down the whole hallway, and the elf at the conveyor finally blinks. Pip is holding a box cutter and asking, in a very steady voice, whether you're from the Union.",
+          "apply": [
+            {
+              "op": "suspicion",
+              "value": 2
+            },
+            {
+              "op": "combat_start",
+              "value": "pip"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "distract_pip",
+      "label": "Ask Pip about the weather (Deception)",
+      "kind": "check",
+      "skill": "Deception",
+      "dc": 10,
+      "hide_if": {
+        "flag": "pip_distracted"
+      },
+      "outcomes": {
+        "success": {
+          "text": "'Dry,' Pip says, vibrating. 'So dry. You have no idea. Gerald complains, but Gerald complains about everything, Gerald is Dutch.' He talks about humidity for four minutes. His back is fully turned.",
+          "apply": [
+            {
+              "op": "flag",
+              "value": "pip_distracted"
+            }
+          ]
+        },
+        "partial": {
+          "text": "Pip turns around to answer you, which is the opposite of what you wanted, but he's so pleased to discuss humidity that he forgets to watch the room.",
+          "apply": [
+            {
+              "op": "flag",
+              "value": "pip_distracted"
+            },
+            {
+              "op": "suspicion",
+              "value": 1
+            }
+          ]
+        },
+        "fail": {
+          "text": "'Weather's fine,' Pip says, not turning, in a tone that suggests weather is a code word and you've used it wrong."
+        },
+        "crit_fail": {
+          "text": "You say the word humidity and Pip says the word humidity back, and then you both say it, and the elves on the line say it, in unison, once, without looking up."
+        }
+      }
+    }
+  ],
+  "free_dc": {
+    "default": 12
+  },
+  "free_outcomes": {}
+}

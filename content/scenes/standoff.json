@@ -1,0 +1,266 @@
+{
+  "id": "standoff",
+  "name": "Crumpit Trail (Brad)",
+  "background": "barn",
+  "beat": "brad",
+  "talk": false,
+  "safe_from_hearing": true,
+  "mood": "Snow, a narrow trail, and a man in a rented suit who has decided this is his mountain now.",
+  "intro": "Brad is standing between you and the trail, in full suit, holding his candy-cane cane like a sword. Snow on his shoulders. He's been waiting. 'You're going up there,' he says. 'To un-Santa me.'",
+  "return": "Brad is still on the trail. He has been practicing something. You can tell.",
+  "pc_xy": [
+    40,
+    170
+  ],
+  "patrol_follows": false,
+  "dog_xy": [
+    62,
+    172
+  ],
+  "tilly_chance": 0,
+  "pins": [
+    {
+      "id": "brad",
+      "type": "npc",
+      "npc": "brad",
+      "x": 214,
+      "y": 124,
+      "label": "Brad"
+    },
+    {
+      "id": "exit_barn",
+      "type": "exit",
+      "to": "barn",
+      "x": 14,
+      "y": 128,
+      "label": "Back to the barn"
+    }
+  ],
+  "props": {},
+  "actions": [
+    {
+      "id": "brad_talk",
+      "label": "Talk him down (Persuasion)",
+      "kind": "check",
+      "skill": "Persuasion",
+      "dc": 13,
+      "dc_mod_if": [
+        {
+          "flag": "brad_warm",
+          "mod": -1
+        },
+        {
+          "flag": "brad_sulking",
+          "mod": 1
+        }
+      ],
+      "hide_if": {
+        "flag": "brad_resolved"
+      },
+      "outcomes": {
+        "success": {
+          "text": "'They forged it,' you say, and show him the letter. Brad reads it twice. 'Own suit,' he says. 'They wrote own suit.' He looks up the mountain, then at the cheap felt on his own arm. 'Go,' he says. 'I'll be Santa at the bar. That's still a Santa.'",
+          "apply": [
+            {
+              "op": "flag",
+              "value": "brad_resolved"
+            },
+            {
+              "op": "flag",
+              "value": "brad_talked"
+            },
+            {
+              "op": "move",
+              "value": "hideout"
+            }
+          ]
+        },
+        "partial": {
+          "text": "He lets you pass. 'Tell him I never said I was him,' Brad says. 'Tell him the suit was my idea. Don't tell him about the crying.' He sits down in the snow to wait, which is a thing Santa would never do.",
+          "apply": [
+            {
+              "op": "flag",
+              "value": "brad_resolved"
+            },
+            {
+              "op": "flag",
+              "value": "brad_talked"
+            },
+            {
+              "op": "move",
+              "value": "hideout"
+            },
+            {
+              "op": "suspicion",
+              "value": 1
+            }
+          ]
+        },
+        "fail": {
+          "text": "'No,' Brad says, and sits down in the snow in front of the trail. 'I'm not moving. I'm a mountain now. You'll have to go through me, and I'm the only real thing on this mountain.'"
+        },
+        "crit_fail": {
+          "text": "Brad bursts into tears and hugs you. You can't move. He is very heavy and very wet and he keeps saying thank you. You will have to try something else.",
+          "apply": [
+            {
+              "op": "flag",
+              "value": "brad_sulking"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "brad_lie",
+      "label": "Tell him HQ is promoting him (Deception)",
+      "kind": "check",
+      "skill": "Deception",
+      "dc": 12,
+      "hide_if": {
+        "flag": "brad_resolved"
+      },
+      "outcomes": {
+        "success": {
+          "text": "'Head Office,' you say. 'Regional Grinkle, Central Region. Corner office. Real deer.' Brad straightens. 'I knew it,' he says. 'I'll go wait by the phone.' He heads for the tavern at a speed no Santa should reach.",
+          "apply": [
+            {
+              "op": "flag",
+              "value": "brad_resolved"
+            },
+            {
+              "op": "flag",
+              "value": "brad_promoted"
+            },
+            {
+              "op": "move",
+              "value": "hideout"
+            }
+          ]
+        },
+        "partial": {
+          "text": "He believes you just enough. 'If the phone doesn't ring by nine,' he calls after you, 'I'm coming up there.' He says it the way a man says a thing he will absolutely do.",
+          "apply": [
+            {
+              "op": "flag",
+              "value": "brad_resolved"
+            },
+            {
+              "op": "flag",
+              "value": "brad_promised"
+            },
+            {
+              "op": "move",
+              "value": "hideout"
+            }
+          ]
+        },
+        "fail": {
+          "text": "'Head Office,' Brad repeats. 'Buddy. I've BEEN to Head Office. They have a punch bowl and no chairs. Nobody's promoting anybody.'"
+        },
+        "crit_fail": {
+          "text": "You lie so badly Brad pats you on the shoulder. 'It's okay,' he says. 'I'm not going anywhere. Neither are you, probably.' He sits down. He's a mountain.",
+          "apply": [
+            {
+              "op": "suspicion",
+              "value": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "brad_intimidate",
+      "label": "Intimidate Brad",
+      "kind": "check",
+      "skill": "Intimidation",
+      "dc": 12,
+      "hide_if": {
+        "flag": "brad_resolved"
+      },
+      "outcomes": {
+        "success": {
+          "text": "You explain, in the flat tone the Bureau trained into you, exactly which forms will be filed against a Brad if a Brad does not step off the trail. Brad steps off the trail. Brad steps off it twice.",
+          "apply": [
+            {
+              "op": "flag",
+              "value": "brad_resolved"
+            },
+            {
+              "op": "flag",
+              "value": "brad_intimidated"
+            },
+            {
+              "op": "move",
+              "value": "hideout"
+            }
+          ]
+        },
+        "partial": {
+          "text": "He steps aside, but he yells ASSAULT at the mountain, and the mountain, in the form of a caroler halfway down the trail, yells it back.",
+          "apply": [
+            {
+              "op": "flag",
+              "value": "brad_resolved"
+            },
+            {
+              "op": "flag",
+              "value": "brad_intimidated"
+            },
+            {
+              "op": "move",
+              "value": "hideout"
+            },
+            {
+              "op": "suspicion",
+              "value": 1
+            }
+          ]
+        },
+        "fail": {
+          "text": "'I've been spat on by children,' Brad says. 'Professionally. For eleven days. Your forms don't scare me.'"
+        },
+        "crit_fail": {
+          "text": "You try to look menacing and slip on the ice. Brad catches you. He holds you a moment too long. 'Merry Christmas,' he whispers."
+        }
+      }
+    },
+    {
+      "id": "brad_fight",
+      "label": "Stamp him",
+      "kind": "event",
+      "hide_if": {
+        "flag": "brad_resolved"
+      },
+      "text": "You raise the rubber stamp. Brad raises his candy-cane cane. The mountain watches, embarrassed for both of you.",
+      "apply": [
+        {
+          "op": "combat_start",
+          "value": "brad"
+        }
+      ]
+    },
+    {
+      "id": "brad_walk_away",
+      "label": "Walk away and come back later",
+      "kind": "event",
+      "hide_if": {
+        "flag": "brad_resolved"
+      },
+      "text": "You turn around. Brad doesn't follow. Brad doesn't have to. He's on the trail now, and you're not.",
+      "apply": [
+        {
+          "op": "move",
+          "value": "barn"
+        },
+        {
+          "op": "suspicion",
+          "value": 1
+        }
+      ]
+    }
+  ],
+  "free_dc": {
+    "default": 12
+  },
+  "free_outcomes": {}
+}

@@ -1,0 +1,68 @@
+{
+  "name": "Juniper Bauble",
+  "class": "Seasonal Auditor, Grade 3 (Bureau of Festive Compliance)",
+  "hp": 24,
+  "max_hp": 24,
+  "ac": 13,
+  "prof_bonus": 2,
+  "ac_reason": "Trench coat, clipboard held defensively",
+  "abilities": {
+    "STR": {
+      "score": 10,
+      "mod": 0
+    },
+    "DEX": {
+      "score": 15,
+      "mod": 2
+    },
+    "CON": {
+      "score": 12,
+      "mod": 1
+    },
+    "INT": {
+      "score": 14,
+      "mod": 2
+    },
+    "WIS": {
+      "score": 13,
+      "mod": 1
+    },
+    "CHA": {
+      "score": 14,
+      "mod": 2
+    }
+  },
+  "proficient": [
+    "Deception",
+    "Investigation",
+    "Insight",
+    "Sleight of Hand",
+    "Stealth"
+  ],
+  "skills": {
+    "Deception": "CHA",
+    "Persuasion": "CHA",
+    "Intimidation": "CHA",
+    "Investigation": "INT",
+    "Insight": "WIS",
+    "Stealth": "DEX",
+    "Sleight of Hand": "DEX"
+  },
+  "tricks": [
+    {
+      "id": "stamp",
+      "name": "Rubber Stamp",
+      "text": "Attack with the Bureau's APPROVED stamp: +4 vs AC, 1d6+2 bludgeoning. Available in any fight."
+    },
+    {
+      "id": "loophole",
+      "name": "Loophole",
+      "text": "Once per scene, cite a sub-section: your next check here has advantage."
+    },
+    {
+      "id": "cookie",
+      "name": "Cookie Break",
+      "text": "Eat a Bureau cookie: heal 1d8. Cookies are inventory. The Bureau issues two."
+    }
+  ]
+}

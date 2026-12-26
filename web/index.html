@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Yule Files</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<section id="title-screen" class="screen">
+  <div class="title-card">
+    <p class="kicker">Bureau of Festive Compliance · Form 25-B · Confidential-ish</p>
+    <h1>THE YULE FILES</h1>
+    <p class="tagline">A mandatory-cheer holiday one-shot. One auditor. One town that does not want your help.</p>
+    <label for="pc-name">Your auditor's name</label>
+    <input id="pc-name" maxlength="24" value="Juniper Bauble" autocomplete="off">
+    <div class="row">
+      <button id="btn-new" class="primary">New audit</button>
+      <button id="btn-continue" class="hidden">Continue</button>
+      <button id="btn-settings-title">Settings</button>
+    </div>
+    <p id="title-status" class="status"></p>
+    <p class="hint">The GM's voice needs an OpenAI-compatible endpoint. Without a key the game runs on its authored text, which is fine for a dry run.</p>
+  </div>
+</section>
+
+<section id="game-screen" class="screen hidden">
+  <header class="topbar">
+    <div class="brand">THE YULE FILES <span id="scene-name" class="scene-name"></span></div>
+    <div class="meters">
+      <div id="act-label" class="act-label"></div>
+      <div class="meter">
+        <span class="meter-label">Suspicion</span>
+        <div id="suspicion-meter" class="segments"></div>
+        <span id="suspicion-status" class="meter-status"></span>
+      </div>
+      <div id="tikkies" class="tikkies"></div>
+    </div>
+    <div class="row">
+      <button id="btn-sheet">Sheet</button>
+      <button id="btn-settings-game">Settings</button>
+      <button id="btn-title" class="ghost">Title</button>
+    </div>
+  </header>
+  <main class="layout">
+    <section class="stage">
+      <div class="canvas-wrap">
+        <canvas id="stage" width="320" height="180"></canvas>
+        <div id="pins" class="pins"></div>
+        <div id="dice-popup" class="dice-popup hidden"></div>
+        <div id="busy" class="busy hidden">Consulting the Bureau…</div>
+      </div>
+      <div class="dialogue">
+        <div id="history" class="history"></div>
+        <div id="forced-banner" class="forced-banner hidden"></div>
+        <div id="actions" class="actions"></div>
+        <form id="free-form" class="free-form" autocomplete="off">
+          <input id="free-input" maxlength="220" placeholder="Do something else… (e.g. read Gerald's raincoat for clues)">
+          <button type="submit">Act</button>
+        </form>
+      </div>
+    </section>
+    <aside class="side">
+      <section class="panel" id="pc-panel"></section>
+      <section class="panel"><h3>Inventory</h3><div id="inventory"></div></section>
+      <section class="panel"><h3>Log</h3><div id="log" class="log"></div></section>
+    </aside>
+  </main>
+</section>
+
+<section id="ending-screen" class="screen hidden">
+  <div class="title-card wide" id="ending-body"></div>
+</section>
+
+<div id="settings-modal" class="modal hidden">
+  <div class="modal-card">
+    <h2>Settings</h2>
+    <p class="hint">Any OpenAI-compatible endpoint. The key stays on this machine, in <code>saves/settings.json</code> or <code>.env</code>. Leave the key blank to keep the saved one.</p>
+    <label>Base URL <input id="set-base-url" placeholder="https://api.openai.com/v1"></label>
+    <label>API key <input id="set-api-key" type="password" placeholder="sk-..."></label>
+    <label>Model <input id="set-model" placeholder="gpt-4o-mini"></label>
+    <div class="grid2">
+      <label>Narrator temp <input id="set-narrator-temp" type="number" step="0.05" min="0" max="2"></label>
+      <label>Max tokens <input id="set-narrator-max-tokens" type="number" step="10" min="40" max="600"></label>
+      <label>Presence penalty <input id="set-presence-penalty" type="number" step="0.1" min="-2" max="2"></label>
+      <label>Frequency penalty <input id="set-frequency-penalty" type="number" step="0.1" min="-2" max="2"></label>
+      <label>History window <input id="set-history-window" type="number" step="1" min="1" max="6"></label>
+      <label>Arbiter temp <input id="set-arbiter-temp" type="number" step="0.05" min="0" max="2"></label>
+    </div>
+    <label class="check"><input id="set-arbiter-json-mode" type="checkbox"> Arbiter JSON mode (untick if your host rejects response_format)</label>
+    <div class="row">
+      <button id="btn-settings-save" class="primary">Save</button>
+      <button id="btn-settings-close">Close</button>
+    </div>
+    <p id="settings-status" class="status"></p>
+  </div>
+</div>
+
+<div id="sheet-modal" class="modal hidden">
+  <div class="modal-card" id="sheet-body"></div>
+</div>
+
+<script src="/static/art.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

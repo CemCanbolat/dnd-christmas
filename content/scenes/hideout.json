@@ -1,0 +1,344 @@
+{
+  "id": "hideout",
+  "name": "The Shack on Mount Crumpit",
+  "background": "hideout",
+  "beat": "hideout",
+  "safe_from_hearing": true,
+  "mood": "One room, one window, one couch, one Grinkle. A cooking show nobody's watching.",
+  "intro": "The shack has one room, one window, one couch, and one Grinkle. He's in a bathrobe with a TV-dinner tray, watching a cooking show on a television with a coat hanger for an antenna. He doesn't look up. 'If you're from the Council,' he says, 'the smile's in the mail.'",
+  "return": "The shack. The cooking show has moved on to a ham. The Grinkle has not moved at all.",
+  "pc_xy": [
+    40,
+    170
+  ],
+  "patrol_follows": false,
+  "dog_xy": [
+    72,
+    172
+  ],
+  "tilly_chance": 0,
+  "pins": [
+    {
+      "id": "nick",
+      "type": "npc",
+      "npc": "nick",
+      "x": 176,
+      "y": 128,
+      "label": "The Grinkle (bathrobe)"
+    },
+    {
+      "id": "tv",
+      "type": "prop",
+      "x": 258,
+      "y": 118,
+      "label": "Television"
+    },
+    {
+      "id": "exit_barn",
+      "type": "exit",
+      "to": "barn",
+      "x": 14,
+      "y": 128,
+      "label": "Back down the trail"
+    }
+  ],
+  "props": {
+    "tv": {
+      "text": "A woman on the television is frosting a ham with the focus of a surgeon. The coat-hanger antenna picks up one channel and it is this. The Grinkle has seen this episode four hundred times. He watches it like it's the news."
+    }
+  },
+  "actions": [
+    {
+      "id": "nick_persuade",
+      "label": "Tell him the town needs him",
+      "kind": "check",
+      "skill": "Persuasion",
+      "dc": 14,
+      "hide_if": {
+        "flag": "nick_decided"
+      },
+      "dc_mod_if": [
+        {
+          "flag": "nick_refused_once",
+          "mod": 1
+        },
+        {
+          "flag": "knows_brad_suit",
+          "mod": -1
+        }
+      ],
+      "outcomes": {
+        "success": {
+          "text": "'They need me,' he says, testing it. He says it again, quieter, in the voice. Then he stands, and the bathrobe hangs off him like a flag at half-mast, and he says 'hoo hoo hoo' and only cries a little. 'Tell Brad he's fired. Tell him nicely. Tell him it's a zoning thing.'",
+          "apply": [
+            {
+              "op": "ending",
+              "value": "returned"
+            },
+            {
+              "op": "flag",
+              "value": "nick_decided"
+            }
+          ]
+        },
+        "partial": {
+          "text": "'Nobody needs me,' he says. 'They didn't notice for three weeks.' He looks at the window. 'But that Brad. Out there in a rented suit, saying my words.' He stands up out of spite. It isn't the reason you wanted, but he's up.",
+          "apply": [
+            {
+              "op": "ending",
+              "value": "returned"
+            },
+            {
+              "op": "flag",
+              "value": "nick_decided"
+            },
+            {
+              "op": "flag",
+              "value": "nick_spite"
+            }
+          ]
+        },
+        "fail": {
+          "text": "'They need a Grinkle,' he says. 'I'm just the one they had. There's a difference. Brad's the one they have now.' He turns the TV up. It's an infomercial for a blender he already owns.",
+          "apply": [
+            {
+              "op": "flag",
+              "value": "nick_refused_once"
+            }
+          ]
+        },
+        "crit_fail": {
+          "text": "He laughs. It's a real one. It shakes the shack. You have given the Grinkle his first genuine laugh in three weeks and it was at you.",
+          "apply": [
+            {
+              "op": "flag",
+              "value": "nick_refused_once"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "nick_letter",
+      "label": "Show him the forged resignation",
+      "kind": "check",
+      "skill": "Insight",
+      "dc": 12,
+      "requires": {
+        "flag": "has_letter"
+      },
+      "hide_if": {
+        "flag": "nick_decided"
+      },
+      "outcomes": {
+        "success": {
+          "text": "He reads the letter. He reads it again. 'Own suit,' he says. 'They wrote own suit under reason for replacement.' Then the signature. 'That's not my hand. That's the Mayor's. She does her smile the same way. All loops.' He folds the letter into a pocket of the bathrobe. 'Nobody resigns me,' he says. 'I resign. There's a difference.' He gets up.",
+          "apply": [
+            {
+              "op": "ending",
+              "value": "returned"
+            },
+            {
+              "op": "flag",
+              "value": "nick_decided"
+            },
+            {
+              "op": "flag",
+              "value": "nick_letter"
+            }
+          ]
+        },
+        "partial": {
+          "text": "He reads it and something old lights up, and not the good old thing. He gets up to go file a complaint, not to be the Grinkle. Six of one. You'll take it.",
+          "apply": [
+            {
+              "op": "ending",
+              "value": "returned"
+            },
+            {
+              "op": "flag",
+              "value": "nick_decided"
+            },
+            {
+              "op": "flag",
+              "value": "nick_letter"
+            },
+            {
+              "op": "flag",
+              "value": "nick_spite"
+            }
+          ]
+        },
+        "fail": {
+          "text": "He reads it and shrugs. 'So they forged it. Good. Now it's official.' He folds it into a paper airplane and throws it at the TV. It misses. Everything here misses.",
+          "apply": [
+            {
+              "op": "flag",
+              "value": "nick_refused_once"
+            }
+          ]
+        },
+        "crit_fail": {
+          "text": "He reads the letter, looks at you, and says, very gently, 'You brought me my own firing as a gift.' He puts it under the TV so it won't blow away. It won't.",
+          "apply": [
+            {
+              "op": "flag",
+              "value": "nick_refused_once"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "nick_intimidate",
+      "label": "Threaten to audit him",
+      "kind": "check",
+      "skill": "Intimidation",
+      "dc": 15,
+      "hide_if": {
+        "flag": "nick_decided"
+      },
+      "outcomes": {
+        "success": {
+          "text": "You explain that an unregistered figurehead is a tax event. You explain the word retroactive. Something ancient wakes in him, the fear all old performers carry, and he's on his feet before you finish the sentence. 'I'll go,' he mutters. 'Don't do the thing with the years.'",
+          "apply": [
+            {
+              "op": "ending",
+              "value": "returned"
+            },
+            {
+              "op": "flag",
+              "value": "nick_decided"
+            },
+            {
+              "op": "flag",
+              "value": "nick_audited"
+            }
+          ]
+        },
+        "partial": {
+          "text": "He goes. He's taking the couch. You'll have to explain the couch to the Mayor, who will treat it as a zoning issue.",
+          "apply": [
+            {
+              "op": "ending",
+              "value": "returned"
+            },
+            {
+              "op": "flag",
+              "value": "nick_decided"
+            },
+            {
+              "op": "flag",
+              "value": "nick_audited"
+            }
+          ]
+        },
+        "fail": {
+          "text": "'Audit me,' he says, and pulls the bathrobe tighter. 'I've been dead for tax purposes since 1987. I'm a ghost. Boo.'",
+          "apply": [
+            {
+              "op": "flag",
+              "value": "nick_refused_once"
+            }
+          ]
+        },
+        "crit_fail": {
+          "text": "You say the word audit and the Grinkle says the word lawyer, and it turns out he has one, and she is on the TV, frosting a ham.",
+          "apply": [
+            {
+              "op": "flag",
+              "value": "nick_refused_once"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "nick_dog",
+      "label": "Give him the dog",
+      "kind": "event",
+      "requires": {
+        "flag": "has_dog"
+      },
+      "hide_if": {
+        "flag": "nick_decided"
+      },
+      "text": "The dog beats you to it. He's on the couch, then on the Grinkle's chest, then washing his face with the enthusiasm of a thing that has been polite for three weeks. The Grinkle holds him very carefully, like a form that might tear. 'Oh,' he says. 'Oh. It's been so quiet.' He stands up with the dog under one arm. 'Right,' he says. 'Let's go be beloved. Briefly.'",
+      "apply": [
+        {
+          "op": "ending",
+          "value": "secret"
+        },
+        {
+          "op": "flag",
+          "value": "nick_decided"
+        }
+      ]
+    },
+    {
+      "id": "nick_let_brad",
+      "label": "Tell him Brad can keep it",
+      "kind": "event",
+      "hide_if": {
+        "flag": "nick_decided"
+      },
+      "text": "'He can keep it,' the Grinkle says, with the relief of a man putting down something heavy. 'The suit. The wave. The ho... the words. All of it.' He turns the TV back on. On screen, a woman frosts a ham. 'Tell Vex I'm retired. He'll know what to pour.'",
+      "apply": [
+        {
+          "op": "ending",
+          "value": "retired"
+        },
+        {
+          "op": "flag",
+          "value": "nick_decided"
+        }
+      ]
+    },
+    {
+      "id": "nick_talk_brad",
+      "label": "Tell him what Brad said",
+      "kind": "event",
+      "requires": {
+        "any_flags": [
+          "brad_talked",
+          "brad_promised",
+          "brad_intimidated",
+          "brad_yielded",
+          "brad_stamped"
+        ]
+      },
+      "hide_if": {
+        "any_flags": [
+          "knows_brad_suit",
+          "nick_decided"
+        ]
+      },
+      "text": "'He's in the snow?' the Grinkle asks, and for a moment there's something like concern. Then: 'Good. That suit's from a mall in Dayton. I'd know it anywhere. I bought it. For a costume party in '94.' He almost smiles. You've learned something about Brad's suit, and so has he.",
+      "apply": [
+        {
+          "op": "flag",
+          "value": "knows_brad_suit"
+        }
+      ]
+    },
+    {
+      "id": "file_form",
+      "label": "File Form 25-B with the Bureau",
+      "kind": "event",
+      "requires": {
+        "flag": "nick_decided"
+      },
+      "text": "You fill out Form 25-B on the Grinkle's TV tray. Box 7 asks WAS JOY RESTORED? You check PENDING. You press send. The Bureau replies instantly, because the Bureau has always replied instantly, because nobody at the Bureau has ever read a Form 25-B.",
+      "apply": [
+        {
+          "op": "phase",
+          "value": "epilogue"
+        }
+      ]
+    }
+  ],
+  "free_dc": {
+    "default": 13
+  },
+  "free_outcomes": {}
+}

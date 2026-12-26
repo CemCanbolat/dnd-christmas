@@ -1,0 +1,29 @@
+{
+  "title": "The Yule Files",
+  "tagline": "A mandatory-cheer holiday one-shot. One auditor. One town that does not want your help.",
+  "start_scene": "square",
+  "start_beat": "arrival",
+  "knockout_scene": "square",
+  "starting_inventory": [
+    {
+      "id": "badge",
+      "qty": 1
+    },
+    {
+      "id": "clipboard",
+      "qty": 1
+    },
+    {
+      "id": "form",
+      "qty": 1
+    },
+    {
+      "id": "cookie",
+      "qty": 2
+    },
+    {
+      "id": "flask",
+      "qty": 1
+    }
+  ]
+}
