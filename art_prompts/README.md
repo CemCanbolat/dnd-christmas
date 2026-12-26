@@ -5,8 +5,8 @@ character sprites and hotspot pins layered on top. No canvas, no pixel scaling.
 
 | Asset | Path | Spec |
 | --- | --- | --- |
-| Background | web/art/<background>.png or .webp | 16:9, 1920x1080 or larger. Ids: square, tavern, council, barn, hideout. The trail standoff reuses barn. |
-| Sprite | web/art/sprites/<id>.png or .webp | Transparent, full body, feet at the bottom edge. Ids: pc, mayor, hilda, vex, brad, gerald, pip, tilly, prancer, nick, dog, patrol. |
+| Background | web/art/<background>.png, .webp or .jpg | 16:9, 1920x1080 or larger. Ids: square, tavern, council, barn, hideout. The trail standoff reuses barn. |
+| Sprite | web/art/sprites/<id>.png or .webp (needs transparency) | Transparent, full body, feet at the bottom edge. Ids: pc, mayor, hilda, vex, brad, gerald, pip, tilly, prancer, nick, dog, patrol. |
 
 - Backgrounds are shown with normal smoothing at the window size and are never
   cropped. The viewport aspect comes from content/index.json ("viewport").

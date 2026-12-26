@@ -31,75 +31,75 @@
       "id": "mayor",
       "type": "npc",
       "npc": "mayor",
-      "x": 73.8,
-      "y": 67.8,
+      "x": 71,
+      "y": 68,
       "label": "Mayor Carol Sington"
     },
     {
       "id": "hilda",
       "type": "npc",
       "npc": "hilda",
-      "x": 51.9,
-      "y": 72.8,
+      "x": 48,
+      "y": 55,
       "label": "Hilda (cocoa stand)"
     },
     {
       "id": "carolers",
       "type": "prop",
-      "x": 22.5,
-      "y": 67.8,
+      "x": 33,
+      "y": 55,
       "label": "Carolers (unblinking)"
     },
     {
       "id": "tree",
       "type": "prop",
-      "x": 40,
-      "y": 55.6,
+      "x": 28,
+      "y": 60,
       "label": "The Tree (plastic, crooked)"
     },
     {
       "id": "checkpoint",
       "type": "prop",
-      "x": 59.4,
-      "y": 73.3,
+      "x": 59,
+      "y": 65,
       "label": "Smile Checkpoint"
     },
     {
       "id": "notice",
       "type": "prop",
-      "x": 91.9,
-      "y": 62.2,
+      "x": 82,
+      "y": 57,
       "label": "Notice board"
     },
     {
       "id": "exit_tavern",
       "type": "exit",
       "to": "tavern",
-      "x": 4.4,
-      "y": 71.1,
+      "x": 8,
+      "y": 62,
       "label": "The Tinsel & Tonic"
     },
     {
       "id": "exit_council",
       "type": "exit",
       "to": "council",
-      "x": 95.6,
-      "y": 72.2,
+      "x": 94,
+      "y": 67,
       "label": "Council Hall / Toy Works"
     },
     {
       "id": "exit_barn",
       "type": "exit",
       "to": "barn",
-      "x": 85,
-      "y": 28.9,
+      "x": 71,
+      "y": 28,
       "label": "Mount Crumpit Trail"
     },
     {
       "id": "tilly_spot",
       "type": "tilly_spot",
-      "x": 46.9,
-      "y": 51.1,
+      "x": 29,
+      "y": 46,
       "label": "Tilly (on the tree)"
     }
   ],

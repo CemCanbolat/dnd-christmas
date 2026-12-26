@@ -94,8 +94,8 @@ points to refill drinks.
 ## Art
 
 Each location is a high-resolution isometric image shown crisp at the window
-size, never pixelated and never cropped. Drop a PNG or WebP at
-`web/art/<background>.png` (`square`, `tavern`, `council`, `barn`, `hideout`; the
+size, never pixelated and never cropped. Drop a PNG, WebP or JPEG at
+`web/art/<background>.<ext>` (`square`, `tavern`, `council`, `barn`, `hideout`; the
 trail standoff reuses `barn`), generated at 16:9, 1920x1080 or larger. Character
 sprites go in `web/art/sprites/<id>.png` (`pc` plus the NPC ids): transparent, full
 body, feet at the bottom edge. Each sprite is anchored by its feet at its pin

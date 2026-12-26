@@ -3,7 +3,7 @@
  * One high-resolution isometric background per location, with character sprites
  * and clickable hotspots as overlays. No canvas, no pixel scaling.
  *
- *   web/art/<background>.png|.webp        16:9 scene image, 1920x1080 or larger
+ *   web/art/<background>.png|.webp|.jpg   16:9 scene image, 1920x1080 or larger
  *   web/art/sprites/<npc id>.png|.webp    transparent, full body, feet at the bottom edge
  *
  * Pin x/y in content/scenes/*.json are percentages of the viewport. Sprites are
@@ -53,7 +53,7 @@
   function ensureSprite(id) {
     if (cache.sprites[id] !== undefined) return;
     cache.sprites[id] = null;
-    loadFirst(['/static/art/sprites/' + id + '.png', '/static/art/sprites/' + id + '.webp']).then((url) => {
+    loadFirst(['/static/art/sprites/' + id + '.png', '/static/art/sprites/' + id + '.webp', '/static/art/sprites/' + id + '.jpg']).then((url) => {
       cache.sprites[id] = url;
       if (url) rerender();
     });
@@ -131,7 +131,7 @@
     if (cache.backgrounds[key] === undefined) {
       cache.backgrounds[key] = null;
       bg.appendChild(placeholder(scene, key));
-      loadFirst(['/static/art/' + key + '.png', '/static/art/' + key + '.webp']).then((url) => {
+      loadFirst(['/static/art/' + key + '.png', '/static/art/' + key + '.webp', '/static/art/' + key + '.jpg', '/static/art/' + key + '.jpeg']).then((url) => {
         cache.backgrounds[key] = url;
         if (url) rerender();
       });
