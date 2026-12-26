@@ -1,8 +1,7 @@
 """The Yule Files: a mandatory-cheer holiday one-shot with an AI GM.
 
-    pip install -r requirements.txt
-    cp .env.example .env       (fill in base URL, key, model)
-    python server.py           (or: uvicorn server:app --port 8000)
+    uv run python server.py    (or: uv run uvicorn server:app --port 8000)
+    cp .env.example .env       (fill in base URL, key, model, or use Settings)
 
 Then open http://127.0.0.1:8000. With no API key the game runs on authored
 outcome text only, which is a good way to test the engine for free.
@@ -194,6 +193,8 @@ def use_item(req: ItemRequest):
 @app.post("/api/turn")
 def turn(req: TurnRequest):
     state = _load_or_404()
+    if req.kind == "free" and not (req.text or "").strip():
+        raise HTTPException(status_code=400, detail="Type something first.")
     try:
         result = rules.resolve_turn(state, content, llm, req.kind, req.action_id, req.text)
     except rules.RuleError as exc:

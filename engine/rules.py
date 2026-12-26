@@ -712,7 +712,7 @@ def dialogue_options(state: dict, content, npc_id: str) -> dict:
                 continue
             if topic.get("once") and has_flag(state, topic["once"]):
                 continue
-            if not meets(state, topic.get("requires")) or meets(state, topic.get("hide_if")):
+            if not meets(state, topic.get("requires")) or (topic.get("hide_if") and meets(state, topic["hide_if"])):
                 continue
             topics.append({
                 "id": topic["id"],

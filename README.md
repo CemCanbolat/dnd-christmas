@@ -10,11 +10,13 @@ the plot. Swap the model whenever you like.
 
 ## Quick start
 
-    pip install -r requirements.txt
-    cp .env.example .env        # fill in LLM_BASE_URL, LLM_API_KEY, LLM_MODEL
-    python server.py            # or: uvicorn server:app --port 8000
+Needs [uv](https://docs.astral.sh/uv/) and Python 3.10 or newer.
 
-Open http://127.0.0.1:8000. Pick a name, press **New audit**.
+    uv run python server.py     # first run creates .venv and installs everything
+    # or: uv sync && uv run uvicorn server:app --port 8000
+
+Open http://127.0.0.1:8000. Pick a name, press **New audit**. Set the key and
+model in **Settings**, or copy `.env.example` to `.env` first.
 
 Without an API key the game still runs on its authored text (offline mode),
 which is a free way to test the engine and the map before game night.
@@ -24,6 +26,11 @@ which is a free way to test the engine and the map before game night.
 Any OpenAI-compatible endpoint works: OpenAI, OpenRouter, Groq, DeepSeek, an
 RP-friendly host, or a local Ollama / LM Studio server. Configure it in
 **Settings** (stored in `saves/settings.json`) or in `.env`. The key never reaches the browser.
+
+The narrator is written as the straight man: deadpan, at most one joke per
+reply, with plain sensory sentences around it, so the townsfolk get to be the
+clowns. If your model comes out too zany, drop the narrator temperature a notch
+before editing the prompt in `engine/prompts.py`.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -61,6 +68,8 @@ points to refill drinks.
 ## Files
 
     server.py              FastAPI app: static files, game state, the SSE turn stream
+    .env.example           template for the GM endpoint (copy to .env)
+    pyproject.toml, uv.lock  dependencies, managed by uv
     engine/
       rules.py             dice tiers, effects, combat, suspicion, the turn loop
       prompts.py           narrator and arbiter system prompts, the JSON payload
@@ -93,3 +102,9 @@ procedural version. Prompts for every asset are in `art_prompts/`.
 
 One autosave slot, written after every turn. **New audit** overwrites it. Delete
 `saves/autosave.json` to start clean from the title screen.
+
+## Development
+
+No test suite. The quickest check after a change is `uv run python server.py`
+and two turns in offline mode (no key), which exercises content loading, the
+rules, the view and the stream without spending tokens.
