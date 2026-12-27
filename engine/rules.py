@@ -536,35 +536,69 @@ def _actor_lines(state: dict, content, llm, settings: dict, result: dict) -> lis
         return []
 
 
-def buddy_lines(state: dict, content, kind: str) -> list[str]:
-    """Buddy's dynamic topics: the next-step hint, or fourth-wall commentary."""
+def buddy_lines(state: dict, content, kind: str) -> dict:
+    """Buddy's dynamic topics: the next-step hint, or fourth-wall commentary.
+
+    Returns {"lines": [...], "audio": <static audio key or None>} so a pre-baked
+    voice line can be shipped as web/audio/<key>.mp3.
+    """
     data = content.buddy
     if kind == "hint":
-        for entry in data.get("hints", []):
+        for index, entry in enumerate(data.get("hints", [])):
             if meets(state, entry.get("requires")):
-                return entry["lines"]
-        return ["'You're not stuck,' Buddy says. 'You're auditing. But if you were stuck, I'd say talk to whoever looks least useful.'"]
+                return {"lines": entry["lines"], "audio": f"buddy/hint-{index}"}
+        return {"lines": ["'You're not stuck,' Buddy says. 'You're auditing. But if you were stuck, I'd say talk to whoever looks least useful.'"], "audio": "buddy/hint-default"}
     if kind == "comment":
         commentary = data.get("commentary", {})
-        for entry in commentary.get("rules", []):
+        for index, entry in enumerate(commentary.get("rules", [])):
             if meets(state, entry.get("requires")):
-                return entry["lines"]
-        pool = commentary.get("by_scene", {}).get(state["scene"]) or commentary.get("generic", [])
-        return [random.choice(pool)] if pool else []
-    return []
+                return {"lines": entry["lines"], "audio": f"buddy/comment-rule-{index}"}
+        pool_name = state["scene"] if state["scene"] in commentary.get("by_scene", {}) else "generic"
+        pool = commentary.get("by_scene", {}).get(pool_name) or commentary.get("generic", [])
+        if not pool:
+            return {"lines": [], "audio": None}
+        index = random.randrange(len(pool))
+        return {"lines": [pool[index]], "audio": f"buddy/comment-{pool_name}-{index}"}
+    return {"lines": [], "audio": None}
 
 
-def classify_free_action(state: dict, content, llm, scene: dict, text: str) -> dict:
+DIFFICULTY_DC = {"easy": 8, "medium": 12, "hard": 16}
+
+
+def _available_topics(state: dict, content, present: list[str]) -> list[dict]:
+    """Scripted topics the player's free text could be routed to, for the NPCs present."""
+    topics = []
+    for npc_id in present:
+        if npc_id == "dog":
+            continue
+        for topic in dialogue_options(state, content, npc_id)["topics"]:
+            topics.append({"npc": npc_id, "id": topic["id"], "label": topic["label"]})
+    return topics
+
+
+def classify_free_action(state: dict, content, llm, scene: dict, text: str, chosen_skill=None) -> dict:
+    """Free text becomes a routed topic, a check with an approach-based DC, or pure chat."""
     present = _present_npcs(state, scene)
-    verdict = llm.classify(text, present, scene["name"], content) if llm.online else None
+    topics = _available_topics(state, content, present) if not chosen_skill else []
+    verdict = None
+    if getattr(llm, "arbiter_online", False):
+        verdict = llm.classify(text, present, scene["name"], content, topics, chosen_skill, state["suspicion"])
     if not verdict:
         verdict = heuristic_classify(text)
+    if chosen_skill:
+        verdict["skill"] = chosen_skill
+        verdict["topic"] = None
     skill = verdict.get("skill")
     if skill not in SKILL_ABILITY:
         skill = "None"
     target = verdict.get("target") if verdict.get("target") in present else "environment"
     summary = (verdict.get("summary") or text).strip()[:120]
+    difficulty = verdict.get("difficulty") if verdict.get("difficulty") in DIFFICULTY_DC else "medium"
     base = {"id": "free", "label": summary, "target": target, "raw": text}
+
+    routed = verdict.get("topic")
+    if routed and any(t["npc"] == routed["npc"] and t["id"] == routed["id"] for t in topics):
+        return {**base, "kind": "topic", "topic_npc": routed["npc"], "topic_id": routed["id"]}
 
     if state.get("combat"):
         if skill in ("Attack", "Sleight of Hand"):
@@ -584,30 +618,47 @@ def classify_free_action(state: dict, content, llm, scene: dict, text: str) -> d
         return {**base, "kind": "none"}
     if skill == "None":
         return {**base, "kind": "none"}
-    free_dc = scene.get("free_dc", {})
     return {
         **base,
         "kind": "check",
         "skill": skill,
-        "dc": int(free_dc.get(skill, free_dc.get("default", 12))),
+        "dc": DIFFICULTY_DC[difficulty],
+        "difficulty": difficulty,
         "outcomes": scene.get("free_outcomes", {}).get(skill) or {},
     }
 
 
 # ---------------------------------------------------------------------- turns
 
-def resolve_turn(state: dict, content, llm, kind: str, action_id=None, text=None) -> dict:
+def resolve_turn(state: dict, content, llm, kind: str, action_id=None, text=None, chosen_skill=None) -> dict:
     """Resolve one player action deterministically and build the narrator payload."""
     scene = content.scene(state["scene"])
     state["turn"] += 1
     events = []
 
     if kind == "free":
-        action = classify_free_action(state, content, llm, scene, (text or "").strip())
+        if state.get("forced"):
+            raise RuleError("The podium has the floor. Use the options given.")
+        action = classify_free_action(state, content, llm, scene, (text or "").strip(), chosen_skill)
     else:
         action = find_action(state, content, action_id)
     if action is None:
         raise RuleError("That isn't available right now.")
+
+    if action.get("kind") == "topic":
+        # Free text that the arbiter matched to a scripted topic: run the topic
+        # (authored lines, its roll, its effects) and let the actor add a follow-up.
+        topic = resolve_topic(state, content, action["topic_npc"], action["topic_id"], llm=llm, react=True)
+        return {
+            "action": _public_action(action, text),
+            "roll": topic.get("roll"),
+            "enemy_turn": None,
+            "seed": "",
+            "events": topic.get("events", []),
+            "npc_lines": topic.get("reaction", []),
+            "topic_lines": topic.get("spoken", []),
+            "narrate": False,
+        }
 
     if action.get("consumes"):
         consumed = action["consumes"]
@@ -706,27 +757,35 @@ def post_turn(state: dict, content) -> list[str]:
     return events
 
 
-def finish_turn(state: dict, content, result: dict, narration: str, source: str, window: int = 3) -> list[str]:
-    for line in result.get("npc_lines") or []:
+def record_npc_lines(state: dict, content, lines: list[dict]) -> None:
+    """Improvised NPC lines go into the log and into the actor's anti-repetition memory."""
+    for line in lines or []:
         speaker = content.npc(line["npc"])["name"] if line.get("npc") in content.npcs else line.get("npc", "")
         state["history"].append({"turn": state["turn"], "kind": "npc", "speaker": speaker, "text": line.get("text", "")})
         state["recent_npc_lines"].append(f"{line.get('npc')}: {line.get('text', '')}")
     del state["recent_npc_lines"][:-6]
-    state["history"].append({
-        "turn": state["turn"],
-        "kind": "narration",
-        "text": narration,
-        "action": result["action"].get("raw") or result["action"].get("label"),
-        "roll": result["roll"],
-        "enemy_turn": result["enemy_turn"],
-        "source": source,
-    })
-    push_narration(state, narration, window)
+
+
+def finish_turn(state: dict, content, result: dict, narration: str, source: str, window: int = 3) -> list[str]:
+    record_npc_lines(state, content, result.get("npc_lines"))
+    if narration:
+        state["history"].append({
+            "turn": state["turn"],
+            "kind": "narration",
+            "text": narration,
+            "action": result["action"].get("raw") or result["action"].get("label"),
+            "roll": result["roll"],
+            "enemy_turn": result["enemy_turn"],
+            "source": source,
+        })
+        push_narration(state, narration, window)
     roll = result.get("roll")
     if roll and roll.get("tier") in ("crit_fail", "crit_success"):
         pool = content.buddy.get("quips", {}).get(roll["tier"], [])
         if pool:
-            state["history"].append({"turn": state["turn"], "kind": "npc", "speaker": content.npc("buddy")["name"], "text": random.choice(pool)})
+            index = random.randrange(len(pool))
+            state["history"].append({"turn": state["turn"], "kind": "npc", "speaker": content.npc("buddy")["name"], "text": pool[index],
+                                     "audio": f"buddy/quip-{roll['tier']}-{index}"})
     for event in result["events"]:
         log(state, event)
     extra = post_turn(state, content)
@@ -739,6 +798,7 @@ def finish_turn(state: dict, content, result: dict, narration: str, source: str,
             "kind": "scene",
             "scene": arrival["name"],
             "text": arrival.get("intro", ""),
+            "audio": f"scenes/{arrival['id']}",
         })
     if extra:
         scene = content.scene(state["scene"])
@@ -789,19 +849,45 @@ def tilly_entry(state: dict, content) -> dict:
     return chosen or {"lines": ["'Hi,' Tilly says, bored."]}
 
 
-def resolve_topic(state: dict, content, npc_id: str, topic_id: str) -> dict:
+def _topic_reaction(state: dict, content, llm, npc_id: str, topic_id: str, lines: list[str], roll) -> list[dict]:
+    """Actor follow-up after a rolled topic's scripted lines. Empty when no actor is configured."""
+    if llm is None or not getattr(llm, "actor_online", False) or not roll:
+        return []
+    scene = content.scene(state["scene"])
+    present = [npc for npc in _present_npcs(state, scene) if npc != "dog"]
+    if not present:
+        return []
+    result = {
+        "action": {"id": f"topic:{npc_id}:{topic_id}", "label": (roll.get("skill") or "talk") + " via " + npc_id, "skill": roll.get("skill"), "target": npc_id, "raw": None},
+        "roll": roll,
+        "enemy_turn": None,
+        "seed": "\n".join(lines),
+        "events": [],
+        "npc_lines": [{"npc": npc_id, "text": line} for line in lines],
+        "topic_followup": True,
+    }
+    try:
+        return llm.act(prompts.actor_messages(getattr(llm, "settings", {}), state, content, scene, result), present)
+    except Exception:  # noqa: BLE001 - the scripted lines stand on their own when the actor fails
+        return []
+
+
+def resolve_topic(state: dict, content, npc_id: str, topic_id: str, llm=None, react: bool = False) -> dict:
     if state.get("forced"):
         raise RuleError("Not now. The podium has the floor.")
     npc = content.npc(npc_id)
     if npc_id == "tilly":
         entry = tilly_entry(state, content)
         lines = entry["lines"]
+        entries = content.secrets.get("tilly_lines", [])
+        index = next((i for i, e in enumerate(entries) if e is entry), 0)
         events = apply_effects(state, content, entry.get("apply", []))
         state["tilly_spot"] = None
-        state["history"].append({"turn": state["turn"], "kind": "npc", "speaker": npc["name"], "text": "\n".join(lines)})
+        state["history"].append({"turn": state["turn"], "kind": "npc", "speaker": npc["name"], "text": "\n".join(lines), "audio": f"tilly/line-{index}"})
         for event in events:
             log(state, event)
-        return {"npc": npc["name"], "lines": lines, "roll": None, "events": events}
+        return {"npc": npc["name"], "lines": lines, "roll": None, "events": events, "reaction": [],
+                "spoken": [{"npc": npc_id, "name": npc["name"], "text": line} for line in lines]}
 
     topic = next((t for t in npc.get("topics", []) if t["id"] == topic_id), None)
     if topic is None or not meets(state, topic.get("requires")) or (topic.get("hide_if") and meets(state, topic["hide_if"])):
@@ -812,9 +898,11 @@ def resolve_topic(state: dict, content, npc_id: str, topic_id: str) -> dict:
         return {"npc": npc["name"], "lines": [npc.get("clam_line", "They have nothing to say.")], "roll": None, "events": [], "clammed": True}
 
     if topic.get("dynamic"):
-        lines = [format_text(line, state, content) for line in buddy_lines(state, content, topic["dynamic"])]
-        state["history"].append({"turn": state["turn"], "kind": "npc", "speaker": npc["name"], "text": "\n".join(lines)})
-        return {"npc": npc["name"], "lines": lines, "roll": None, "events": []}
+        dynamic = buddy_lines(state, content, topic["dynamic"])
+        lines = [format_text(line, state, content) for line in dynamic["lines"]]
+        state["history"].append({"turn": state["turn"], "kind": "npc", "speaker": npc["name"], "text": "\n".join(lines), "audio": dynamic.get("audio")})
+        return {"npc": npc["name"], "lines": lines, "roll": None, "events": [], "reaction": [],
+                "spoken": [{"npc": npc_id, "name": npc["name"], "text": line} for line in lines]}
 
     roll = None
     key = None
@@ -837,18 +925,21 @@ def resolve_topic(state: dict, content, npc_id: str, topic_id: str) -> dict:
     events = apply_effects(state, content, effects)
     if roll and roll.get("goodwill"):
         events.append("Suspicion -1 (a Nat 20 buys goodwill)")
+    reaction = _topic_reaction(state, content, llm, npc_id, topic_id, lines, roll) if react else []
     state["history"].append({
         "turn": state["turn"],
         "kind": "npc",
         "speaker": npc["name"],
         "text": "\n".join(lines),
         "roll": roll,
+        "audio": f"topics/{npc_id}/{topic_id}",
     })
     for event in events:
         log(state, event)
     extra = post_turn(state, content)
     sync_act(state, content)
-    return {"npc": npc["name"], "lines": lines, "roll": roll, "events": events + extra}
+    return {"npc": npc["name"], "lines": lines, "roll": roll, "events": events + extra, "reaction": reaction,
+            "spoken": [{"npc": npc_id, "name": npc["name"], "text": line} for line in lines]}
 
 
 # ---------------------------------------------------------------------- items

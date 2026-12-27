@@ -439,6 +439,18 @@ pre.hq {
 .combat-head { grid-column: 1 / -1; color: var(--red); font-weight: 700; letter-spacing: .06em; }
 .free-form { display: flex; gap: 8px; }
 .free-form input { flex: 1; }
+.free-form select {
+  flex: 0 0 auto;
+  max-width: 190px;
+  background: #0a0f26;
+  border: 1px solid var(--line);
+  border-bottom-width: 3px;
+  border-radius: 4px;
+  padding: 8px 10px;
+  color: inherit;
+  font: inherit;
+}
+#btn-mute.muted { opacity: .45; }
 
 /* Side */
 .side { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; min-height: 0; }

@@ -1,6 +1,6 @@
 """What the browser is allowed to see of the game."""
 
-from . import rules
+from . import audio, rules
 from .state import has_flag
 
 
@@ -84,6 +84,8 @@ def build_view(state: dict, content) -> dict:
         "ending": state.get("ending"),
         "stats": state["stats"],
     }
+    view["history"] = [dict(entry, audio_url=audio.static_url(entry.get("audio"))) if entry.get("audio") else dict(entry) for entry in view["history"]]
+    view["scene"]["audio_url"] = audio.static_url("scenes/" + scene["id"])
     view["viewport"] = content.index.get("viewport", {"aspect": "16 / 9"})
     if view["phase"] == "epilogue":
         view["epilogue"] = {

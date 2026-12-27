@@ -14,6 +14,7 @@ from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
+from engine import audio
 from engine import content as content_module
 from engine import llm as llm_module
 from engine import rules, state as state_module
@@ -34,7 +35,7 @@ app.mount("/static", StaticFiles(directory=str(WEB)), name="static")
 async def always_revalidate_static(request, call_next):
     """Local dev: never let the browser serve a stale script, style or image."""
     response = await call_next(request)
-    if request.url.path == "/" or request.url.path.startswith("/static/"):
+    if request.url.path == "/" or request.url.path.startswith("/static/") or request.url.path.startswith("/api/audio/"):
         response.headers["Cache-Control"] = "no-cache"
     return response
 
@@ -47,6 +48,7 @@ class TurnRequest(BaseModel):
     kind: str = "action"
     action_id: str | None = None
     text: str | None = None
+    skill: str | None = None
 
 
 class MoveRequest(BaseModel):
@@ -77,6 +79,7 @@ class SettingsRequest(BaseModel):
     actor_temp: float | None = None
     actor_max_tokens: int | None = None
     actor_json_mode: bool | None = None
+    tts_enabled: bool | None = None
 
 
 def _load_or_404() -> dict:
@@ -97,6 +100,7 @@ def _record_scene_arrival(state: dict, result: dict) -> None:
             "kind": "scene",
             "scene": content.scene(state["scene"])["name"],
             "text": result["text"],
+            "audio": "scenes/" + state["scene"],
         })
     for event in result.get("events", []):
         state_module.log(state, event)
@@ -123,6 +127,7 @@ def bootstrap():
     return {
         "has_save": state_module.load_game() is not None,
         "online": llm.online,
+        "tts_enabled": bool(settings.get("tts_enabled")),
         "actor_online": llm.actor_online,
         "actor_model": settings.get("actor_model"),
         "model": settings.get("model"),
@@ -173,16 +178,34 @@ def dialogue(npc: str, topic: str | None = None):
     if not any(pin.get("npc") == npc for pin in current["scene"]["pins"]):
         raise HTTPException(status_code=400, detail="Nobody by that description is here.")
     if topic is None:
-        return rules.dialogue_options(state, content, npc)
+        options = rules.dialogue_options(state, content, npc)
+        for entry in options["topics"]:
+            entry["audio_url"] = audio.static_url(f"topics/{npc}/{entry['id']}")
+        return options
     try:
-        result = rules.resolve_topic(state, content, npc, topic)
+        result = rules.resolve_topic(state, content, npc, topic, llm=llm, react=True)
     except rules.RuleError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
+    rules.record_npc_lines(state, content, result.get("reaction"))
     state_module.save_game(state)
     result["view"] = view.build_view(state, content)
     result["options"] = rules.dialogue_options(state, content, npc)
+    for entry in result["options"]["topics"]:
+        entry["audio_url"] = audio.static_url(f"topics/{npc}/{entry['id']}")
     return result
 
+
+@app.get("/api/audio/text")
+def audio_text(text: str, voice: str = "narrator"):
+    """A cached voice line for dynamic text. 404 until a TTS provider is wired in."""
+    path = audio.cached_tts_path(text, voice)
+    if path is None and llm.settings.get("tts_enabled"):
+        data = audio.synthesize(text, voice)
+        if data:
+            path = audio.store_tts(text, voice, data)
+    if path is None:
+        raise HTTPException(status_code=404, detail="No voice line cached.")
+    return FileResponse(path, media_type="audio/mpeg")
 
 @app.get("/api/prop")
 def prop(pin: str):
@@ -214,7 +237,7 @@ def turn(req: TurnRequest):
     if req.kind == "free" and not (req.text or "").strip():
         raise HTTPException(status_code=400, detail="Type something first.")
     try:
-        result = rules.resolve_turn(state, content, llm, req.kind, req.action_id, req.text)
+        result = rules.resolve_turn(state, content, llm, req.kind, req.action_id, req.text, chosen_skill=req.skill)
     except rules.RuleError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
     window = int(llm.settings.get("history_window", 3) or 3)
@@ -226,6 +249,20 @@ def turn(req: TurnRequest):
             "enemy_turn": result["enemy_turn"],
             "events": result["events"],
         })
+        if result.get("narrate") is False:
+            # Free text routed to a scripted topic: authored lines, the roll, an
+            # optional actor follow-up, and no narrator call.
+            if result.get("topic_lines"):
+                yield _sse("topic", {"lines": result["topic_lines"]})
+            if result.get("npc_lines"):
+                yield _sse("lines", {"lines": [
+                    {"npc": line["npc"], "name": content.npc(line["npc"])["name"], "text": line["text"]}
+                    for line in result["npc_lines"]
+                ]})
+            events = rules.finish_turn(state, content, result, "", "topic", window)
+            state_module.save_game(state)
+            yield _sse("done", {"view": view.build_view(state, content), "source": "topic", "events": events})
+            return
         if result.get("npc_lines"):
             yield _sse("lines", {"lines": [
                 {"npc": line["npc"], "name": content.npc(line["npc"])["name"], "text": line["text"]}

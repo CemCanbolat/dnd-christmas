@@ -1,7 +1,7 @@
 /* UI logic for The Yule Files. Talks to the FastAPI backend; the server owns all state. */
 (function () {
   const $ = (sel, root) => (root || document).querySelector(sel);
-  const S = { view: null, busy: false, talking: null, historyCount: 0, diceTimer: 0 };
+  const S = { view: null, busy: false, talking: null, historyCount: 0, diceTimer: 0, lastAudio: null };
 
   // ---------------------------------------------------------------- utils
   function esc(text) {
@@ -71,9 +71,11 @@
     if (view.phase === 'epilogue') return showEnding(view);
     S.talking = null;
     S.historyCount = 0;
+    S.lastAudio = null;
     $('#history').innerHTML = '';
     applyViewport(view);
     renderAll();
+    playLatestAudio();
   }
 
   // ------------------------------------------------------------ rendering
@@ -134,6 +136,17 @@
       onProp: (pinId) => inspectProp(pinId),
       onExit: (pin) => (pin.locked ? status(pin.locked_text || 'Not yet.') : move(pin.id)),
     });
+  }
+  // Plays the newest history entry that has a pre-baked voice line, once per entry.
+  function playLatestAudio() {
+    if (!window.YuleAudio) return;
+    const hist = (S.view && S.view.history) || [];
+    for (let i = hist.length - 1; i >= 0; i--) {
+      if (hist[i].audio_url) {
+        if (hist[i].audio_url !== S.lastAudio) { S.lastAudio = hist[i].audio_url; YuleAudio.play(hist[i].audio_url); }
+        return;
+      }
+    }
   }
   function applyViewport(view) {
     const wrap = $('#viewport');
@@ -237,6 +250,7 @@
       S.view = r.view;
       if (r.roll) showDice(r.roll);
       renderTop(); renderPins(); renderSide(); renderHistory();
+      playLatestAudio();
       S.talkOptions = r.options;
       renderTalk(r.options, npcId);
       if (r.view.phase === 'epilogue') showEnding(r.view);
@@ -278,6 +292,7 @@
         S.view = r.view;
         S.talking = null;
         renderAll();
+        playLatestAudio();
       }
       if (!r.ok) status(r.reason || 'Not yet.');
     } catch (err) { status(err.message); }
@@ -288,8 +303,8 @@
   async function act(actionId) {
     await turn({ kind: 'action', action_id: actionId });
   }
-  async function freeAct(text) {
-    await turn({ kind: 'free', text });
+  async function freeAct(text, skill) {
+    await turn({ kind: 'free', text, skill: skill || null });
   }
   async function readSSE(response, onEvent) {
     const reader = response.body.getReader();
@@ -329,10 +344,14 @@
         throw new Error(detail);
       }
       live = entryEl({ kind: 'narration', text: '', action: null, roll: null });
+      live.style.visibility = 'hidden';
       history.appendChild(live);
       history.scrollTop = history.scrollHeight;
       await readSSE(response, (event, data) => {
-        if (event === 'lines') {
+        if (event === 'topic') {
+          for (const line of data.lines || []) live.before(entryEl({ kind: 'npc', speaker: line.name, text: line.text }));
+          history.scrollTop = history.scrollHeight;
+        } else if (event === 'lines') {
           for (const line of data.lines || []) live.before(entryEl({ kind: 'npc', speaker: line.name, text: line.text }));
           history.scrollTop = history.scrollHeight;
         } else if (event === 'roll') {
@@ -344,6 +363,7 @@
           live.prepend(holder);
           history.scrollTop = history.scrollHeight;
         } else if (event === 'delta') {
+          live.style.visibility = '';
           live.querySelector('p:last-child').textContent += data.text;
           history.scrollTop = history.scrollHeight;
         } else if (event === 'warning') {
@@ -354,6 +374,7 @@
           S.historyCount = 0;
           history.innerHTML = '';
           renderAll();
+          playLatestAudio();
           if (data.source === 'offline') status('GM offline: authored text. Add an API key in Settings for the full voice.');
         }
       });
@@ -457,7 +478,24 @@
     $('#sheet-modal').classList.remove('hidden');
     $('#btn-sheet-close').onclick = () => $('#sheet-modal').classList.add('hidden');
   };
-  $('#free-form').onsubmit = (event) => { event.preventDefault(); const text = $('#free-input').value; $('#free-input').value = ''; freeAct(text); };
+  $('#free-form').onsubmit = (event) => {
+    event.preventDefault();
+    const text = $('#free-input').value;
+    const skill = $('#skill-select').value || null;
+    $('#free-input').value = '';
+    $('#skill-select').value = '';
+    freeAct(text, skill);
+  };
+  const muteBtn = $('#btn-mute');
+  function renderMute() {
+    if (!muteBtn || !window.YuleAudio) return;
+    const muted = YuleAudio.isMuted();
+    muteBtn.textContent = muted ? '🔇' : '🔊';
+    muteBtn.classList.toggle('muted', muted);
+    muteBtn.title = muted ? 'Voice lines off' : 'Voice lines on';
+  }
+  if (muteBtn) muteBtn.onclick = () => { YuleAudio.setMuted(!YuleAudio.isMuted()); renderMute(); };
+  renderMute();
   document.querySelectorAll('.modal').forEach((m) => m.addEventListener('click', (event) => { if (event.target === m) m.classList.add('hidden'); }));
   document.addEventListener('keydown', (event) => { if (event.key === 'Escape') document.querySelectorAll('.modal').forEach((m) => m.classList.add('hidden')); });
 

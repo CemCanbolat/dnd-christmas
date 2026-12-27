@@ -19,20 +19,21 @@ DEFAULTS = {
     "api_key": "",
     "model": "",
     "narrator_temp": 0.85,
-    "narrator_max_tokens": 120,
+    "narrator_max_tokens": 170,
     "presence_penalty": 0.6,
     "frequency_penalty": 0.3,
     "history_window": 3,
     "arbiter_model": "",
     "arbiter_temp": 0.2,
-    "arbiter_max_tokens": 60,
+    "arbiter_max_tokens": 90,
     "arbiter_json_mode": True,
     "actor_model": "",
     "actor_base_url": "",
     "actor_api_key": "",
     "actor_temp": 0.9,
-    "actor_max_tokens": 160,
+    "actor_max_tokens": 250,
     "actor_json_mode": True,
+    "tts_enabled": False,
 }
 
 _ENV_KEYS = {
@@ -54,6 +55,7 @@ _ENV_KEYS = {
     "actor_temp": "ACTOR_TEMP",
     "actor_max_tokens": "ACTOR_MAX_TOKENS",
     "actor_json_mode": "ACTOR_JSON_MODE",
+    "tts_enabled": "TTS_ENABLED",
 }
 
 _KEYS = ("api_key", "actor_api_key")

@@ -40,7 +40,8 @@ before editing the prompt in `engine/prompts.py`.
 | Setting | Default | What it does |
 | --- | --- | --- |
 | Narrator temp | 0.85 | The GM's voice. Higher is looser. |
-| Max tokens | 120 | Caps the GM at roughly 3 to 4 sentences. |
+| Narrator max tokens | 170 | Caps the GM at roughly 3 to 5 sentences. |
+| Actor max tokens | 250 | Room for 1 to 3 NPC lines of up to 3 or 4 sentences each. |
 | Presence / frequency penalty | 0.6 / 0.3 | Discourages recycled phrasing. |
 | History window | 3 | How many of its own previous replies the GM sees, to avoid repeating sentence shapes and jokes. |
 | Arbiter temp | 0.2 | A separate cold call that maps your free text to a skill. Never narrates. |
@@ -59,16 +60,22 @@ The actor can run on the narrator's endpoint or its own (`ACTOR_BASE_URL`, `ACTO
 ## How a turn works
 
 1. You click an authored action, a dialogue topic, or type anything into the box.
-2. Free text goes through the arbiter, which picks a skill and a target.
+2. Free text goes through the arbiter, which picks a skill and a target, judges
+   the approach (easy 8, medium 12, hard 16), and, if you are clearly asking an
+   NPC about one of its topics, routes the text to that scripted topic instead
+   (its lines, its roll, its effects). Pick a skill in the selector next to the
+   box to override the arbiter; the engine still owns the roll and the DC.
 3. The engine rolls d20 + modifier against a DC it assigned, with advantage if
    you set it up, and applies the outcome. Tiers: Nat 20, success, partial
    success (miss by 1 to 3: yes, but something petty happens or Suspicion rises),
    failure (miss by 4+), Nat 1.
-4. If an NPC actor model is configured, it first writes 1 to 3 short lines of
-   NPC dialogue for the turn (JSON, no narration). Then the narrator gets the
-   whole state as JSON plus the result and those lines, and writes 3 to 4
-   sentences in second person around them. It is told exactly what happened and
-   may not change it.
+4. If an NPC actor model is configured, it first writes 1 to 3 NPC lines for the
+   turn (JSON, no narration), each in the character's own dry, deadpan voice.
+   Then the narrator gets the whole state as JSON plus the result and those
+   lines, and writes 3 to 5 sentences in second person around them, in the voice
+   of a cozy Christmas-movie narrator who lets one bleak observation slip per
+   reply. It is told exactly what happened and may not change it. Rolled topics
+   also get one improvised follow-up line from the actor.
 5. Suspicion is the fail-forward timer. At 3 the Cheer Patrol tails you and DCs
    go up by 1. At 6 NPCs clam up and DCs go up by 2. At 10 you get a hearing.
 
@@ -113,6 +120,18 @@ points to refill drinks.
                            <-- SPOILERS. Do not open if you are playing.
     art_prompts/           prompts for replacing the placeholder art with generated pixel art
     saves/                 autosave.json (one slot) and settings.json
+
+## Voice lines
+
+Drop pre-baked MP3s into `web/audio/` and the game plays them at the right
+moment: scene introductions, scripted topic lines, Buddy's hints and quips,
+Tilly's lines. The file name is the key (see `web/audio/README.md`); a missing file
+is silence, nothing needs configuring, and nothing is requested from any
+service. Dynamic narration and improvised lines have no static file. The hook
+for a live provider is `synthesize()` in `engine/audio.py`, with a
+content-hash cache under `web/audio/tts/` so each line is generated once; until a
+provider is wired in and `TTS_ENABLED` is set, those stay silent. A mute button
+sits in the top bar.
 
 ## Art
 

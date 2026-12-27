@@ -3,7 +3,7 @@
 Three roles, each with its own prompt and temperature and, optionally, model:
 
   narrator  warm and streaming. Writes the prose.
-  arbiter   cold, JSON only. Classifies free text into a skill check.
+  arbiter   cold, JSON only. Classifies free text, judges difficulty, routes topics.
   actor     optional second model. Writes only the NPCs' spoken lines.
 
 By default all three run on the narrator's model and endpoint. The arbiter can
@@ -22,6 +22,7 @@ from . import prompts
 
 _JSON_RE = re.compile(r"[\{\[].*[\}\]]", re.DOTALL)
 NON_SPEAKING = {"dog"}
+MAX_LINE_CHARS = 420
 
 
 def _parse_json(text: str):
@@ -47,10 +48,23 @@ def _clean_lines(data, allowed: list[str]) -> list[dict]:
         npc = str(entry.get("npc", "")).strip().lower()
         text = str(entry.get("text", "")).strip().strip('"').strip()
         if npc in allowed and npc not in NON_SPEAKING and text:
-            lines.append({"npc": npc, "text": text[:220]})
+            lines.append({"npc": npc, "text": text[:MAX_LINE_CHARS]})
         if len(lines) == 3:
             break
     return lines
+
+
+def _clean_verdict(data, topics: list[dict]) -> dict | None:
+    """Normalise the arbiter's reply; drop a topic reference that isn't available."""
+    if not isinstance(data, dict):
+        return None
+    verdict = dict(data)
+    topic = verdict.get("topic")
+    if isinstance(topic, dict) and any(t["npc"] == topic.get("npc") and t["id"] == topic.get("id") for t in topics):
+        verdict["topic"] = {"npc": topic.get("npc"), "id": topic.get("id")}
+    else:
+        verdict["topic"] = None
+    return verdict
 
 
 class LLM:
@@ -93,16 +107,20 @@ class LLM:
     def actor_online(self) -> bool:
         return self._role("actor")[0] is not None
 
+    @property
+    def arbiter_online(self) -> bool:
+        return self._role("arbiter")[0] is not None
+
     def _json_attempts(self, json_mode: bool) -> list[dict]:
         return [{"response_format": {"type": "json_object"}}, {}] if json_mode else [{}]
 
-    def classify(self, text: str, present: list[str], scene_name: str, content):
+    def classify(self, text: str, present: list[str], scene_name: str, content, topics: list[dict], chosen_skill, suspicion: int):
         client, model = self._role("arbiter")
         if client is None or not text.strip():
             return None
         kwargs = {
             "model": model,
-            "messages": prompts.arbiter_messages(text, present, scene_name, content),
+            "messages": prompts.arbiter_messages(text, present, scene_name, content, topics, chosen_skill, suspicion),
             "temperature": float(self.settings["arbiter_temp"]),
             "max_tokens": int(self.settings["arbiter_max_tokens"]),
         }
@@ -110,8 +128,8 @@ class LLM:
         for index, extra in enumerate(attempts):
             try:
                 response = client.chat.completions.create(**kwargs, **extra)
-                verdict = _parse_json(response.choices[0].message.content or "")
-                if isinstance(verdict, dict):
+                verdict = _clean_verdict(_parse_json(response.choices[0].message.content or ""), topics)
+                if verdict:
                     return verdict
             except Exception as exc:  # noqa: BLE001 - provider quirks fall through to the next attempt
                 self.last_error = f"{exc.__class__.__name__}: {exc}"

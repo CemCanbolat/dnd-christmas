@@ -42,6 +42,7 @@
     </div>
     <div class="row">
       <button id="btn-sheet">Sheet</button>
+      <button id="btn-mute" class="ghost" title="Voice lines">🔊</button>
       <button id="btn-settings-game">Settings</button>
       <button id="btn-title" class="ghost">Title</button>
     </div>
@@ -60,6 +61,17 @@
         <div id="forced-banner" class="forced-banner hidden"></div>
         <div id="actions" class="actions"></div>
         <form id="free-form" class="free-form" autocomplete="off">
+          <select id="skill-select" aria-label="Skill to attempt" title="Which roll you're attempting. Auto lets the arbiter decide.">
+            <option value="">Auto</option>
+            <option value="Deception">Deception</option>
+            <option value="Persuasion">Persuasion</option>
+            <option value="Intimidation">Intimidation</option>
+            <option value="Investigation">Investigation</option>
+            <option value="Insight">Insight</option>
+            <option value="Stealth">Stealth</option>
+            <option value="Sleight of Hand">Sleight of Hand</option>
+            <option value="None">No roll</option>
+          </select>
           <input id="free-input" maxlength="220" placeholder="Do something else… (e.g. read Gerald's raincoat for clues)">
           <button type="submit">Act</button>
         </form>
@@ -98,7 +110,7 @@
       <label>Actor base URL (optional) <input id="set-actor-base-url" placeholder="same as narrator if blank"></label>
       <label>Actor API key (optional) <input id="set-actor-api-key" type="password" placeholder="blank = narrator's key"></label>
       <label>Actor temp <input id="set-actor-temp" type="number" step="0.05" min="0" max="2"></label>
-      <label>Actor max tokens <input id="set-actor-max-tokens" type="number" step="10" min="30" max="300"></label>
+      <label>Actor max tokens <input id="set-actor-max-tokens" type="number" step="10" min="30" max="600"></label>
     </div>
     <label class="check"><input id="set-actor-json-mode" type="checkbox"> Actor JSON mode</label>
     <label class="check"><input id="set-arbiter-json-mode" type="checkbox"> Arbiter JSON mode (untick if your host rejects response_format)</label>
@@ -115,6 +127,7 @@
 </div>
 
 <script src="/static/viewport.js"></script>
+<script src="/static/audio.js"></script>
 <script src="/static/app.js"></script>
 </body>
 </html>
