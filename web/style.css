@@ -294,7 +294,6 @@ pre.hq {
 .pin.label-below .pin-label { bottom: auto; top: calc(100% + 4px); }
 .pin-exit .pin-label { opacity: .95; border-color: #3a4a8a; }
 .pin-prop .pin-label { opacity: .6; }
-.pin.pc .pin-label { opacity: .7; border-color: transparent; background: rgba(10, 15, 38, .6); }
 .pin:hover .pin-label, .pin:focus-visible .pin-label { opacity: 1; border-color: var(--gold); }
 .pin.locked .pin-label { color: var(--muted); text-decoration: line-through; }
 .pin.locked { cursor: not-allowed; }

@@ -36,7 +36,7 @@
       "type": "npc",
       "npc": "gerald",
       "x": 26,
-      "y": 54,
+      "y": 57,
       "label": "Gerald (Council Clerk)"
     },
     {
@@ -72,9 +72,9 @@
     {
       "id": "tilly_spot",
       "type": "tilly_spot",
-      "x": 54,
-      "y": 37,
-      "label": "Tilly (on top of a cabinet)"
+      "x": 57,
+      "y": 75,
+      "label": "Tilly (by the cabinets)"
     }
   ],
   "props": {

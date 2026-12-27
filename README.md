@@ -117,7 +117,9 @@ size, never pixelated and never cropped. Drop a PNG, WebP or JPEG at
 `hideout`; the trail standoff reuses `barn`), generated at 16:9, 1920x1080 or
 larger. Character images go in `web/art/npc/<id>.<ext>` (the NPC ids, plus
 `buddy`, the Inclusion Committee liaison who follows you; the player is `pc`).
-PNG and WebP are used as they are. A JPG cannot be transparent, so a
+Nothing is drawn for the player until that file exists; an NPC without an
+image shows a token with its initials. PNG and WebP are used as they are. A
+JPG cannot be transparent, so a
 JPG with a flat background colour (saturated magenta works; never white or
 black) has that colour keyed out in the browser on first load. Every sprite is
 then trimmed to its visible bounds, so its bottom edge is exactly where the

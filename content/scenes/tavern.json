@@ -29,15 +29,15 @@
       "type": "npc",
       "npc": "vex",
       "x": 52,
-      "y": 53,
+      "y": 58,
       "label": "Vex (bartender)"
     },
     {
       "id": "brad",
       "type": "npc",
       "npc": "brad",
-      "x": 74,
-      "y": 70,
+      "x": 76,
+      "y": 73,
       "label": "Brad ('the Grinkle')"
     },
     {

@@ -220,12 +220,15 @@
     el.style.left = pin.x + '%';
     el.style.top = pin.y + '%';
     if (pin.h) el.style.setProperty('--h', pin.h + '%');
-    const label = document.createElement('span');
-    label.className = 'pin-label';
-    label.textContent = pin.locked ? (pin.locked_text || pin.label) : pin.label;
-    el.appendChild(label);
+    const text = pin.locked ? (pin.locked_text || pin.label) : pin.label;
+    if (text) {
+      const label = document.createElement('span');
+      label.className = 'pin-label';
+      label.textContent = text;
+      el.appendChild(label);
+    }
     el.appendChild(inner);
-    el.title = label.textContent;
+    el.title = text || '';
     if (onClick) el.addEventListener('click', onClick);
     return el;
   }
@@ -259,12 +262,15 @@
 
     ensureSprite('pc');
     pins.innerHTML = '';
-    pins.appendChild(pinElement(
-      { x: scene.pc_xy[0], y: scene.pc_xy[1], label: view.pc.name, h: SPRITE_HEIGHT.pc },
-      spriteElement('pc', view.pc.name),
-      'npc pc',
-      null
-    ));
+    // The player gets no placeholder: nothing is drawn until web/art/npc/pc exists.
+    if (cache.sprites.pc) {
+      pins.appendChild(pinElement(
+        { x: scene.pc_xy[0], y: scene.pc_xy[1], label: '', h: SPRITE_HEIGHT.pc },
+        spriteElement('pc', view.pc.name),
+        'npc pc',
+        null
+      ));
+    }
     for (const pin of scene.pins) {
       let inner;
       let onClick;

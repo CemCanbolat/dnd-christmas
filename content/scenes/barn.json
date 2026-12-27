@@ -32,16 +32,16 @@
       "id": "prancer",
       "type": "npc",
       "npc": "prancer",
-      "x": 56,
-      "y": 68,
+      "x": 57,
+      "y": 74,
       "label": "Prancer (lead reindeer)"
     },
     {
       "id": "dog",
       "type": "npc",
       "npc": "dog",
-      "x": 38,
-      "y": 62,
+      "x": 34,
+      "y": 70,
       "label": "A scruffy dog (tied)",
       "hide_if": {
         "flag": "has_dog"
