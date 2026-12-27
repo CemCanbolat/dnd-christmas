@@ -146,7 +146,7 @@
       },
       "outcomes": {
         "success": {
-          "text": "He reads the letter. He reads it again. 'Own suit,' he says. 'They wrote own suit under reason for replacement.' Then the signature. 'That's not my hand. That's the Mayor's. She does her smile the same way. All loops.' He folds the letter into a pocket of the bathrobe. 'Nobody resigns me,' he says. 'I resign. There's a difference.' He gets up.",
+          "text": "He reads the letter. He reads it again. 'Own suit,' he says. 'They wrote own suit under reason for replacement.' Then the signature. 'That's not my hand. That's the Mayor's. He does his smile the same way. All loops.' He folds the letter into a pocket of the bathrobe. 'Nobody resigns me,' he says. 'I resign. There's a difference.' He gets up.",
           "apply": [
             {
               "op": "ending",

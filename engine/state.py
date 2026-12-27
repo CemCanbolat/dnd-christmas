@@ -27,6 +27,7 @@ def new_game(content, name: str = "") -> dict:
         "history": [],
         "recent_narration": [],
         "recent_npc_lines": [],
+        "buddy_turn": -99,
         "combat": None,
         "advantage_next": False,
         "scene_uses": [],

@@ -28,7 +28,7 @@
     "suspicion_above": 9
   },
   "forced_texts": {
-    "hearing": "The Cheer Patrol forms a semicircle around you, which is the town's favorite shape. The Mayor takes the podium. 'This is a Grinkle hearing,' she announces, delighted. 'It's like a zoning hearing, but for a person.' Two Hoos hold up a green felt suit in your size."
+    "hearing": "The Cheer Patrol forms a semicircle around you, which is the town's favorite shape. The Mayor takes the podium. 'This is a Grinkle hearing,' he announces, delighted. 'It's like a zoning hearing, but for a person.' Two Hoos hold up a green felt suit in your size."
   },
   "pins": [
     {
@@ -226,7 +226,7 @@
       "dc": 14,
       "outcomes": {
         "crit_success": {
-          "text": "You explain yourself so clearly that the Mayor has to sit down. 'Provisional,' she decides, and the Patrol lowers their candy-cane batons by a full inch. 'Person of Interest. It's a promotion from Grinkle. Don't make it a demotion.'",
+          "text": "You explain yourself so clearly that the Mayor has to sit down. 'Provisional,' he decides, and the Patrol lowers their candy-cane batons by a full inch. 'Person of Interest. It's a promotion from Grinkle. Don't make it a demotion.'",
           "apply": [
             {
               "op": "suspicion_set",
@@ -274,7 +274,7 @@
           ]
         },
         "fail": {
-          "text": "'The Bureau sends its best,' the Mayor says, 'and its best smiles like that.' She signs the certificate. The green felt suit is surprisingly soft.",
+          "text": "'The Bureau sends its best,' the Mayor says, 'and its best smiles like that.' He signs the certificate. The green felt suit is surprisingly soft.",
           "apply": [
             {
               "op": "ending",
@@ -319,7 +319,7 @@
       },
       "outcomes": {
         "crit_success": {
-          "text": "You lay out Brad's eleven-day reign of error with dates. The Mayor listens with the expression of a woman doing math about liability. 'Brad,' she says, at last, like a word she's just learned. 'Release the auditor.'",
+          "text": "You lay out Brad's eleven-day reign of error with dates. The Mayor listens with the expression of a man doing math about liability. 'Brad,' he says, at last, like a word he's just learned. 'Release the auditor.'",
           "apply": [
             {
               "op": "suspicion_set",
@@ -335,7 +335,7 @@
           ]
         },
         "success": {
-          "text": "You lay out Brad's eleven-day reign of error with dates. The Mayor listens with the expression of a woman doing math about liability. 'Release the auditor,' she says. 'Find Brad.'",
+          "text": "You lay out Brad's eleven-day reign of error with dates. The Mayor listens with the expression of a man doing math about liability. 'Release the auditor,' he says. 'Find Brad.'",
           "apply": [
             {
               "op": "suspicion_set",
@@ -351,7 +351,7 @@
           ]
         },
         "partial": {
-          "text": "The Mayor believes you enough to let you go and not enough to stop watching. 'If Brad's the problem,' she says, 'you'll fix Brad. By tonight. Or you're both the problem.'",
+          "text": "The Mayor believes you enough to let you go and not enough to stop watching. 'If Brad's the problem,' he says, 'you'll fix Brad. By tonight. Or you're both the problem.'",
           "apply": [
             {
               "op": "suspicion_set",
@@ -367,7 +367,7 @@
           ]
         },
         "fail": {
-          "text": "'Blaming the replacement,' the Mayor says, shaking her head. 'That's exactly what a Grinkle would say.' She signs. The Patrol hums the anthem.",
+          "text": "'Blaming the replacement,' the Mayor says, shaking his head. 'That's exactly what a Grinkle would say.' He signs. The Patrol hums the anthem.",
           "apply": [
             {
               "op": "ending",
@@ -464,7 +464,7 @@
           ]
         },
         "fail": {
-          "text": "'A cookie,' the Mayor says. 'You're offering the Cheer Patrol a cookie.' The Patrol looks at the cookie, then at her, then takes the cookie anyway. It doesn't help you.",
+          "text": "'A cookie,' the Mayor says. 'You're offering the Cheer Patrol a cookie.' The Patrol looks at the cookie, then at him, then takes the cookie anyway. It doesn't help you.",
           "apply": [
             {
               "op": "ending",
@@ -502,7 +502,7 @@
       "label": "Confess everything",
       "forced_group": "hearing",
       "kind": "event",
-      "text": "You confess to everything, including things you didn't do, because the microphone was there and it felt rude not to. The Mayor shakes your hand with both of hers. 'So refreshing,' she says, signing. The suit fits.",
+      "text": "You confess to everything, including things you didn't do, because the microphone was there and it felt rude not to. The Mayor shakes your hand with both of his. 'So refreshing,' he says, signing. The suit fits.",
       "apply": [
         {
           "op": "ending",

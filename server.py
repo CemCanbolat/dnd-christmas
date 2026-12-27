@@ -262,9 +262,9 @@ def turn(req: TurnRequest):
                     {"npc": line["npc"], "name": content.npc(line["npc"])["name"], "text": line["text"]}
                     for line in result["npc_lines"]
                 ]})
-            events = rules.finish_turn(state, content, result, "", "topic", window)
+            events = rules.finish_turn(state, content, result, "", "topic" if result.get("topic_lines") else "actor", window)
             state_module.save_game(state)
-            yield _sse("done", {"view": view.build_view(state, content), "source": "topic", "events": events})
+            yield _sse("done", {"view": view.build_view(state, content), "source": "topic" if result.get("topic_lines") else "actor", "events": events})
             return
         if result.get("npc_lines"):
             yield _sse("lines", {"lines": [

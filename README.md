@@ -40,7 +40,7 @@ before editing the prompt in `engine/prompts.py`.
 | Setting | Default | What it does |
 | --- | --- | --- |
 | Narrator temp | 0.85 | The GM's voice. Higher is looser. |
-| Narrator max tokens | 170 | Caps the GM at roughly 3 to 5 sentences. |
+| Narrator max tokens | 170 | Caps the GM at roughly 2 to 4 sentences. |
 | Actor max tokens | 250 | Room for 1 to 3 NPC lines of up to 3 or 4 sentences each. |
 | Presence / frequency penalty | 0.6 / 0.3 | Discourages recycled phrasing. |
 | History window | 3 | How many of its own previous replies the GM sees, to avoid repeating sentence shapes and jokes. |
@@ -71,11 +71,14 @@ The actor can run on the narrator's endpoint or its own (`ACTOR_BASE_URL`, `ACTO
    failure (miss by 4+), Nat 1.
 4. If an NPC actor model is configured, it first writes 1 to 3 NPC lines for the
    turn (JSON, no narration), each in the character's own dry, deadpan voice.
-   Then the narrator gets the whole state as JSON plus the result and those
-   lines, and writes 3 to 5 sentences in second person around them, in the voice
-   of a cozy Christmas-movie narrator who lets one bleak observation slip per
-   reply. It is told exactly what happened and may not change it. Rolled topics
-   also get one improvised follow-up line from the actor.
+   When the dice decided something, the narrator then gets the whole state as
+   JSON plus the result and those lines, and writes 2 to 4 sentences in second
+   person around them (2 to 3 when the action was conversation), in the voice of
+   a cozy Christmas-movie narrator who lets one bleak observation slip per reply.
+   It is told exactly what happened and may not change it. On a turn with no
+   roll, the narrator stays silent and the NPC's line is the whole reply; with
+   no actor model, the narrator answers instead. Rolled topics also get one
+   improvised follow-up line from the actor.
 5. Suspicion is the fail-forward timer. At 3 the Cheer Patrol tails you and DCs
    go up by 1. At 6 NPCs clam up and DCs go up by 2. At 10 you get a hearing.
 
@@ -85,8 +88,9 @@ where the model improvises.
 Buddy, the Inclusion Committee liaison, follows you into every scene and is the
 game's hint system: his **Ask for a hint** topic reads the current flags and
 suspicion and points at the next step, his commentary reacts to your record,
-and he quips in the log on Nat 1s and Nat 20s. He is the one character allowed
-to break the fourth wall; the prompts tell the narrator and the NPC actor so.
+suspicion and points at the next step, and his commentary reacts to your record.
+He only speaks when you address him. He is the one character allowed to break
+the fourth wall; the prompts tell the narrator and the NPC actor so.
 
 ## Acts
 

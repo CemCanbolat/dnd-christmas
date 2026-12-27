@@ -107,6 +107,7 @@
     if (e.kind === 'scene') div.innerHTML = '<div class="scene-name">' + esc(e.scene) + '</div><p>' + esc(e.text) + '</p>';
     else if (e.kind === 'npc') div.innerHTML = '<div class="speaker">' + esc(e.speaker) + '</div>' + (e.roll ? rollChip(e.roll) : '') + e.text.split('\n').map((l) => '<p>“' + esc(l) + '”</p>').join('');
     else if (e.kind === 'system' || e.kind === 'prop') div.innerHTML = '<p>' + esc(e.text) + '</p>';
+    else if (e.kind === 'you') div.innerHTML = '<div class="you">' + esc(e.text) + '</div>' + (e.roll ? rollChip(e.roll) : '');
     else if (e.kind === 'act') div.innerHTML = '<div class="act-title">' + esc(e.title) + '</div><p>' + esc(e.text) + '</p>';
     else div.innerHTML = (e.action ? '<div class="you">' + esc(e.action) + '</div>' : '') + (e.roll ? rollChip(e.roll) : '') + (e.enemy_turn ? enemyChip(e.enemy_turn) : '') + '<p>' + esc(e.text) + '</p>';
     return div;
@@ -344,15 +345,16 @@
         throw new Error(detail);
       }
       live = entryEl({ kind: 'narration', text: '', action: null, roll: null });
-      live.style.visibility = 'hidden';
+      live.style.display = 'none';
+      let cursor = live;
       history.appendChild(live);
       history.scrollTop = history.scrollHeight;
       await readSSE(response, (event, data) => {
         if (event === 'topic') {
-          for (const line of data.lines || []) live.before(entryEl({ kind: 'npc', speaker: line.name, text: line.text }));
+          for (const line of data.lines || []) { const el = entryEl({ kind: 'npc', speaker: line.name, text: line.text }); cursor.after(el); cursor = el; }
           history.scrollTop = history.scrollHeight;
         } else if (event === 'lines') {
-          for (const line of data.lines || []) live.before(entryEl({ kind: 'npc', speaker: line.name, text: line.text }));
+          for (const line of data.lines || []) { const el = entryEl({ kind: 'npc', speaker: line.name, text: line.text }); cursor.after(el); cursor = el; }
           history.scrollTop = history.scrollHeight;
         } else if (event === 'roll') {
           if (data.roll) showDice(data.roll);
@@ -360,10 +362,13 @@
           holder.className = 'live-head';
           if (data.action && data.action.raw) holder.innerHTML += '<div class="you">' + esc(data.action.raw) + '</div>';
           if (data.roll) holder.innerHTML += rollChip(data.roll);
-          live.prepend(holder);
+          const head = document.createElement('div');
+          head.className = 'entry narration head';
+          head.appendChild(holder);
+          live.before(head);
           history.scrollTop = history.scrollHeight;
         } else if (event === 'delta') {
-          live.style.visibility = '';
+          live.style.display = '';
           live.querySelector('p:last-child').textContent += data.text;
           history.scrollTop = history.scrollHeight;
         } else if (event === 'warning') {

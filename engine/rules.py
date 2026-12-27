@@ -531,9 +531,14 @@ def _actor_lines(state: dict, content, llm, settings: dict, result: dict) -> lis
     if not present:
         return []
     try:
-        return llm.act(prompts.actor_messages(settings, state, content, scene, result), present)
+        lines = llm.act(prompts.actor_messages(settings, state, content, scene, result), present)
     except Exception:  # noqa: BLE001 - the narrator voices the NPCs when the actor fails
         return []
+    target = (result.get("action") or {}).get("target")
+    if target == "buddy":
+        return lines
+    # Buddy only speaks when the player addresses him.
+    return [line for line in lines if line["npc"] != "buddy"]
 
 
 def buddy_lines(state: dict, content, kind: str) -> dict:
@@ -648,6 +653,7 @@ def resolve_turn(state: dict, content, llm, kind: str, action_id=None, text=None
     if action.get("kind") == "topic":
         # Free text that the arbiter matched to a scripted topic: run the topic
         # (authored lines, its roll, its effects) and let the actor add a follow-up.
+        state["history"].append({"turn": state["turn"], "kind": "you", "text": text or action.get("label", ""), "roll": None})
         topic = resolve_topic(state, content, action["topic_npc"], action["topic_id"], llm=llm, react=True)
         return {
             "action": _public_action(action, text),
@@ -658,6 +664,7 @@ def resolve_turn(state: dict, content, llm, kind: str, action_id=None, text=None
             "npc_lines": topic.get("reaction", []),
             "topic_lines": topic.get("spoken", []),
             "narrate": False,
+            "you_recorded": True,
         }
 
     if action.get("consumes"):
@@ -737,6 +744,10 @@ def resolve_turn(state: dict, content, llm, kind: str, action_id=None, text=None
     result["moved_to"] = state["scene"] if state["scene"] != scene["id"] else None
     settings = getattr(llm, "settings", {}) if llm else {}
     result["npc_lines"] = _actor_lines(state, content, llm, settings, result)
+    if action_kind == "none" and result["npc_lines"] and not state.get("combat"):
+        # Conversation without a roll: the NPC's line is the whole reply, no narrator.
+        result["narrate"] = False
+        return result
     result["messages"] = prompts.narrator_messages(settings, state, content, content.scene(state["scene"]), result)
     return result
 
@@ -760,6 +771,8 @@ def post_turn(state: dict, content) -> list[str]:
 def record_npc_lines(state: dict, content, lines: list[dict]) -> None:
     """Improvised NPC lines go into the log and into the actor's anti-repetition memory."""
     for line in lines or []:
+        if line.get("npc") == "buddy":
+            state["buddy_turn"] = state["turn"]
         speaker = content.npc(line["npc"])["name"] if line.get("npc") in content.npcs else line.get("npc", "")
         state["history"].append({"turn": state["turn"], "kind": "npc", "speaker": speaker, "text": line.get("text", "")})
         state["recent_npc_lines"].append(f"{line.get('npc')}: {line.get('text', '')}")
@@ -767,7 +780,6 @@ def record_npc_lines(state: dict, content, lines: list[dict]) -> None:
 
 
 def finish_turn(state: dict, content, result: dict, narration: str, source: str, window: int = 3) -> list[str]:
-    record_npc_lines(state, content, result.get("npc_lines"))
     if narration:
         state["history"].append({
             "turn": state["turn"],
@@ -779,13 +791,9 @@ def finish_turn(state: dict, content, result: dict, narration: str, source: str,
             "source": source,
         })
         push_narration(state, narration, window)
-    roll = result.get("roll")
-    if roll and roll.get("tier") in ("crit_fail", "crit_success"):
-        pool = content.buddy.get("quips", {}).get(roll["tier"], [])
-        if pool:
-            index = random.randrange(len(pool))
-            state["history"].append({"turn": state["turn"], "kind": "npc", "speaker": content.npc("buddy")["name"], "text": pool[index],
-                                     "audio": f"buddy/quip-{roll['tier']}-{index}"})
+    elif not result.get("you_recorded"):
+        state["history"].append({"turn": state["turn"], "kind": "you", "text": result["action"].get("raw") or result["action"].get("label", ""), "roll": result.get("roll")})
+    record_npc_lines(state, content, result.get("npc_lines"))
     for event in result["events"]:
         log(state, event)
     extra = post_turn(state, content)
@@ -900,6 +908,7 @@ def resolve_topic(state: dict, content, npc_id: str, topic_id: str, llm=None, re
     if topic.get("dynamic"):
         dynamic = buddy_lines(state, content, topic["dynamic"])
         lines = [format_text(line, state, content) for line in dynamic["lines"]]
+        state["buddy_turn"] = state["turn"]
         state["history"].append({"turn": state["turn"], "kind": "npc", "speaker": npc["name"], "text": "\n".join(lines), "audio": dynamic.get("audio")})
         return {"npc": npc["name"], "lines": lines, "roll": None, "events": [], "reaction": [],
                 "spoken": [{"npc": npc_id, "name": npc["name"], "text": line} for line in lines]}

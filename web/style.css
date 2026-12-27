@@ -388,7 +388,12 @@ pre.hq {
 .entry.npc p { color: #dfe6f7; }
 .entry .you { color: var(--muted); font-size: 13px; margin-top: 4px; }
 .entry .you::before { content: "» "; color: var(--gold); }
+.entry.you { border-bottom: 0; padding-bottom: 0; }
+.entry.you + .entry.npc { border-top: 0; }
+.entry.you .you { font-size: 13px; color: var(--ink); }
 .entry.narration p { color: #f3f6ff; }
+.entry.narration.head { border-bottom: 0; padding-bottom: 0; }
+.entry.narration.head + .entry.narration { border-top: 0; padding-top: 0; }
 .entry.narration p::before { content: "▸ "; color: var(--red); }
 .roll {
   display: inline-block;

@@ -3,15 +3,15 @@
     "id": "mayor",
     "name": "Mayor Carol Sington",
     "sprite": "mayor",
-    "voice": "Smiles with every tooth. Treats catastrophes as zoning issues. Denial is a love language.",
+    "voice": "A man who smiles with every tooth. Treats catastrophes as zoning issues. Denial is a love language.",
     "clam": true,
-    "clam_line": "The Mayor smiles at a point six inches above your head. 'I'm not discussing anything that could affect property values,' she says, to the point.",
+    "clam_line": "The Mayor smiles at a point six inches above your head. 'I'm not discussing anything that could affect property values,' he says, to the point.",
     "topics": [
       {
         "id": "greeting",
         "label": "Introduce yourself",
         "lines": [
-          "The Mayor greets you with every tooth at once. 'An auditor! From the Bureau! How... supervisable.' She touches up her roots with a piece of tinsel. 'Whatever you've heard, it's a zoning issue, and zoning is my favorite issue, so consider it handled.'"
+          "The Mayor greets you with every tooth at once. 'An auditor! From the Bureau! How... supervisable.' He touches up his roots with a piece of tinsel. 'Whatever you've heard, it's a zoning issue, and zoning is my favorite issue, so consider it handled.'"
         ],
         "apply": [
           {
@@ -25,7 +25,7 @@
         "label": "Ask where the Grinkle is",
         "info": true,
         "lines": [
-          "'Conference,' the Mayor says, instantly, before the question has finished. 'Annual. Very boring. He hates it. He'll be back any day, refreshed and extremely jolly.' She smiles wider, which shouldn't be anatomically possible. 'Next question, and smile while you ask it. It's the law.'"
+          "'Conference,' the Mayor says, instantly, before the question has finished. 'Annual. Very boring. He hates it. He'll be back any day, refreshed and extremely jolly.' He smiles wider, which shouldn't be anatomically possible. 'Next question, and smile while you ask it. It's the law.'"
         ],
         "apply": [
           {
@@ -46,13 +46,13 @@
           "dc": 11
         },
         "success_lines": [
-          "'Oh, Brad,' the Mayor says, relieved. 'Continuity plan. He was very affordable. He came with his own suit, which, in this economy.' She hears herself. She smiles. 'Forget I said affordable. Forget I said Brad.'"
+          "'Oh, Brad,' the Mayor says, relieved. 'Continuity plan. He was very affordable. He came with his own suit, which, in this economy.' He hears himself. He smiles. 'Forget I said affordable. Forget I said Brad.'"
         ],
         "partial_lines": [
           "'Brad is a valued seasonal asset,' she says, in the tone of a press release. 'Who told you about Brad? Was it Gerald? Gerald's Dutch. They're very direct. It's a whole culture.' She makes a note on her palm."
         ],
         "fail_lines": [
-          "'I've never heard of a Brad,' the Mayor says. Behind her, a banner reads WELCOME BRAD (CONTINUITY PLAN)."
+          "'I've never heard of a Brad,' the Mayor says. Behind him, a banner reads WELCOME BRAD (CONTINUITY PLAN)."
         ],
         "success_apply": [
           {
@@ -245,7 +245,7 @@
           "flag": "grievance_stamped"
         },
         "lines": [
-          "'The Mayor,' Vex says. 'My grievance. Eleven counts of mood mismanagement, going back to '09. She won't stamp it. Get it stamped and I'll tell you what I know about the mountain.' He slides a form across the bar. It's written in a hand that has clearly been furious for a century."
+          "'The Mayor,' Vex says. 'My grievance. Eleven counts of mood mismanagement, going back to '09. He won't stamp it. Get it stamped and I'll tell you what I know about the mountain.' She slides a form across the bar. It's written in a hand that has clearly been furious for a century."
         ],
         "apply": [
           {
@@ -831,7 +831,7 @@
         "id": "ask_dog",
         "label": "Ask about the dog",
         "lines": [
-          "'That's his dog,' Prancer says. 'Knuffel. Council took him as a morale asset. They were going to give him to the Mayor for a photo op, but he bit her, which is the only political act I've ever respected.' The dog wags at his name. 'Take him if you want. He barks at my ankles. It's the only thing in this barn I respect.'"
+          "'That's his dog,' Prancer says. 'Knuffel. Council took him as a morale asset. They were going to give him to the Mayor for a photo op, but he bit him, which is the only political act I've ever respected.' The dog wags at his name. 'Take him if you want. He barks at my ankles. It's the only thing in this barn I respect.'"
         ],
         "apply": [
           {
