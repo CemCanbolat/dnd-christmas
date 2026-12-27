@@ -7,6 +7,7 @@ Then open http://127.0.0.1:8000. With no API key the game runs on authored
 outcome text only, which is a good way to test the engine for free.
 """
 import json
+import logging
 
 import uvicorn
 from fastapi import FastAPI, HTTPException
@@ -20,6 +21,8 @@ from engine import llm as llm_module
 from engine import rules, state as state_module
 from engine import settings as settings_module
 from engine import view
+
+log = logging.getLogger("yule.gm")
 
 ROOT = content_module.ROOT
 WEB = ROOT / "web"
@@ -278,7 +281,9 @@ def turn(req: TurnRequest):
                 source = "llm"
             except Exception as exc:  # noqa: BLE001 - fall back to authored text
                 llm.last_error = f"{exc.__class__.__name__}: {exc}"
-                yield _sse("warning", {"message": f"GM call failed ({exc.__class__.__name__}). Using the authored text instead."})
+                log.warning("Narrator call failed: %s", llm.last_error)
+                reason = " ".join(str(exc).split())[:160] or exc.__class__.__name__
+                yield _sse("warning", {"message": f"GM call failed: {reason}. Using the authored text instead."})
                 narration = ""
         if not narration.strip():
             narration = result["seed"] or "Nothing happens. The town watches you not do it."

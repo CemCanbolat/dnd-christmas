@@ -11,6 +11,7 @@ name another model; the actor can name another model and another endpoint.
 Any provider error degrades gracefully, so the game is always playable.
 """
 import json
+import logging
 import re
 
 try:
@@ -23,6 +24,7 @@ from . import prompts
 _JSON_RE = re.compile(r"[\{\[].*[\}\]]", re.DOTALL)
 NON_SPEAKING = {"dog"}
 MAX_LINE_CHARS = 420
+log = logging.getLogger("yule.gm")
 
 
 def _parse_json(text: str):
@@ -133,6 +135,7 @@ class LLM:
                     return verdict
             except Exception as exc:  # noqa: BLE001 - provider quirks fall through to the next attempt
                 self.last_error = f"{exc.__class__.__name__}: {exc}"
+                log.warning("Arbiter call failed (attempt %d/%d): %s", index + 1, len(attempts), self.last_error)
                 if index == len(attempts) - 1:
                     break
         return None
@@ -174,6 +177,7 @@ class LLM:
                     return _clean_lines(data, present)
             except Exception as exc:  # noqa: BLE001 - the narrator voices NPCs when the actor fails
                 self.last_error = f"{exc.__class__.__name__}: {exc}"
+                log.warning("Actor call failed (attempt %d/%d): %s", index + 1, len(attempts), self.last_error)
                 if index == len(attempts) - 1:
                     break
         return []
