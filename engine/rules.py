@@ -5,7 +5,7 @@ outcome, never rolls dice, and never sees a fact the player hasn't unlocked.
 """
 import random
 
-from . import dice, prompts
+from . import audio, dice, prompts
 from .state import add_item, has_flag, has_item, log, push_narration, remove_item, set_flag
 
 SKILL_ABILITY = {
@@ -522,11 +522,11 @@ def _present_npcs(state: dict, scene: dict) -> list[str]:
     return present
 
 
-def _actor_lines(state: dict, content, llm, settings: dict, result: dict) -> list[dict]:
+def _actor_lines(state: dict, content, llm, settings: dict, result: dict, scene=None) -> list[dict]:
     """Optional second model: improvises the NPCs' spoken lines. Empty when not configured."""
     if llm is None or not getattr(llm, "actor_online", False):
         return []
-    scene = content.scene(state["scene"])
+    scene = scene or content.scene(state["scene"])
     present = [npc for npc in _present_npcs(state, scene) if npc != "dog"]
     if not present:
         return []
@@ -654,7 +654,7 @@ def resolve_turn(state: dict, content, llm, kind: str, action_id=None, text=None
         # Free text that the arbiter matched to a scripted topic: run the topic
         # (authored lines, its roll, its effects) and let the actor add a follow-up.
         state["history"].append({"turn": state["turn"], "kind": "you", "text": text or action.get("label", ""), "roll": None})
-        topic = resolve_topic(state, content, action["topic_npc"], action["topic_id"], llm=llm, react=True)
+        topic = resolve_topic(state, content, action["topic_npc"], action["topic_id"], llm=llm, perform=True)
         return {
             "action": _public_action(action, text),
             "roll": topic.get("roll"),
@@ -743,7 +743,9 @@ def resolve_turn(state: dict, content, llm, kind: str, action_id=None, text=None
     }
     result["moved_to"] = state["scene"] if state["scene"] != scene["id"] else None
     settings = getattr(llm, "settings", {}) if llm else {}
-    result["npc_lines"] = _actor_lines(state, content, llm, settings, result)
+    # The NPCs who react are the ones who were present where the action happened,
+    # even if the action moved the player elsewhere (fleeing, being knocked out).
+    result["npc_lines"] = _actor_lines(state, content, llm, settings, result, scene)
     if action_kind == "none" and result["npc_lines"] and not state.get("combat"):
         # Conversation without a roll: the NPC's line is the whole reply, no narrator.
         result["narrate"] = False
@@ -857,30 +859,35 @@ def tilly_entry(state: dict, content) -> dict:
     return chosen or {"lines": ["'Hi,' Tilly says, bored."]}
 
 
-def _topic_reaction(state: dict, content, llm, npc_id: str, topic_id: str, lines: list[str], roll) -> list[dict]:
-    """Actor follow-up after a rolled topic's scripted lines. Empty when no actor is configured."""
-    if llm is None or not getattr(llm, "actor_online", False) or not roll:
+def _perform_topic(state: dict, content, llm, npc_id: str, topic_id: str, lines: list[str], roll) -> list[dict]:
+    """The actor performs a topic's scripted lines: same facts, its own darker, funnier voice.
+
+    Skipped when a pre-baked voice line exists for the topic, so the audio and
+    the text on screen always agree. Empty when no actor is configured.
+    """
+    if llm is None or not getattr(llm, "actor_online", False):
+        return []
+    if audio.static_url(f"topics/{npc_id}/{topic_id}"):
         return []
     scene = content.scene(state["scene"])
-    present = [npc for npc in _present_npcs(state, scene) if npc != "dog"]
-    if not present:
+    if npc_id not in _present_npcs(state, scene):
         return []
     result = {
-        "action": {"id": f"topic:{npc_id}:{topic_id}", "label": (roll.get("skill") or "talk") + " via " + npc_id, "skill": roll.get("skill"), "target": npc_id, "raw": None},
+        "action": {"id": f"topic:{npc_id}:{topic_id}", "label": ((roll or {}).get("skill") or "talk") + " via " + npc_id, "skill": (roll or {}).get("skill"), "target": npc_id, "raw": None},
         "roll": roll,
         "enemy_turn": None,
         "seed": "\n".join(lines),
         "events": [],
-        "npc_lines": [{"npc": npc_id, "text": line} for line in lines],
-        "topic_followup": True,
+        "npc_lines": [],
+        "topic_performance": True,
     }
     try:
-        return llm.act(prompts.actor_messages(getattr(llm, "settings", {}), state, content, scene, result), present)
+        return llm.act(prompts.actor_messages(getattr(llm, "settings", {}), state, content, scene, result), [npc_id])
     except Exception:  # noqa: BLE001 - the scripted lines stand on their own when the actor fails
         return []
 
 
-def resolve_topic(state: dict, content, npc_id: str, topic_id: str, llm=None, react: bool = False) -> dict:
+def resolve_topic(state: dict, content, npc_id: str, topic_id: str, llm=None, perform: bool = False) -> dict:
     if state.get("forced"):
         raise RuleError("Not now. The podium has the floor.")
     npc = content.npc(npc_id)
@@ -934,12 +941,16 @@ def resolve_topic(state: dict, content, npc_id: str, topic_id: str, llm=None, re
     events = apply_effects(state, content, effects)
     if roll and roll.get("goodwill"):
         events.append("Suspicion -1 (a Nat 20 buys goodwill)")
-    reaction = _topic_reaction(state, content, llm, npc_id, topic_id, lines, roll) if react else []
+    performed = _perform_topic(state, content, llm, npc_id, topic_id, lines, roll) if perform else []
+    shown = [line["text"] for line in performed] if performed else lines
+    for line in performed:
+        state["recent_npc_lines"].append(f"{line['npc']}: {line['text']}")
+    del state["recent_npc_lines"][:-6]
     state["history"].append({
         "turn": state["turn"],
         "kind": "npc",
         "speaker": npc["name"],
-        "text": "\n".join(lines),
+        "text": "\n".join(shown),
         "roll": roll,
         "audio": f"topics/{npc_id}/{topic_id}",
     })
@@ -947,8 +958,9 @@ def resolve_topic(state: dict, content, npc_id: str, topic_id: str, llm=None, re
         log(state, event)
     extra = post_turn(state, content)
     sync_act(state, content)
-    return {"npc": npc["name"], "lines": lines, "roll": roll, "events": events + extra, "reaction": reaction,
-            "spoken": [{"npc": npc_id, "name": npc["name"], "text": line} for line in lines]}
+    return {"npc": npc["name"], "lines": shown, "roll": roll, "events": events + extra, "reaction": [],
+            "scripted": lines,
+            "spoken": [{"npc": npc_id, "name": npc["name"], "text": line} for line in shown]}
 
 
 # ---------------------------------------------------------------------- items

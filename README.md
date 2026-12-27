@@ -74,11 +74,14 @@ The actor can run on the narrator's endpoint or its own (`ACTOR_BASE_URL`, `ACTO
    When the dice decided something, the narrator then gets the whole state as
    JSON plus the result and those lines, and writes 2 to 4 sentences in second
    person around them (2 to 3 when the action was conversation), in the voice of
-   a cozy Christmas-movie narrator who lets one bleak observation slip per reply.
+   a cozy Christmas-movie narrator delivering dark, adult, Rick-and-Morty-grade
+   content deadpan, at least one dark beat per reply.
    It is told exactly what happened and may not change it. On a turn with no
    roll, the narrator stays silent and the NPC's line is the whole reply; with
-   no actor model, the narrator answers instead. Rolled topics also get one
-   improvised follow-up line from the actor.
+   no actor model, the narrator answers instead. Topics, clicked or routed, are
+   performed by the actor when one is configured: the authored lines are the
+   facts it must keep, and the fallback when it is offline or a pre-baked voice
+   line exists for that topic.
 5. Suspicion is the fail-forward timer. At 3 the Cheer Patrol tails you and DCs
    go up by 1. At 6 NPCs clam up and DCs go up by 2. At 10 you get a hearing.
 

@@ -186,10 +186,9 @@ def dialogue(npc: str, topic: str | None = None):
             entry["audio_url"] = audio.static_url(f"topics/{npc}/{entry['id']}")
         return options
     try:
-        result = rules.resolve_topic(state, content, npc, topic, llm=llm, react=True)
+        result = rules.resolve_topic(state, content, npc, topic, llm=llm, perform=True)
     except rules.RuleError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
-    rules.record_npc_lines(state, content, result.get("reaction"))
     state_module.save_game(state)
     result["view"] = view.build_view(state, content)
     result["options"] = rules.dialogue_options(state, content, npc)
