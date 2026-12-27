@@ -32,6 +32,7 @@ class Content:
         }
         self.beats = _load(root / "story" / "beats.json")
         self.secrets = _load(root / "story" / "secrets.json")
+        self.buddy = _load(root / "story" / "buddy.json")
         self.endings = _load(root / "story" / "endings.json")
         self.hq_reply = _load(root / "story" / "hq_reply.json")
 

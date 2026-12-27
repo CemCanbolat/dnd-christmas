@@ -161,7 +161,7 @@
     "id": "vex",
     "name": "Vex",
     "sprite": "vex",
-    "voice": "900-year-old elf bartender and union rep. Filthy mouth. Nothing shocks him. Trades in favors.",
+    "voice": "900-year-old elf bartender and union rep. Filthy mouth. Nothing shocks her. Trades in favors.",
     "clam": true,
     "clam_line": "'Not talking,' Vex says, to the glass. 'I'm a bartender. This is me talking to the glass.'",
     "topics": [
@@ -169,7 +169,7 @@
         "id": "greeting",
         "label": "Approach the bar",
         "lines": [
-          "Vex looks at you for a long time with eyes like two old raisins. 'Bureau,' he says. 'You people have a smell. Laminates.' He pours something brown into a glass that has never been clean and does not offer it."
+          "Vex looks at you for a long time with eyes like two old raisins. 'Bureau,' she says. 'You people have a smell. Laminates.' She pours something brown into a glass that has never been clean and does not offer it."
         ],
         "apply": [
           {
@@ -209,7 +209,7 @@
           "dc": 11
         },
         "success_lines": [
-          "'Gone,' Vex says. 'Three weeks. Walked out of the Toy Works with his face doing something I'd never seen it do. Thinking.' He wipes the bar with a rag older than you. 'I know where. I'm union. Information's a benefit. You want it, you do me a favor first.'"
+          "'Gone,' Vex says. 'Three weeks. Walked out of the Toy Works with his face doing something I'd never seen it do. Thinking.' She wipes the bar with a rag older than you. 'I know where. I'm union. Information's a benefit. You want it, you do me a favor first.'"
         ],
         "partial_lines": [
           "'Ask me after hours,' Vex mutters, eyes on the Patrol in the corner. 'Or do me a favor and ask me now.'"
@@ -262,7 +262,7 @@
           "flag": "grievance_stamped"
         },
         "lines": [
-          "Vex reads the stamp twice. 'She approved it.' He laughs, a sound like a drawer opening. 'She approved it. You beautiful laminated bastard.' He leans in. 'The shack. Crumpit. He's been up there three weeks in a bathrobe. Prancer's got the key, the dog's got the loyalty, and the dog's at the barn. That's the favor. Go on.'"
+          "Vex reads the stamp twice. 'She approved it.' She laughs, a sound like a drawer opening. 'She approved it. You beautiful laminated bastard.' She leans in. 'The shack. Crumpit. He's been up there three weeks in a bathrobe. Prancer's got the key, the dog's got the loyalty, and the dog's at the barn. That's the favor. Go on.'"
         ],
         "apply": [
           {
@@ -301,7 +301,7 @@
           "flag": "knows_pip_flour"
         },
         "lines": [
-          "'Baking flour,' Vex repeats. He looks at the ceiling. 'That's Pip's department. I'm a bartender, not a pharmacist. But I'll tell you this: the Toy Works hasn't made a toy since the Grinkle's dog had a litter, and that dog's never had a litter.'"
+          "'Baking flour,' Vex repeats. She looks at the ceiling. 'That's Pip's department. I'm a bartender, not a pharmacist. But I'll tell you this: the Toy Works hasn't made a toy since the Grinkle's dog had a litter, and that dog's never had a litter.'"
         ]
       }
     ]
@@ -384,7 +384,7 @@
           "'It's mine,' Brad says, glowing. 'Bought it in Ohio. In '94. For a party. Best decision I ever made.' He finishes his drink. 'The Council came to ME. Did you know that? They said continuity. That's a compliment, continuity.'"
         ],
         "partial_lines": [
-          "Brad tells you about the suit in enormous detail, including a tear in the seat he's repaired with 'Santa tape.' The whole bar learns everything. Vex rolls his eyes so far back he sees 1987."
+          "Brad tells you about the suit in enormous detail, including a tear in the seat he's repaired with 'Santa tape.' The whole bar learns everything. Vex rolls her eyes so far back she sees 1987."
         ],
         "fail_lines": [
           "'Suit's mine,' Brad says, guarded. 'Why. Who wants to know. Are you from the Council? Are you from Ohio?'"
@@ -1027,6 +1027,63 @@
         "label": "Ask what the town's like",
         "lines": [
           "'It's a good town,' she says, simply. 'The Council's a lot. The Council is always a lot. But the plows run and the school's warm and nobody's frozen yet.' She holds the pot steady. 'You look tired. Stand here a minute.'"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "buddy",
+    "name": "Buddy",
+    "sprite": "buddy",
+    "voice": "The Bureau's Inclusion Committee liaison, assigned to shadow the auditor. A Black elf, emphatically not from the books: no lore, no merch. Gender-fluid, pronouns change daily and he says so cheerfully. Speaks in committee jargon and bookmarked internet discourse. The one character who breaks the fourth wall: comments on the player's choices, the dice and the scene. Secretly the hint system.",
+    "clam": false,
+    "topics": [
+      {
+        "id": "greeting",
+        "label": "Say hi",
+        "apply": [
+          {
+            "op": "flag",
+            "value": "met_buddy"
+          }
+        ],
+        "lines": [
+          "An elf in a green committee uniform falls into step beside you, tablet first. 'Buddy. Inclusion Committee. I'm your shadow today, which is an HR term, not a racial one, although.' He turns the tablet so you can see your own file. 'Pronouns today: they/them. Changes get flagged in the newsletter.'",
+          "'I'm a Black elf,' he adds, before you ask. 'Not from the books. Different IP. No lore, no merchandise, no respect. Santa's diversity hire, four winters running. You want a hint, you come to me. First one's free. They're all free. The Committee pays me in exposure.'"
+        ]
+      },
+      {
+        "id": "hint",
+        "label": "Ask for a hint",
+        "dynamic": "hint"
+      },
+      {
+        "id": "comment",
+        "label": "Ask what he thinks of all this",
+        "dynamic": "comment"
+      },
+      {
+        "id": "discourse",
+        "label": "Ask about Black elf discourse",
+        "lines": [
+          "'Black elf discourse.' He sighs the sigh of someone with the thread bookmarked. 'Every December the same three questions. Are you a Black elf or a black elf. Both. Are you from the books. No. Tolkien did not budget for me. Is the workshop a safe space.' He taps the tablet. 'It's a workplace with a slogan. That's different.'",
+          "'Last year the discourse said I was a token. This year it says I'm a symptom. I'm neither. I'm staff. There's a form.' He shows you the form. There is a form."
+        ]
+      },
+      {
+        "id": "pronouns",
+        "label": "Ask about pronouns",
+        "lines": [
+          "'Today, they/them. Yesterday, he. Tomorrow, whatever's on the badge.' He flips the tablet around. The badge field is a dropdown. 'The Committee added the dropdown after an incident. I can't tell you about the incident. It's in the minutes.'",
+          "'Guess wrong and I'll correct you. Cheerfully. That's the inclusive way. Guess right and I'll be suspicious, because nobody guesses right by accident.'"
+        ]
+      },
+      {
+        "id": "santa",
+        "label": "Ask about Santa",
+        "lines": [
+          "'Santa's at a conference,' Buddy says, in the exact tone the Mayor used, then grins at your face. 'Sorry. Committee mandate. I have to say it. I don't have to mean it.'",
+          "'Santa hired me. Technically the Committee hired me and Santa signed off, which is the same thing with more steps.' He shrugs. 'He's fine. He cries at parades. You'd like him.'"
         ]
       }
     ]

@@ -41,6 +41,16 @@ before editing the prompt in `engine/prompts.py`.
 | Arbiter temp | 0.2 | A separate cold call that maps your free text to a skill. Never narrates. |
 | Arbiter JSON mode | on | Untick if your host rejects `response_format`. |
 
+Three roles, one model by default. The narrator writes the prose. The arbiter
+classifies free text, cold and JSON-only, and can name its own (small) model.
+The optional **NPC actor** is a second model that writes only the NPCs' spoken
+lines each turn, one to three short lines, before the narrator writes around
+them and is told not to repeat or extend them. That lets you put a strong
+instruction-follower on the narrator and an RP-oriented model on the characters,
+and it keeps the straight-man/clown split in the architecture. Set `ACTOR_MODEL` in
+`.env` or in **Settings**; leave it blank and the narrator voices the NPCs itself.
+The actor can run on the narrator's endpoint or its own (`ACTOR_BASE_URL`, `ACTOR_API_KEY`).
+
 ## How a turn works
 
 1. You click an authored action, a dialogue topic, or type anything into the box.
@@ -49,14 +59,22 @@ before editing the prompt in `engine/prompts.py`.
    you set it up, and applies the outcome. Tiers: Nat 20, success, partial
    success (miss by 1 to 3: yes, but something petty happens or Suspicion rises),
    failure (miss by 4+), Nat 1.
-4. The narrator gets the whole state as JSON plus the result and writes 3 to 4
-   sentences in second person. It is told exactly what happened and may not
-   change it.
+4. If an NPC actor model is configured, it first writes 1 to 3 short lines of
+   NPC dialogue for the turn (JSON, no narration). Then the narrator gets the
+   whole state as JSON plus the result and those lines, and writes 3 to 4
+   sentences in second person around them. It is told exactly what happened and
+   may not change it.
 5. Suspicion is the fail-forward timer. At 3 the Cheer Patrol tails you and DCs
    go up by 1. At 6 NPCs clam up and DCs go up by 2. At 10 you get a hearing.
 
 Dialogue topics are authored, so the jokes in them are reliable. Free text is
 where the model improvises.
+
+Buddy, the Inclusion Committee liaison, follows you into every scene and is the
+game's hint system: his **Ask for a hint** topic reads the current flags and
+suspicion and points at the next step, his commentary reacts to your record,
+and he quips in the log on Nat 1s and Nat 20s. He is the one character allowed
+to break the fourth wall; the prompts tell the narrator and the NPC actor so.
 
 ## Acts
 
@@ -95,12 +113,21 @@ points to refill drinks.
 
 Each location is a high-resolution isometric image shown crisp at the window
 size, never pixelated and never cropped. Drop a PNG, WebP or JPEG at
-`web/art/<background>.<ext>` (`square`, `tavern`, `council`, `barn`, `hideout`; the
-trail standoff reuses `barn`), generated at 16:9, 1920x1080 or larger. Character
-sprites go in `web/art/sprites/<id>.png` (`pc` plus the NPC ids): transparent, full
-body, feet at the bottom edge. Each sprite is anchored by its feet at its pin
-and sized as a percentage of the viewport height, from `SPRITE_HEIGHT` in
-`web/viewport.js` or an optional `h` on the pin.
+`web/art/locations/<background>.<ext>` (`square`, `tavern`, `council`, `barn`,
+`hideout`; the trail standoff reuses `barn`), generated at 16:9, 1920x1080 or
+larger. Character images go in `web/art/npc/<id>.<ext>` (the NPC ids, plus
+`buddy`, the Inclusion Committee liaison who follows you; the player is `pc`).
+PNG and WebP are used as they are. A JPG cannot be transparent, so a
+JPG with a flat background colour (saturated magenta works; never white or
+black) has that colour keyed out in the browser on first load. Every sprite is
+then trimmed to its visible bounds, so its bottom edge is exactly where the
+character meets the ground, and it is sized as a percentage of the viewport
+height from `SPRITE_HEIGHT` in `web/viewport.js` or an optional `h` on the pin.
+Waist-up and seated sprites are sized smaller so heads match the full bodies.
+A pin can also name a pose variant with `sprite` (for example `brad-standing`),
+falling back to the character's default file when the variant is missing. For
+characters who sit or stand behind furniture, use a waist-up or seated pose cut
+at the furniture's far edge.
 
 Until an image exists, the viewport shows a placeholder card with the file name
 it expects, and characters show as tokens with their initials, so the game is

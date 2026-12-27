@@ -51,6 +51,7 @@
       ? 'GM online: ' + b.model + ' @ ' + b.base_url
       : 'GM offline: authored text only. Add an API key in Settings for the full voice.';
     if (b.last_error && !b.online) $('#title-status').textContent += ' (' + b.last_error + ')';
+    if (b.actor_online) $('#title-status').textContent += ' · NPC actor: ' + b.actor_model;
     fillSettings(b.settings);
     return b;
   }
@@ -129,7 +130,7 @@
   function renderPins() {
     applyViewport(S.view);
     YuleViewport.render(S.view, {
-      onNpc: (npc) => (S.view.scene.can_talk ? openDialogue(npc) : status('Not now.')),
+      onNpc: (npc) => ((S.view.scene.can_talk || npc === 'buddy') && !S.view.forced ? openDialogue(npc) : status('Not now.')),
       onProp: (pinId) => inspectProp(pinId),
       onExit: (pin) => (pin.locked ? status(pin.locked_text || 'Not yet.') : move(pin.id)),
     });
@@ -331,7 +332,10 @@
       history.appendChild(live);
       history.scrollTop = history.scrollHeight;
       await readSSE(response, (event, data) => {
-        if (event === 'roll') {
+        if (event === 'lines') {
+          for (const line of data.lines || []) live.before(entryEl({ kind: 'npc', speaker: line.name, text: line.text }));
+          history.scrollTop = history.scrollHeight;
+        } else if (event === 'roll') {
           if (data.roll) showDice(data.roll);
           const holder = document.createElement('div');
           holder.className = 'live-head';
@@ -392,6 +396,14 @@
   function fillSettings(s) {
     $('#set-base-url').value = s.base_url || '';
     $('#set-model').value = s.model || '';
+    $('#set-arbiter-model').value = s.arbiter_model || '';
+    $('#set-actor-model').value = s.actor_model || '';
+    $('#set-actor-base-url').value = s.actor_base_url || '';
+    $('#set-actor-api-key').value = '';
+    $('#set-actor-api-key').placeholder = s.actor_api_key_set ? 'saved: ' + s.actor_api_key_masked + ' (blank keeps it)' : (s.actor_base_url ? 'needed for that endpoint' : 'blank = narrator key');
+    $('#set-actor-temp').value = s.actor_temp;
+    $('#set-actor-max-tokens').value = s.actor_max_tokens;
+    $('#set-actor-json-mode').checked = !!s.actor_json_mode;
     $('#set-api-key').value = '';
     $('#set-api-key').placeholder = s.api_key_set ? 'saved: ' + s.api_key_masked + ' (blank keeps it)' : 'sk-...';
     $('#set-narrator-temp').value = s.narrator_temp;
@@ -407,6 +419,13 @@
       base_url: $('#set-base-url').value.trim(),
       api_key: $('#set-api-key').value.trim(),
       model: $('#set-model').value.trim(),
+      arbiter_model: $('#set-arbiter-model').value.trim(),
+      actor_model: $('#set-actor-model').value.trim(),
+      actor_base_url: $('#set-actor-base-url').value.trim(),
+      actor_api_key: $('#set-actor-api-key').value.trim(),
+      actor_temp: parseFloat($('#set-actor-temp').value),
+      actor_max_tokens: parseInt($('#set-actor-max-tokens').value, 10),
+      actor_json_mode: $('#set-actor-json-mode').checked,
       narrator_temp: parseFloat($('#set-narrator-temp').value),
       narrator_max_tokens: parseInt($('#set-narrator-max-tokens').value, 10),
       presence_penalty: parseFloat($('#set-presence-penalty').value),
@@ -419,6 +438,7 @@
       const r = await api('/api/settings', body);
       fillSettings(r.settings);
       $('#settings-status').textContent = r.online ? 'GM online: ' + r.settings.model : 'Saved. GM is offline (no key or model).';
+      if (r.actor_online) $('#settings-status').textContent += ' · NPC actor: ' + r.settings.actor_model;
       bootstrap().catch(() => {});
     } catch (err) { $('#settings-status').textContent = err.message; }
   }

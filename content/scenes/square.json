@@ -18,6 +18,10 @@
     18.8,
     96.7
   ],
+  "buddy_xy": [
+    23,
+    93
+  ],
   "tilly_chance": 35,
   "enter_forced": "hearing",
   "enter_forced_requires": {

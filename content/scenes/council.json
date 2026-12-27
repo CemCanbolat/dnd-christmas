@@ -22,6 +22,10 @@
     39,
     85
   ],
+  "buddy_xy": [
+    44,
+    80
+  ],
   "tilly_chance": 45,
   "forced_texts": {
     "sneak": "A Patrol desk guards the stairwell. Two Hoos in red sashes are checking badges with the seriousness of people who have been told what badges are but not why."

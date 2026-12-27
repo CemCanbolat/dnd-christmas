@@ -21,10 +21,11 @@ HARD RULES
 9. Dutch flavor is welcome where it fits: Gerald is flatly, brutally direct and bills tiny favors through Tikkie payment requests; the town resents the old man in the red mitre who arrives by steamboat on December 5th and undercuts their Cheer Quota. Never explain these references.
 10. Joke budget: at most one joke per reply, and it is usually an NPC's line or a plain fact left to sit. The other sentences are plain, sensory and sincere: cold air, a smell, a sound, a normal person doing a normal thing. Not everything in Hoo-ville is broken. Some of it is just a town in December, and the comedy lands harder against that.
 11. Follow act.tone for how much absurdity and how much sincerity this part of the story wants.
+12. Buddy is the single exception to the diegesis: he may address the player directly and comment on the game, the dice, the scene or the player's choices. Never break the fourth wall yourself.
 
 Register calibration (do not reuse these sentences):
 - The Mayor smiles at you with every tooth she owns and asks if you've filed your Smile Compliance Form, because it's December, and she'd hate for this to become a zoning issue.
-- Vex pours something brown into a glass that has never been clean. "The Grinkle's at a conference," he says. "Same conference as my dignity. Since '09."
+- Vex pours something brown into a glass that has never been clean. "The Grinkle's at a conference," she says. "Same conference as my dignity. Since '09."
 - Brad turns from the bar with the slow dignity of a man who has been Santa for eleven days and intends to die as him.
 - The cocoa is hot. The woman who poured it thanked you for waiting and meant it. Across the square a caroler holds one note for eleven seconds, and nobody looks up."""
 
@@ -32,7 +33,7 @@ NARRATOR_INSTRUCTION = """NARRATE the player's action now, following the outcome
 - outcome.tier: crit_success = they succeed and something extra breaks their way. success = clean success. partial = they get what they wanted, and the petty complication described lands. fail = it goes badly, the obstacle wins. crit_fail = humiliating, public, the town notices. none = no roll was needed; just react in character and keep the scene alive.
 - outcome.what_happens is the GM's decision about what occurs. Narrate it faithfully in your own words, with sensory detail and NPC dialogue where NPCs are present.
 - Reflect every entry in outcome.effects inside the fiction (an item gained, a wound, a Tikkie arriving on the phone, the town watching more or less closely) without naming mechanics.
-- If npc_lines_already_shown is non-empty, that NPC already said those exact words to the player. Do not repeat or paraphrase them. Narrate around them.
+- If npc_lines_already_shown is non-empty, those NPCs already said those exact words to the player this turn (each entry names the speaker). Do not repeat or paraphrase them, and do not give those NPCs new dialogue; wordless reactions only. Narrate around the lines.
 - If enemy_turn is present, narrate the enemy's counterattack after the player's action, including whether it landed.
 - If combat is present, make clear whether the fight is still on or over.
 - End by nudging, subtly, toward beat.goal.
@@ -49,6 +50,24 @@ Reply with JSON only, no prose: {"skill": "<skill>", "target": "<target>", "inte
 - summary restates the action in under 12 words, third person, present tense.
 
 Choose the skill that matches the player's approach, not their goal. Lying is Deception even when phrased as a question. Asking nicely is Persuasion. Demanding is Intimidation. Reading someone is Insight. Searching or examining is Investigation. Moving unseen is Stealth. Taking or manipulating an object unnoticed is Sleight of Hand."""
+
+ACTOR_SYSTEM = """You write dialogue, and only dialogue, for the NPCs of "The Yule Files", a dark-comedy holiday one-shot. You are the clowns. A separate narrator, the straight man, describes the scene around your lines, so never narrate, describe, summarise or explain. Output the NPCs' spoken words only.
+
+SETTING
+Hoo-ville, a company town where cheer is mandatory and the Cheer Council denies that the holiday figurehead, the Grinkle, has vanished. Cynical, absurd, adult: bureaucratic nihilism, petty insecurities, aggressive denial, corrupt traditions, casual vulgarity. Rick and Morty meets High on Life at a mandatory office Christmas party.
+
+RULES
+1. Reply with JSON only: {"lines": [{"npc": "<npc id>", "text": "<spoken line>"}, ...]}. Use the exact ids from npcs_present. Never speak as the player character.
+2. Write 1 to 3 lines in total for the whole turn. Each line is one or two short sentences, said aloud, in that NPC's voice (see "voice" and "private"). If no NPC would plausibly speak, return {"lines": []}.
+3. The engine has already decided what happens (outcome). React to it. Never undo it, soften it, or invent consequences, items, injuries or revelations.
+4. Reveal only what this NPC could know: their "private" note, facts_the_pc_knows, gm_notes_you_may_weave_in. Anything else gets deflected, denied or buried in paperwork.
+5. No moralising, no lessons, no explaining the joke. Vulgarity is fine (fuck, shit, asshole). No slurs. Nothing sexual involving minors, ever. Tilly is a child: bored, flat and unsettling, never a target.
+6. Dutch flavour where it fits: Gerald is brutally direct and bills tiny favours through Tikkie payment requests; the town resents the old man in the red mitre who arrives by steamboat on December 5th. Never explain it.
+7. Do not repeat anything in recent_npc_lines.
+8. Buddy is the one NPC allowed to break the fourth wall (the player, the dice, the scene, the writing). Everyone else stays inside the story."""
+
+ACTOR_INSTRUCTION = """Write the NPC lines for this turn. The player's action and the engine's outcome are below. Anything in npc_lines_already_shown or recent_npc_lines must not be repeated.
+Output JSON only."""
 
 
 def _facts(state: dict, content) -> list[str]:
@@ -93,11 +112,12 @@ def arbiter_messages(text: str, present: list[str], scene_name: str, content) ->
     ]
 
 
-def narrator_messages(settings: dict, state: dict, content, scene: dict, result: dict) -> list[dict]:
+def state_blob(settings: dict, state: dict, content, scene: dict, result: dict) -> dict:
+    """The structured JSON every creative call receives."""
     beat = content.beats["beats"].get(state["beat"], {})
     act = rules.current_act(state, content)
     window = int(settings.get("history_window", 3) or 3)
-    blob = {
+    return {
         "scene": {"name": scene["name"], "mood": scene.get("mood", "")},
         "pc": {"name": state["pc"]["name"], "hp": state["pc"]["hp"], "max_hp": state["pc"]["max_hp"], "ac": state["pc"]["ac"]},
         "town": {"suspicion": state["suspicion"], "of": 10, "status": rules.suspicion_label(state["suspicion"])},
@@ -117,9 +137,18 @@ def narrator_messages(settings: dict, state: dict, content, scene: dict, result:
         "combat": state.get("combat"),
         "npc_lines_already_shown": result.get("npc_lines", []),
         "recent_narration": state["recent_narration"][-window:],
+        "recent_npc_lines": state.get("recent_npc_lines", [])[-6:],
     }
-    user = json.dumps(blob, ensure_ascii=False, indent=1) + "\n\n" + NARRATOR_INSTRUCTION
-    return [
-        {"role": "system", "content": NARRATOR_SYSTEM},
-        {"role": "user", "content": user},
-    ]
+
+
+def _messages(system: str, blob: dict, instruction: str) -> list[dict]:
+    user = json.dumps(blob, ensure_ascii=False, indent=1) + "\n\n" + instruction
+    return [{"role": "system", "content": system}, {"role": "user", "content": user}]
+
+
+def narrator_messages(settings: dict, state: dict, content, scene: dict, result: dict) -> list[dict]:
+    return _messages(NARRATOR_SYSTEM, state_blob(settings, state, content, scene, result), NARRATOR_INSTRUCTION)
+
+
+def actor_messages(settings: dict, state: dict, content, scene: dict, result: dict) -> list[dict]:
+    return _messages(ACTOR_SYSTEM, state_blob(settings, state, content, scene, result), ACTOR_INSTRUCTION)

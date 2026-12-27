@@ -18,6 +18,10 @@
     33,
     81
   ],
+  "buddy_xy": [
+    41,
+    79
+  ],
   "tilly_chance": 30,
   "pins": [
     {
@@ -33,7 +37,7 @@
       "type": "npc",
       "npc": "brad",
       "x": 74,
-      "y": 76,
+      "y": 70,
       "label": "Brad ('the Grinkle')"
     },
     {

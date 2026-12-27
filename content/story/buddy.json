@@ -1,0 +1,180 @@
+{
+  "hints": [
+    {
+      "requires": {
+        "suspicion_above": 7
+      },
+      "lines": [
+        "'A hearing's coming,' Buddy says, quietly for once. 'The Patrol likes cookies. The Mayor likes being lied to about Brad, if you know who Brad is. You get one speech. Make it a good one.'"
+      ]
+    },
+    {
+      "requires": {
+        "suspicion_above": 5
+      },
+      "lines": [
+        "'You're a Person of Interest,' Buddy says. 'That's the town's word for pre-defendant. Buy the bar a round. Smile at a checkpoint. Let the Patrol watch you being normal. It wears down.'"
+      ]
+    },
+    {
+      "requires": {
+        "flag": "nick_decided"
+      },
+      "lines": [
+        "'File the form,' Buddy says. 'Box seven. Pending. The Bureau loves Pending like a dog loves a tennis ball.'"
+      ]
+    },
+    {
+      "requires": {
+        "scene": "hideout"
+      },
+      "lines": [
+        "'Flattery bounces off that couch,' Buddy says. 'He wants the truth, not the nice one. If you found what the Council wrote, show him. If you found something he actually loves, lead with that instead.'"
+      ]
+    },
+    {
+      "requires": {
+        "flag": "brad_resolved"
+      },
+      "lines": [
+        "'Up the mountain,' Buddy says, pointing with the tablet. 'The shack. Bring the letter if you have it. Bring the dog if you found him. Bring both and you're twice as hard to say no to.'"
+      ]
+    },
+    {
+      "requires": {
+        "flag": "has_key"
+      },
+      "lines": [
+        "'Brad's on the trail,' Buddy says. 'He doesn't want to fight you. He wants to be seen. Either see him or stamp him. Those are your options. The Committee approves both.'"
+      ]
+    },
+    {
+      "requires": {
+        "flag": "knows_hideout_location"
+      },
+      "lines": [
+        "'The key is on the reindeer,' Buddy says. 'Reindeer respect three things: confidence, cookies, and being asked properly. In that order. You have a clipboard, so you have none of the three. Improvise.'"
+      ]
+    },
+    {
+      "requires": {
+        "flag": "grievance_stamped",
+        "not_flag": "vex_allied"
+      },
+      "lines": [
+        "'Go back to Vex,' Buddy says. 'Show her the stamp. She's been waiting on that grievance longer than you've been alive, and she's been alive nine hundred years.'"
+      ]
+    },
+    {
+      "requires": {
+        "flag": "vex_favor"
+      },
+      "lines": [
+        "'Vex wants her grievance stamped,' Buddy says. 'The Mayor stamps anything that looks like a permit. Do not make it look like a grievance.'"
+      ]
+    },
+    {
+      "requires": {
+        "any_flags": [
+          "knows_brad_is_fake",
+          "knows_figurehead_missing"
+        ]
+      },
+      "lines": [
+        "'The bartender at the Tinsel & Tonic knows everything and trades in favors,' Buddy says. 'That's not a hint, that's a union benefit.'"
+      ]
+    },
+    {
+      "requires": {},
+      "lines": [
+        "'You're in a square,' Buddy says. 'There's a Mayor over there lying, a bar over there not lying, and a woman selling cocoa who's the only normal person in this town. Normal people know things. Start with her, then the bar.'"
+      ]
+    }
+  ],
+  "commentary": {
+    "rules": [
+      {
+        "requires": {
+          "stat_above": [
+            "crit_fail",
+            2
+          ]
+        },
+        "lines": [
+          "'{nat1s} natural ones,' Buddy says, reading off the tablet. 'The Committee has noted your commitment to failure. It's the most consistent thing about you.'"
+        ]
+      },
+      {
+        "requires": {
+          "stat_above": [
+            "tikkies",
+            4
+          ]
+        },
+        "lines": [
+          "'You owe Gerald {tikkies} euros,' Buddy says. 'In Tikkies. That's not a hint, that's a lifestyle.'"
+        ]
+      },
+      {
+        "requires": {
+          "suspicion_above": 5
+        },
+        "lines": [
+          "'You're trending Grinkle-adjacent,' Buddy says. 'That's a category now. The Patrol invented it Tuesday. I'm on the thread.'"
+        ]
+      },
+      {
+        "requires": {
+          "stat_above": [
+            "turn",
+            24
+          ]
+        },
+        "lines": [
+          "'{turns} turns in,' Buddy says, 'and the scene's getting stale. I'd say break a leg, but you'd roll a one.'"
+        ]
+      }
+    ],
+    "by_scene": {
+      "square": [
+        "'Nice square,' Buddy says. 'Big tree, fake. Carolers, unnerving. Like a holiday card with something wrong in the credits.'",
+        "'The carolers haven't blinked since the last patch,' Buddy says. 'I filed it. The ticket's still open.'"
+      ],
+      "tavern": [
+        "'A dive bar with a bicycle indoors,' Buddy says. 'Someone's showing off.'",
+        "'The elf behind that bar has been polishing the same glass since before my franchise. Respect it.'"
+      ],
+      "council": [
+        "'It's raining indoors and nobody's going to explain it,' Buddy says. 'That's called atmosphere. It's cheaper than a roof.'"
+      ],
+      "barn": [
+        "'That reindeer is the only honest character in this town,' Buddy says. 'Present company excluded. I'm paid to be here.'"
+      ],
+      "standoff": [
+        "'He's blocking the trail,' Buddy says. 'You have a clipboard. I'm just saying.'"
+      ],
+      "hideout": [
+        "'Last room,' Buddy says. 'One couch, one TV, one decision. Somebody blew the budget on the barn.'"
+      ]
+    },
+    "generic": [
+      "'I'm not allowed to advise on taste,' Buddy says. 'The Committee considers taste a protected characteristic.'",
+      "'Bold strategy,' Buddy says, without saying which part.",
+      "'The Committee has reviewed your decisions and chosen to describe them as a journey.'"
+    ]
+  },
+  "quips": {
+    "crit_fail": [
+      "'Bold,' Buddy says, not looking up from the tablet.",
+      "'We'll log that as a learning outcome,' Buddy says, typing.",
+      "Buddy makes a note. 'For the Committee.'",
+      "'The dice are a social construct,' Buddy says. 'A rigged one.'"
+    ],
+    "crit_success": [
+      "Buddy lowers the tablet. 'Okay. That was actually competent.'",
+      "'The Committee sees you,' Buddy says. 'Against its will.'",
+      "Buddy takes a screenshot of the moment for the newsletter.",
+      "'Natural twenty,' Buddy says. 'I'd take credit, but the form takes six weeks.'"
+    ]
+  }
+}

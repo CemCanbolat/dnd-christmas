@@ -99,6 +99,13 @@ def meets(state: dict, requirement) -> bool:
         return False
     if "combat" in requirement and bool(state.get("combat")) != requirement["combat"]:
         return False
+    if "scene" in requirement and state["scene"] != requirement["scene"]:
+        return False
+    if "stat_above" in requirement:
+        key, threshold = requirement["stat_above"]
+        value = state["stats"].get(key, 0) if key in state.get("stats", {}) else state.get(key, 0)
+        if not value > threshold:
+            return False
     return True
 
 
@@ -474,7 +481,9 @@ def pick_outcome(content, action: dict, tier: str) -> dict:
 
 
 def format_text(text: str, state: dict, content, enemy: str = "") -> str:
-    return (text or "").replace("{enemy}", enemy or "them").replace("{pc}", state["pc"]["name"])
+    text = (text or "").replace("{enemy}", enemy or "them").replace("{pc}", state["pc"]["name"])
+    return (text.replace("{tikkies}", f"{state['tikkie_total']:.2f}").replace("{turns}", str(state["turn"]))
+            .replace("{nat1s}", str(state["stats"].get("crit_fail", 0))))
 
 
 def _public_action(action: dict, text) -> dict:
@@ -500,8 +509,10 @@ def heuristic_classify(text: str) -> dict:
 def _present_npcs(state: dict, scene: dict) -> list[str]:
     present = []
     for pin in scene.get("pins", []):
-        if pin.get("type") == "npc" and meets(state, pin.get("requires")) and not meets(state, pin.get("hide_if")):
+        if pin.get("type") == "npc" and meets(state, pin.get("requires")) and not (pin.get("hide_if") and meets(state, pin["hide_if"])):
             present.append(pin["npc"])
+    if scene.get("buddy_follows", True):
+        present.append("buddy")
     if state.get("tilly_spot"):
         present.append("tilly")
     if state["suspicion"] >= 3 and scene.get("patrol_follows", True):
@@ -509,6 +520,38 @@ def _present_npcs(state: dict, scene: dict) -> list[str]:
     if has_flag(state, "has_dog") and scene.get("dog_follows", True):
         present.append("dog")
     return present
+
+
+def _actor_lines(state: dict, content, llm, settings: dict, result: dict) -> list[dict]:
+    """Optional second model: improvises the NPCs' spoken lines. Empty when not configured."""
+    if llm is None or not getattr(llm, "actor_online", False):
+        return []
+    scene = content.scene(state["scene"])
+    present = [npc for npc in _present_npcs(state, scene) if npc != "dog"]
+    if not present:
+        return []
+    try:
+        return llm.act(prompts.actor_messages(settings, state, content, scene, result), present)
+    except Exception:  # noqa: BLE001 - the narrator voices the NPCs when the actor fails
+        return []
+
+
+def buddy_lines(state: dict, content, kind: str) -> list[str]:
+    """Buddy's dynamic topics: the next-step hint, or fourth-wall commentary."""
+    data = content.buddy
+    if kind == "hint":
+        for entry in data.get("hints", []):
+            if meets(state, entry.get("requires")):
+                return entry["lines"]
+        return ["'You're not stuck,' Buddy says. 'You're auditing. But if you were stuck, I'd say talk to whoever looks least useful.'"]
+    if kind == "comment":
+        commentary = data.get("commentary", {})
+        for entry in commentary.get("rules", []):
+            if meets(state, entry.get("requires")):
+                return entry["lines"]
+        pool = commentary.get("by_scene", {}).get(state["scene"]) or commentary.get("generic", [])
+        return [random.choice(pool)] if pool else []
+    return []
 
 
 def classify_free_action(state: dict, content, llm, scene: dict, text: str) -> dict:
@@ -642,6 +685,7 @@ def resolve_turn(state: dict, content, llm, kind: str, action_id=None, text=None
     }
     result["moved_to"] = state["scene"] if state["scene"] != scene["id"] else None
     settings = getattr(llm, "settings", {}) if llm else {}
+    result["npc_lines"] = _actor_lines(state, content, llm, settings, result)
     result["messages"] = prompts.narrator_messages(settings, state, content, content.scene(state["scene"]), result)
     return result
 
@@ -663,6 +707,11 @@ def post_turn(state: dict, content) -> list[str]:
 
 
 def finish_turn(state: dict, content, result: dict, narration: str, source: str, window: int = 3) -> list[str]:
+    for line in result.get("npc_lines") or []:
+        speaker = content.npc(line["npc"])["name"] if line.get("npc") in content.npcs else line.get("npc", "")
+        state["history"].append({"turn": state["turn"], "kind": "npc", "speaker": speaker, "text": line.get("text", "")})
+        state["recent_npc_lines"].append(f"{line.get('npc')}: {line.get('text', '')}")
+    del state["recent_npc_lines"][:-6]
     state["history"].append({
         "turn": state["turn"],
         "kind": "narration",
@@ -673,6 +722,11 @@ def finish_turn(state: dict, content, result: dict, narration: str, source: str,
         "source": source,
     })
     push_narration(state, narration, window)
+    roll = result.get("roll")
+    if roll and roll.get("tier") in ("crit_fail", "crit_success"):
+        pool = content.buddy.get("quips", {}).get(roll["tier"], [])
+        if pool:
+            state["history"].append({"turn": state["turn"], "kind": "npc", "speaker": content.npc("buddy")["name"], "text": random.choice(pool)})
     for event in result["events"]:
         log(state, event)
     extra = post_turn(state, content)
@@ -756,6 +810,11 @@ def resolve_topic(state: dict, content, npc_id: str, topic_id: str) -> dict:
         raise RuleError("Nothing more to add there.")
     if topic.get("info") and _clammed(state, npc):
         return {"npc": npc["name"], "lines": [npc.get("clam_line", "They have nothing to say.")], "roll": None, "events": [], "clammed": True}
+
+    if topic.get("dynamic"):
+        lines = [format_text(line, state, content) for line in buddy_lines(state, content, topic["dynamic"])]
+        state["history"].append({"turn": state["turn"], "kind": "npc", "speaker": npc["name"], "text": "\n".join(lines)})
+        return {"npc": npc["name"], "lines": lines, "roll": None, "events": []}
 
     roll = None
     key = None

@@ -25,7 +25,11 @@ def build_view(state: dict, content) -> dict:
         pins.append({"id": "patrol", "type": "npc", "npc": "patrol", "x": x, "y": y, "label": "Cheer Patrol"})
     if has_flag(state, "has_dog") and scene.get("dog_follows", True) and not any(p.get("npc") == "dog" for p in pins):
         x, y = scene.get("dog_xy", [18.8, 96.7])
-        pins.append({"id": "dog_follow", "type": "npc", "npc": "dog", "x": x, "y": y, "label": "Knuffel"})
+        pins.append({"id": "dog_follow", "type": "npc", "npc": "dog", "sprite": "dog-follow", "x": x, "y": y, "label": "Knuffel"})
+    if scene.get("buddy_follows", True) and not any(p.get("npc") == "buddy" for p in pins):
+        pc_x, pc_y = scene.get("pc_xy", [12.5, 94.4])
+        x, y = scene.get("buddy_xy") or [round(pc_x + 8, 1), pc_y - 1]
+        pins.append({"id": "buddy", "type": "npc", "npc": "buddy", "x": x, "y": y, "label": "Buddy (Inclusion Committee)"})
 
     actions = []
     for action in rules.available_actions(state, content):

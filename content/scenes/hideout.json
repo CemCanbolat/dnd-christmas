@@ -16,6 +16,10 @@
     31,
     62
   ],
+  "buddy_xy": [
+    40,
+    83
+  ],
   "tilly_chance": 0,
   "pins": [
     {
@@ -23,7 +27,7 @@
       "type": "npc",
       "npc": "nick",
       "x": 60,
-      "y": 66,
+      "y": 62,
       "label": "The Grinkle (bathrobe)"
     },
     {
@@ -292,7 +296,7 @@
       "hide_if": {
         "flag": "nick_decided"
       },
-      "text": "'He can keep it,' the Grinkle says, with the relief of a man putting down something heavy. 'The suit. The wave. The ho... the words. All of it.' He turns the TV back on. On screen, a woman frosts a ham. 'Tell Vex I'm retired. He'll know what to pour.'",
+      "text": "'He can keep it,' the Grinkle says, with the relief of a man putting down something heavy. 'The suit. The wave. The ho... the words. All of it.' He turns the TV back on. On screen, a woman frosts a ham. 'Tell Vex I'm retired. She'll know what to pour.'",
       "apply": [
         {
           "op": "ending",

@@ -61,6 +61,13 @@ class SettingsRequest(BaseModel):
     arbiter_temp: float | None = None
     arbiter_max_tokens: int | None = None
     arbiter_json_mode: bool | None = None
+    arbiter_model: str | None = None
+    actor_model: str | None = None
+    actor_base_url: str | None = None
+    actor_api_key: str | None = None
+    actor_temp: float | None = None
+    actor_max_tokens: int | None = None
+    actor_json_mode: bool | None = None
 
 
 def _load_or_404() -> dict:
@@ -107,6 +114,8 @@ def bootstrap():
     return {
         "has_save": state_module.load_game() is not None,
         "online": llm.online,
+        "actor_online": llm.actor_online,
+        "actor_model": settings.get("actor_model"),
         "model": settings.get("model"),
         "base_url": settings.get("base_url"),
         "settings": settings_module.public_settings(settings),
@@ -208,6 +217,11 @@ def turn(req: TurnRequest):
             "enemy_turn": result["enemy_turn"],
             "events": result["events"],
         })
+        if result.get("npc_lines"):
+            yield _sse("lines", {"lines": [
+                {"npc": line["npc"], "name": content.npc(line["npc"])["name"], "text": line["text"]}
+                for line in result["npc_lines"]
+            ]})
         narration = ""
         source = "offline"
         if llm.online:
@@ -243,7 +257,7 @@ def get_settings():
 def update_settings(req: SettingsRequest):
     settings = settings_module.save_settings(req.model_dump())
     llm.reload(settings)
-    return {"settings": settings_module.public_settings(settings), "online": llm.online}
+    return {"settings": settings_module.public_settings(settings), "online": llm.online, "actor_online": llm.actor_online}
 
 
 if __name__ == "__main__":

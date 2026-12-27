@@ -18,6 +18,10 @@
     43,
     65
   ],
+  "buddy_xy": [
+    33,
+    76
+  ],
   "tilly_chance": 45,
   "attackable": [
     "prancer"
