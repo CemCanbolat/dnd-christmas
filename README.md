@@ -18,6 +18,11 @@ Needs [uv](https://docs.astral.sh/uv/) and Python 3.10 or newer.
 Open http://127.0.0.1:8000. Pick a name, press **New audit**. Set the key and
 model in **Settings**, or copy `.env.example` to `.env` first.
 
+`python server.py` runs uvicorn with auto-reload: saving a Python file or anything
+under `content/` restarts the server and picks up the change (scene pins
+included). Static files and images are revalidated by the browser on every
+load. If you run uvicorn yourself without `--reload`, restart after editing content.
+
 Without an API key the game still runs on its authored text (offline mode),
 which is a free way to test the engine and the map before game night.
 
