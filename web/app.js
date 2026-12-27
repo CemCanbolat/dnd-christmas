@@ -153,8 +153,8 @@
     const wrap = $('#viewport');
     const aspect = (view.viewport && view.viewport.aspect) || '16 / 9';
     const parts = aspect.split('/').map((n) => parseFloat(n));
-    wrap.style.aspectRatio = aspect;
-    wrap.style.maxWidth = 'calc(62vh * ' + (parts[0] / parts[1]).toFixed(4) + ')';
+    wrap.style.setProperty('--ar-w', parts[0]);
+    wrap.style.setProperty('--ar-h', parts[1]);
   }
   function actionButton(action, onClick) {
     const b = document.createElement('button');

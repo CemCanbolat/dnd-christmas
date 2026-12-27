@@ -53,6 +53,8 @@ h1, h2, h3 { margin: 0 0 .4em; line-height: 1.1; }
 h3 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 p { margin: .35em 0; }
 .screen { min-height: 100vh; }
+#game-screen { height: 100vh; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+#game-screen .topbar { flex: 0 0 auto; }
 .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 .status { min-height: 1.4em; color: var(--gold); font-size: 13px; }
 .hint { color: var(--muted); font-size: 13px; }
@@ -137,20 +139,22 @@ pre.hq {
   grid-template-columns: minmax(0, 1fr) 340px;
   gap: 14px;
   padding: 14px;
-  height: calc(100vh - 56px);
+  flex: 1 1 auto;
+  min-height: 0;
 }
-.stage { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.stage { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 10px; min-width: 0; min-height: 0; }
+/* The scene takes whatever height is left after the log, and never scrolls away. */
+.canvas-cell { container-type: size; min-height: 0; display: grid; place-items: center; }
 .canvas-wrap {
+  --ar-w: 16;
+  --ar-h: 9;
   position: relative;
   background: #0d1226;
   border: 1px solid var(--line);
   border-radius: 8px;
   overflow: hidden;
-  aspect-ratio: 16 / 9;
-  max-width: calc(62vh * 1.7778);
-  margin: 0 auto;
-  width: 100%;
-  flex-shrink: 0;
+  width: min(100cqw, calc(100cqh * var(--ar-w) / var(--ar-h)));
+  aspect-ratio: var(--ar-w) / var(--ar-h);
   box-shadow: 0 18px 50px rgba(0, 0, 0, .45);
 }
 .scene-bg {
@@ -362,15 +366,16 @@ pre.hq {
 
 /* Dialogue */
 .dialogue {
+  grid-row: 2;
   display: flex;
   flex-direction: column;
   gap: 8px;
   min-height: 0;
-  flex: 1;
 }
 .history {
-  flex: 1;
-  min-height: 120px;
+  flex: 0 1 auto;
+  height: clamp(140px, 28vh, 320px);
+  min-height: 0;
   overflow-y: auto;
   background: rgba(10, 15, 38, .6);
   border: 1px solid var(--line);
@@ -424,7 +429,7 @@ pre.hq {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 6px;
-  max-height: 30vh;
+  max-height: 22vh;
   overflow-y: auto;
 }
 .action {
@@ -515,7 +520,10 @@ pre.hq {
 .sheet-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 
 @media (max-width: 980px) {
-  .layout { grid-template-columns: 1fr; height: auto; }
+  #game-screen { height: auto; overflow: auto; }
+  .layout { grid-template-columns: 1fr; }
+  .stage { grid-template-rows: auto auto; }
+  .canvas-cell { container-type: inline-size; }
   .side { overflow: visible; }
-  .canvas-wrap { max-width: none; }
+  .canvas-wrap { width: 100%; }
 }
