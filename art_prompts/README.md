@@ -30,5 +30,9 @@ character sprites and hotspot pins layered on top. No canvas, no pixel scaling.
   more, very large characters at 1024.
 - A pin can name a pose variant with "sprite" (e.g. "brad-standing" loads
   sprites/brad-standing.png); if the file is missing the npc id's file is used.
+- A pin can set "flip": true to mirror its sprite image (label and hitbox unchanged).
+- A transparent web/art/locations/<background>-fg.png on the same 16:9 canvas is
+  drawn above the sprites (foreground mask). Use it for a lectern, counter or
+  desk front that should occlude a character standing behind it.
 
 Prompts with the per-scene anchors are in backgrounds.md and sprites.md.

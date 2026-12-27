@@ -40,8 +40,8 @@
       "id": "dog",
       "type": "npc",
       "npc": "dog",
-      "x": 34,
-      "y": 70,
+      "x": 24,
+      "y": 72,
       "label": "A scruffy dog (tied)",
       "hide_if": {
         "flag": "has_dog"

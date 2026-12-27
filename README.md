@@ -130,6 +130,10 @@ A pin can also name a pose variant with `sprite` (for example `brad-standing`),
 falling back to the character's default file when the variant is missing. For
 characters who sit or stand behind furniture, use a waist-up or seated pose cut
 at the furniture's far edge.
+Two more optional pin properties: `"flip": true` mirrors a sprite image (label and
+hitbox stay put), and a transparent `web/art/locations/<background>-fg.png` with the
+same 16:9 canvas is drawn above the sprites, so a lectern or counter front can
+occlude a character standing behind it.
 
 Until an image exists, the viewport shows a placeholder card with the file name
 it expects, and characters show as tokens with their initials, so the game is

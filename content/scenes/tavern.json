@@ -19,8 +19,8 @@
     81
   ],
   "buddy_xy": [
-    41,
-    79
+    22,
+    75
   ],
   "tilly_chance": 30,
   "pins": [
@@ -29,15 +29,16 @@
       "type": "npc",
       "npc": "vex",
       "x": 52,
-      "y": 58,
+      "y": 61,
       "label": "Vex (bartender)"
     },
     {
       "id": "brad",
       "type": "npc",
       "npc": "brad",
-      "x": 76,
-      "y": 73,
+      "flip": true,
+      "x": 74,
+      "y": 75,
       "label": "Brad ('the Grinkle')"
     },
     {

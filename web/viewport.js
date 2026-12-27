@@ -16,6 +16,9 @@
  * per pin with an optional "h" (percent of viewport height) in the scene JSON.
  * An optional "sprite" on a pin names a pose-variant file (e.g. "brad-standing"
  * loads npc/brad-standing); if that file is missing the npc id is used.
+ * An optional "flip": true on a pin mirrors the sprite image only.
+ * An optional foreground mask, locations/<background>-fg.png with alpha, is
+ * drawn above the sprites so furniture can occlude characters.
  */
 (function () {
   // Visible height as a percentage of the viewport height. Waist-up and seated
@@ -37,7 +40,7 @@
   const KEY_LO = 70;
   const KEY_HI = 130;
   const MAX_SPRITE_SIDE = 1200;
-  const cache = { backgrounds: {}, sprites: {} };
+  const cache = { backgrounds: {}, sprites: {}, fgs: {} };
   let currentView = null;
   let currentHandlers = null;
 
@@ -186,13 +189,14 @@
     return el;
   }
 
-  function spriteElement(id, label) {
+  function spriteElement(id, label, flip) {
     const wrap = document.createElement('span');
     wrap.className = 'sprite-wrap';
     const url = cache.sprites[id];
     if (url) {
       const img = document.createElement('img');
       img.className = 'sprite';
+      if (flip) img.classList.add('flip');
       img.src = url;
       img.alt = label;
       img.draggable = false;
@@ -260,6 +264,25 @@
       bg.appendChild(placeholder(scene, key));
     }
 
+    const fg = document.getElementById('scene-fg');
+    if (fg) {
+      fg.innerHTML = '';
+      const fgKey = key + ':fg';
+      if (cache.fgs[fgKey] === undefined) {
+        cache.fgs[fgKey] = null;
+        loadFirst(paths('/static/art/locations/', key + '-fg')).then((found) => {
+          cache.fgs[fgKey] = found ? found.url : null;
+          if (found) rerender();
+        });
+      } else if (cache.fgs[fgKey]) {
+        const img = document.createElement('img');
+        img.src = cache.fgs[fgKey];
+        img.alt = '';
+        img.draggable = false;
+        fg.appendChild(img);
+      }
+    }
+
     ensureSprite('pc');
     pins.innerHTML = '';
     // The player gets no placeholder: nothing is drawn until web/art/npc/pc exists.
@@ -280,7 +303,7 @@
         if (pin.sprite) ensureSprite(pin.sprite);
         const spriteId = spriteIdFor(pin);
         positioned = Object.assign({}, pin, { h: pin.h || SPRITE_HEIGHT[spriteId] || SPRITE_HEIGHT[pin.npc] || 22 });
-        inner = spriteElement(spriteId, pin.label);
+        inner = spriteElement(spriteId, pin.label, !!pin.flip);
         onClick = () => handlers.onNpc(pin.npc);
       } else if (pin.type === 'prop') {
         inner = hotspot('prop');

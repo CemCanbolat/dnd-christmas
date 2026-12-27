@@ -30,6 +30,15 @@ app = FastAPI(title="The Yule Files")
 app.mount("/static", StaticFiles(directory=str(WEB)), name="static")
 
 
+@app.middleware("http")
+async def always_revalidate_static(request, call_next):
+    """Local dev: never let the browser serve a stale script, style or image."""
+    response = await call_next(request)
+    if request.url.path == "/" or request.url.path.startswith("/static/"):
+        response.headers["Cache-Control"] = "no-cache"
+    return response
+
+
 class NewGameRequest(BaseModel):
     name: str = ""
 
