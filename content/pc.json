@@ -55,11 +55,6 @@
       "text": "Attack with the Bureau's APPROVED stamp: +4 vs AC, 1d6+2 bludgeoning. Available in any fight."
     },
     {
-      "id": "loophole",
-      "name": "Loophole",
-      "text": "Once per scene, cite a sub-section: your next check here has advantage."
-    },
-    {
       "id": "cookie",
       "name": "Cookie Break",
       "text": "Eat a Bureau cookie: heal 1d8. Cookies are inventory. The Bureau issues two."

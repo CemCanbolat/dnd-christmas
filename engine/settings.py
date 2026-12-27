@@ -25,7 +25,7 @@ DEFAULTS = {
     "history_window": 3,
     "arbiter_model": "",
     "arbiter_temp": 0.2,
-    "arbiter_max_tokens": 90,
+    "arbiter_max_tokens": 200,
     "arbiter_json_mode": True,
     "actor_model": "",
     "actor_base_url": "",
@@ -34,6 +34,15 @@ DEFAULTS = {
     "actor_max_tokens": 250,
     "actor_json_mode": True,
     "tts_enabled": False,
+    "tts_provider": "elevenlabs",
+    "elevenlabs_api_key": "",
+    "elevenlabs_model": "eleven_flash_v2_5",
+    "tts_narrator_voice": "",
+    "tts_npc_voices": {},
+    "tts_max_chars": 400,
+    "tts_timeout": 40,
+    "tts_stability": 0.5,
+    "tts_similarity": 0.75,
 }
 
 _ENV_KEYS = {
@@ -56,9 +65,18 @@ _ENV_KEYS = {
     "actor_max_tokens": "ACTOR_MAX_TOKENS",
     "actor_json_mode": "ACTOR_JSON_MODE",
     "tts_enabled": "TTS_ENABLED",
+    "tts_provider": "TTS_PROVIDER",
+    "elevenlabs_api_key": "ELEVENLABS_API_KEY",
+    "elevenlabs_model": "ELEVENLABS_MODEL",
+    "tts_narrator_voice": "TTS_NARRATOR_VOICE",
+    "tts_npc_voices": "TTS_NPC_VOICES",
+    "tts_max_chars": "TTS_MAX_CHARS",
+    "tts_timeout": "TTS_TIMEOUT",
+    "tts_stability": "TTS_STABILITY",
+    "tts_similarity": "TTS_SIMILARITY",
 }
 
-_KEYS = ("api_key", "actor_api_key")
+_KEYS = ("api_key", "actor_api_key", "elevenlabs_api_key")
 
 
 def _coerce(default, raw):
@@ -68,7 +86,30 @@ def _coerce(default, raw):
         return int(float(raw))
     if isinstance(default, float):
         return float(raw)
+    if isinstance(default, dict):
+        return _coerce_voices(raw)
     return str(raw).strip()
+
+
+def _coerce_voices(raw) -> dict:
+    """NPC voice map: a JSON object, or 'vex=id, brad=id'."""
+    if isinstance(raw, dict):
+        return {str(k).strip(): str(v).strip() for k, v in raw.items() if str(v).strip()}
+    text = str(raw).strip()
+    if not text:
+        return {}
+    try:
+        data = json.loads(text)
+        if isinstance(data, dict):
+            return {str(k).strip(): str(v).strip() for k, v in data.items() if str(v).strip()}
+    except ValueError:
+        pass
+    voices = {}
+    for pair in text.split(","):
+        if "=" in pair:
+            npc, voice = pair.split("=", 1)
+            voices[npc.strip()] = voice.strip()
+    return voices
 
 
 def load_settings() -> dict:
@@ -114,4 +155,6 @@ def public_settings(settings: dict) -> dict:
         "api_key_masked": _mask(settings.get("api_key") or ""),
         "actor_api_key_set": bool(settings.get("actor_api_key")),
         "actor_api_key_masked": _mask(settings.get("actor_api_key") or ""),
+        "elevenlabs_api_key_set": bool(settings.get("elevenlabs_api_key")),
+        "elevenlabs_api_key_masked": _mask(settings.get("elevenlabs_api_key") or ""),
     }

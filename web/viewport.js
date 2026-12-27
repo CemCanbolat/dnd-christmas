@@ -220,7 +220,8 @@
   function pinElement(pin, inner, kind, onClick) {
     const el = document.createElement(onClick ? 'button' : 'div');
     if (onClick) el.type = 'button';
-    el.className = 'pin pin-' + kind + ' ' + alignFor(pin.x) + ' ' + vAlignFor(pin.y) + (pin.locked ? ' locked' : '') + (onClick ? '' : ' static');
+    el.className = 'pin pin-' + kind + ' ' + alignFor(pin.x) + ' ' + vAlignFor(pin.y) + (pin.locked ? ' locked' : '')
+      + (onClick ? '' : (kind === 'npc pc' ? ' static' : ' info'));
     el.style.left = pin.x + '%';
     el.style.top = pin.y + '%';
     if (pin.h) el.style.setProperty('--h', pin.h + '%');
@@ -304,10 +305,8 @@
         const spriteId = spriteIdFor(pin);
         positioned = Object.assign({}, pin, { h: pin.h || SPRITE_HEIGHT[spriteId] || SPRITE_HEIGHT[pin.npc] || 22 });
         inner = spriteElement(spriteId, pin.label, !!pin.flip);
-        onClick = () => handlers.onNpc(pin.npc);
       } else if (pin.type === 'prop') {
         inner = hotspot('prop');
-        onClick = () => handlers.onProp(pin.id);
       } else {
         inner = hotspot('exit');
         onClick = () => handlers.onExit(pin);

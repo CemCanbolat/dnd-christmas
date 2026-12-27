@@ -224,6 +224,9 @@ pre.hq {
   cursor: pointer;
 }
 .pin.static { pointer-events: none; }
+.pin.info { cursor: default; }
+.pin:focus { outline: none; }
+.pin:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .pin-npc {
   width: 14%;
   height: var(--h, 24%);
@@ -276,7 +279,6 @@ pre.hq {
 .hotspot.exit { border-color: #7fa2ff; background: rgba(127, 162, 255, .25); box-shadow: 0 0 0 5px rgba(127, 162, 255, .12); }
 .pin:hover .hotspot, .pin:focus-visible .hotspot { transform: scale(1.25); background: rgba(217, 164, 65, .5); }
 .pin.locked .hotspot { border-color: var(--muted); background: rgba(154, 167, 204, .15); box-shadow: none; }
-.pin-npc:hover, .pin-npc:focus-visible { outline: 2px solid rgba(255, 255, 255, .45); outline-offset: -2px; border-radius: 10px; }
 .pin-label {
   position: absolute;
   bottom: calc(100% + 2px);
@@ -290,7 +292,6 @@ pre.hq {
   background: rgba(10, 15, 38, .88);
   border: 1px solid var(--line);
   color: var(--ink);
-  pointer-events: none;
   opacity: 0;
   transition: opacity .12s;
   box-shadow: 0 4px 10px rgba(0, 0, 0, .35);
@@ -299,7 +300,8 @@ pre.hq {
 .pin.align-right .pin-label { right: 0; text-align: right; }
 .pin.align-left .pin-label { left: 0; text-align: left; }
 .pin.label-below .pin-label { bottom: auto; top: calc(100% + 4px); }
-.pin-exit .pin-label { opacity: .95; border-color: #3a4a8a; }
+.pin-exit .pin-label { opacity: .95; border-color: #5a7aff; cursor: pointer; }
+.pin-exit:hover .pin-label { background: rgba(40, 60, 140, .95); }
 .pin-prop .pin-label { opacity: .6; }
 .pin:hover .pin-label, .pin:focus-visible .pin-label { opacity: 1; border-color: var(--gold); }
 .pin.locked .pin-label { color: var(--muted); text-decoration: line-through; }
@@ -515,6 +517,7 @@ pre.hq {
 .modal-card label input { margin-top: 3px; color: var(--ink); }
 .modal-card label.check { display: flex; align-items: center; gap: 8px; }
 .modal-card label.check input { width: auto; }
+.modal-card textarea { width: 100%; background: #0a0f26; border: 1px solid var(--line); border-radius: 4px; padding: 8px 10px; color: inherit; font: inherit; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
 .modal-card .row { margin-top: 14px; }
 .sheet-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }

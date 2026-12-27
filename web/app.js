@@ -1,7 +1,7 @@
 /* UI logic for The Yule Files. Talks to the FastAPI backend; the server owns all state. */
 (function () {
   const $ = (sel, root) => (root || document).querySelector(sel);
-  const S = { view: null, busy: false, talking: null, historyCount: 0, diceTimer: 0, lastAudio: null };
+  const S = { view: null, busy: false, talking: null, historyCount: 0, diceTimer: 0, lastAudio: null, ttsCache: new Map(), ttsBusy: false };
 
   // ---------------------------------------------------------------- utils
   function esc(text) {
@@ -132,9 +132,10 @@
   }
   function renderPins() {
     applyViewport(S.view);
+    // Rebuilding the pins would drop a focused button and send the focus ring
+    // to the next pin, so blur whatever was clicked first.
+    if (document.activeElement && document.activeElement.closest && document.activeElement.closest('#pins')) document.activeElement.blur();
     YuleViewport.render(S.view, {
-      onNpc: (npc) => ((S.view.scene.can_talk || npc === 'buddy') && !S.view.forced ? openDialogue(npc) : status('Not now.')),
-      onProp: (pinId) => inspectProp(pinId),
       onExit: (pin) => (pin.locked ? status(pin.locked_text || 'Not yet.') : move(pin.id)),
     });
   }
@@ -143,11 +144,31 @@
     if (!window.YuleAudio) return;
     const hist = (S.view && S.view.history) || [];
     for (let i = hist.length - 1; i >= 0; i--) {
-      if (hist[i].audio_url) {
-        if (hist[i].audio_url !== S.lastAudio) { S.lastAudio = hist[i].audio_url; YuleAudio.play(hist[i].audio_url); }
+      const entry = hist[i];
+      if (entry.audio_url) {
+        if (entry.audio_url !== S.lastAudio) { S.lastAudio = entry.audio_url; YuleAudio.play(entry.audio_url); }
         return;
       }
+      if (entry.tts) { speak(entry); return; }
     }
+  }
+  // Live TTS for a line without a pre-baked file. Never blocks a turn; silent on any failure.
+  async function speak(entry) {
+    const key = entry.tts.voice + '|' + entry.tts.text;
+    if (key === S.lastAudio) return;
+    S.lastAudio = key;
+    if (S.ttsCache.has(key)) { YuleAudio.play(S.ttsCache.get(key)); return; }
+    if (S.ttsBusy) return;
+    S.ttsBusy = true;
+    try {
+      const query = new URLSearchParams({ text: entry.tts.text, voice: entry.tts.voice });
+      const response = await fetch('/api/audio/text?' + query.toString());
+      if (response.ok) {
+        const url = URL.createObjectURL(await response.blob());
+        S.ttsCache.set(key, url);
+        YuleAudio.play(url);
+      }
+    } catch (err) { /* audio is decoration */ } finally { S.ttsBusy = false; }
   }
   function applyViewport(view) {
     const wrap = $('#viewport');
@@ -160,9 +181,15 @@
     const b = document.createElement('button');
     b.className = 'action';
     const mod = action.modifier != null ? ' ' + (action.modifier >= 0 ? '+' : '') + action.modifier : '';
-    b.innerHTML = '<span class="label">' + esc(action.label) + '</span>' + (action.skill ? '<span class="skill">' + esc(action.skill) + mod + '</span>' : '');
+    const tag = action.kind === 'talk' ? 'talk' : action.kind === 'prop' ? 'look' : null;
+    b.innerHTML = '<span class="label">' + esc(action.label) + '</span>' + (action.skill ? '<span class="skill">' + esc(action.skill) + mod + '</span>' : tag ? '<span class="skill">' + tag + '</span>' : '');
     b.onclick = onClick;
     return b;
+  }
+  function dispatch(action) {
+    if (action.kind === 'talk') return openDialogue(action.npc);
+    if (action.kind === 'prop') return inspectProp(action.prop);
+    return act(action.id);
   }
   function renderActions() {
     const box = $('#actions');
@@ -178,7 +205,7 @@
       box.appendChild(head);
     }
     if (S.talking) return renderTalk(S.talkOptions, S.talking);
-    for (const action of v.actions) box.appendChild(actionButton(action, () => act(action.id)));
+    for (const action of v.actions) box.appendChild(actionButton(action, () => dispatch(action)));
   }
   function skillMod(pc, skill) {
     const ability = pc.skills[skill];
@@ -371,6 +398,8 @@
           live.style.display = '';
           live.querySelector('p:last-child').textContent += data.text;
           history.scrollTop = history.scrollHeight;
+        } else if (event === 'reset') {
+          live.querySelector('p:last-child').textContent = '';
         } else if (event === 'warning') {
           status(data.message);
         } else if (event === 'done') {
@@ -430,6 +459,14 @@
     $('#set-actor-temp').value = s.actor_temp;
     $('#set-actor-max-tokens').value = s.actor_max_tokens;
     $('#set-actor-json-mode').checked = !!s.actor_json_mode;
+    $('#set-tts-enabled').checked = !!s.tts_enabled;
+    $('#set-elevenlabs-key').value = '';
+    $('#set-elevenlabs-key').placeholder = s.elevenlabs_api_key_set ? 'saved: ' + s.elevenlabs_api_key_masked + ' (blank keeps it)' : 'sk-...';
+    $('#set-elevenlabs-model').value = s.elevenlabs_model || '';
+    $('#set-tts-narrator-voice').value = s.tts_narrator_voice || '';
+    $('#set-tts-max-chars').value = s.tts_max_chars;
+    $('#set-tts-timeout').value = s.tts_timeout;
+    $('#set-tts-npc-voices').value = JSON.stringify(s.tts_npc_voices || {});
     $('#set-api-key').value = '';
     $('#set-api-key').placeholder = s.api_key_set ? 'saved: ' + s.api_key_masked + ' (blank keeps it)' : 'sk-...';
     $('#set-narrator-temp').value = s.narrator_temp;
@@ -452,6 +489,13 @@
       actor_temp: parseFloat($('#set-actor-temp').value),
       actor_max_tokens: parseInt($('#set-actor-max-tokens').value, 10),
       actor_json_mode: $('#set-actor-json-mode').checked,
+      tts_enabled: $('#set-tts-enabled').checked,
+      elevenlabs_api_key: $('#set-elevenlabs-key').value.trim(),
+      elevenlabs_model: $('#set-elevenlabs-model').value.trim(),
+      tts_narrator_voice: $('#set-tts-narrator-voice').value.trim(),
+      tts_max_chars: parseInt($('#set-tts-max-chars').value, 10),
+      tts_timeout: parseInt($('#set-tts-timeout').value, 10),
+      tts_npc_voices: $('#set-tts-npc-voices').value.trim(),
       narrator_temp: parseFloat($('#set-narrator-temp').value),
       narrator_max_tokens: parseInt($('#set-narrator-max-tokens').value, 10),
       presence_penalty: parseFloat($('#set-presence-penalty').value),
@@ -465,6 +509,7 @@
       fillSettings(r.settings);
       $('#settings-status').textContent = r.online ? 'GM online: ' + r.settings.model : 'Saved. GM is offline (no key or model).';
       if (r.actor_online) $('#settings-status').textContent += ' · NPC actor: ' + r.settings.actor_model;
+      if (r.settings.tts_enabled) $('#settings-status').textContent += r.settings.elevenlabs_api_key_set && r.settings.tts_narrator_voice ? ' · TTS on' : ' · TTS needs a key and a narrator voice';
       bootstrap().catch(() => {});
     } catch (err) { $('#settings-status').textContent = err.message; }
   }

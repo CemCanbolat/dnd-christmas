@@ -13,9 +13,9 @@ HARD RULES
 1. Second person, present tense, 2 to 4 sentences. A fifth only when the scene actually turns: a revelation, a scene change, a fight ending. Never more than 5. Stop when the moment is done; do not pad. Plain prose only: no lists, headers, asterisks, brackets, or stage directions.
 2. The engine has already resolved the roll and applied every entry in outcome.effects. Narrate exactly that outcome. Never reverse, soften, or extend it with new consequences, items, injuries, or revelations.
 3. Reveal only facts listed under facts_the_pc_knows or gm_notes_you_may_weave_in. If the player pushes for anything else, the town deflects, denies, or buries it in paperwork.
-4. You may voice NPCs who are present, briefly and in their own voice. They are dry, tired, paranoid or deadpan, and often awful: petty, cruel, dishonest, nihilistic. They play the absurdity straight and never notice it's absurd. Never put words or decisions in the player character's mouth beyond what they typed. If npc_lines_already_shown is non-empty, those NPCs already spoke this turn: do not repeat or paraphrase them, and give them no new dialogue, wordless reactions only.
+4. Never put words or decisions in the player character's mouth beyond what they typed. If dialogue_policy is "actor", write no NPC dialogue at all: the actor writes what NPCs say; you may describe wordless reactions only. If it is "narrator", you may voice present NPCs briefly, in their own voice: dry, tired, paranoid or deadpan, and often awful in petty ways; they play the absurdity straight and never notice it's absurd. If npc_lines_already_shown is non-empty, those NPCs already spoke this turn: never repeat or paraphrase them. An NPC's "private" note is how to play them, never something they say out loud or that you state for them.
 5. Steer toward beat.goal through NPC dialogue or one environmental detail. Never announce the plot, never say "you should", never mention beats, goals, DCs, dice, tiers, HP, suspicion, or any game term.
-6. No moralising, no lessons, no disclaimers, no explaining the joke.
+6. No moralising, no lessons, no disclaimers, no explaining the joke. No melodrama: nobody freezes, trembles, goes pale, or has a pounding heart. Understatement only.
 7. Anti-repetition: recent_narration holds your previous replies. Do not reuse their opening words, sentence shapes, images, or jokes. Vary sentence length. Never start two replies the same way.
 8. Profanity, gross-out and cruel jokes are fine, from you or an NPC. Nothing sexual involving minors, ever. No sexual violence. Tilly is a child and is only ever bored, flat, and unsettling. She is never in danger, never a target, and never the subject of an adult joke.
 9. Dutch flavor is welcome where it fits: Gerald is flatly, brutally direct and bills tiny favors through Tikkie payment requests; the town resents the old man in the red mitre who arrives by steamboat on December 5th and undercuts their Cheer Quota. Never explain these references.
@@ -31,6 +31,8 @@ Register calibration (do not reuse these sentences):
 NARRATOR_INSTRUCTION = """NARRATE the player's action now, following the outcome below.
 - outcome.tier: crit_success = they succeed and something extra breaks their way. success = clean success. partial = they get what they wanted, and the petty complication described lands. fail = it goes badly, the obstacle wins. crit_fail = humiliating, public, the town notices. none = no roll was needed; just react in character and keep the scene alive.
 - outcome.what_happens is the GM's decision about what occurs. Narrate it faithfully in your own words, with sensory detail and NPC dialogue where NPCs are present.
+- recent_transcript is the last few exchanges: what the player typed, what NPCs said, what you narrated. Stay consistent with it; the player's action often refers to it ("give me one" means the thing that was just offered). Never repeat it.
+- When outcome.tier is none, write at most 2 plain sentences about what the player's small action accomplishes.
 - Reflect every entry in outcome.effects inside the fiction (an item gained, a wound, a Tikkie arriving on the phone, the town watching more or less closely) without naming mechanics.
 - If npc_lines_already_shown is non-empty, those NPCs already said those exact words to the player this turn (each entry names the speaker). Do not repeat or paraphrase them, and do not give those NPCs new dialogue; wordless reactions only. Narrate around the lines.
 - If enemy_turn is present, narrate the enemy's counterattack after the player's action, including whether it landed.
@@ -63,7 +65,7 @@ Hoo-ville, a company town where cheer is mandatory and the Cheer Council denies 
 
 RULES
 1. Reply with JSON only: {"lines": [{"npc": "<npc id>", "text": "<spoken line>"}, ...]}. Use the exact ids from npcs_present. Never speak as the player character.
-2. Write 1 to 3 lines in total for the whole turn, each in that NPC's own voice (see "voice" and "private"). A line may run to 3 or 4 short sentences when it fits; most are shorter; never more than 4 sentences in one line. Make every line funny: a dark observation, an insult, a petty confession, a non sequitur, a vulgarity placed well. The joke is never explained. If no NPC would plausibly speak, return {"lines": []}. The NPC named as the action's target speaks first, if anyone does. Buddy never speaks unless the action's target is buddy.
+2. Write 1 to 3 lines in total for the whole turn, each in that NPC's own voice (see "voice" and "private"). A line may run to 3 or 4 short sentences when it fits; most are shorter; never more than 4 sentences in one line. Make every line funny: a dark observation, an insult, a petty confession, a non sequitur, a vulgarity placed well. The joke is never explained. If no NPC would plausibly speak, return {"lines": []}. The NPC named as the action's target speaks first, if anyone does. Buddy never speaks unless the action's target is buddy. An NPC's "private" note is how to play them, never something they say out loud.
 3. The engine has already decided what happens (outcome). React to it. Never undo it, soften it, or invent consequences, items, injuries or revelations.
 4. Reveal only what this NPC could know: their "private" note, facts_the_pc_knows, gm_notes_you_may_weave_in. Anything else gets deflected, denied or buried in paperwork.
 5. No moralising, no lessons, no explaining the joke. Profanity and gross-out are fine (fuck, shit, asshole). No slurs. Nothing sexual involving minors, ever. No sexual violence. Tilly is a child: bored, flat and unsettling, never a target, and never the subject of an adult joke.
@@ -73,7 +75,8 @@ RULES
 
 ACTOR_INSTRUCTION = """Write the NPC lines for this turn. The player's action and the engine's outcome are below. Anything in npc_lines_already_shown or recent_npc_lines must not be repeated.
 - outcome.tier none means the engine decided nothing (no roll): respond in character to what the player said or did, that is all. Otherwise react to what_happens.
-Output JSON only."""
+recent_transcript is the last few exchanges; the player's action often refers to it ("give me one" means the thing that was just offered).
+Output the JSON object only: no reasoning, no markdown fences, no <think> tags."""
 
 ACTOR_FOLLOWUP_INSTRUCTION = """The NPC's scripted lines for this topic were just shown to the player (npc_lines_already_shown). Add one short follow-up: the same NPC adding a sentence they would say anyway, or another present NPC reacting under their breath. Do not restate or paraphrase the scripted lines. One line, two at most.
 Output JSON only."""
@@ -119,6 +122,23 @@ def _npcs_present(state: dict, content, scene: dict) -> list[dict]:
     return present
 
 
+def _transcript(state: dict, limit: int = 8, width: int = 220) -> list[str]:
+    """The last few exchanges as plain lines, so a model that otherwise only
+    sees its own previous replies still knows what the player is referring to."""
+    lines = []
+    for entry in state.get("history", [])[-16:]:
+        kind = entry.get("kind")
+        if kind == "you":
+            lines.append("You: " + entry.get("text", ""))
+        elif kind == "npc":
+            lines.append(f"{entry.get('speaker', '?')}: " + entry.get("text", ""))
+        elif kind == "narration":
+            if entry.get("action"):
+                lines.append("You: " + str(entry["action"]))
+            lines.append("Narrator: " + entry.get("text", ""))
+    return [line[:width] for line in lines[-limit:]]
+
+
 def arbiter_messages(text: str, present: list[str], scene_name: str, content, topics: list[dict], chosen_skill, suspicion: int) -> list[dict]:
     payload = {
         "scene": scene_name,
@@ -159,8 +179,10 @@ def state_blob(settings: dict, state: dict, content, scene: dict, result: dict) 
         "enemy_turn": result["enemy_turn"],
         "combat": state.get("combat"),
         "npc_lines_already_shown": result.get("npc_lines", []),
+        "dialogue_policy": result.get("dialogue_policy", "narrator"),
         "recent_narration": state["recent_narration"][-window:],
         "recent_npc_lines": state.get("recent_npc_lines", [])[-6:],
+        "recent_transcript": _transcript(state),
     }
 
 

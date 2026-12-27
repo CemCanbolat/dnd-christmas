@@ -21,20 +21,33 @@ except ImportError:  # offline mode still works without the package
 
 from . import prompts
 
-_JSON_RE = re.compile(r"[\{\[].*[\}\]]", re.DOTALL)
+_THINK_RE = re.compile(r"<think>.*?</think>", re.DOTALL | re.IGNORECASE)
+_FENCE_RE = re.compile(r"```[a-zA-Z]*|```")
 NON_SPEAKING = {"dog"}
 MAX_LINE_CHARS = 420
 log = logging.getLogger("yule.gm")
 
 
 def _parse_json(text: str):
-    match = _JSON_RE.search(text or "")
-    if not match:
-        return None
-    try:
-        return json.loads(match.group(0))
-    except json.JSONDecodeError:
-        return None
+    """First parseable JSON object or array in the reply.
+
+    Reasoning models wrap the answer in <think> blocks or prose; the greedy
+    regex used before grabbed from the first bracket to the last and failed.
+    """
+    cleaned = _FENCE_RE.sub("", _THINK_RE.sub("", text or ""))
+    decoder = json.JSONDecoder()
+    for match in re.finditer(r"[\{\[]", cleaned):
+        try:
+            value, _ = decoder.raw_decode(cleaned, match.start())
+        except json.JSONDecodeError:
+            continue
+        if isinstance(value, (dict, list)):
+            return value
+    return None
+
+
+def _raw(response) -> str:
+    return (response.choices[0].message.content or "") if getattr(response, "choices", None) else ""
 
 
 def _clean_lines(data, allowed: list[str]) -> list[dict]:
@@ -130,7 +143,8 @@ class LLM:
         for index, extra in enumerate(attempts):
             try:
                 response = client.chat.completions.create(**kwargs, **extra)
-                verdict = _clean_verdict(_parse_json(response.choices[0].message.content or ""), topics)
+                raw = _raw(response)
+                verdict = _clean_verdict(_parse_json(raw), topics)
                 if verdict:
                     return verdict
             except Exception as exc:  # noqa: BLE001 - provider quirks fall through to the next attempt
@@ -138,6 +152,7 @@ class LLM:
                 log.warning("Arbiter call failed (attempt %d/%d): %s", index + 1, len(attempts), self.last_error)
                 if index == len(attempts) - 1:
                     break
+        log.warning("Arbiter reply was not usable JSON: %r", raw[:200])
         return None
 
     def narrate(self, messages: list[dict]):
@@ -172,9 +187,14 @@ class LLM:
         for index, extra in enumerate(attempts):
             try:
                 response = client.chat.completions.create(**kwargs, **extra)
-                data = _parse_json(response.choices[0].message.content or "")
+                raw = _raw(response)
+                data = _parse_json(raw)
                 if data is not None:
-                    return _clean_lines(data, present)
+                    lines = _clean_lines(data, present)
+                    if not lines and isinstance(data, dict) and data.get("lines"):
+                        log.warning("Actor lines rejected (speaker ids must be one of %s): %r", present, raw[:200])
+                    return lines
+                log.warning("Actor reply was not usable JSON: %r", raw[:200])
             except Exception as exc:  # noqa: BLE001 - the narrator voices NPCs when the actor fails
                 self.last_error = f"{exc.__class__.__name__}: {exc}"
                 log.warning("Actor call failed (attempt %d/%d): %s", index + 1, len(attempts), self.last_error)

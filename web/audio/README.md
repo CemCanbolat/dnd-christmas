@@ -17,5 +17,9 @@ Buddy's static topics use topics/buddy/<topic>.mp3 (greeting, discourse,
 pronouns, santa).
 
 Dynamic narration and improvised NPC lines have no static file. When a live
-TTS provider is wired in (engine/audio.py, synthesize()), the client asks
-/api/audio/text for them; until then it stays silent and makes no requests.
+TTS is on (Settings: live TTS + ElevenLabs key + narrator voice id), the client
+asks /api/audio/text for the newest one after the text is already on screen.
+The server checks the cache under tts/ first, calls ElevenLabs only on a miss,
+and stores the result. Voice choice: narrator voice for narration and scene
+lines; for NPC lines the NPC's entry in the NPC-voice map, else the narrator
+voice. Until live TTS is enabled the client makes no requests at all.

@@ -1,18 +1,6 @@
 {
   "always": [
     {
-      "id": "trick_loophole",
-      "label": "Invoke a Loophole (advantage on your next check here)",
-      "kind": "event",
-      "once_per_scene": true,
-      "text": "You find a clause. There's always a clause. It's sub-sectioned, which means somebody was once embarrassed by it. You feel taller.",
-      "apply": [
-        {
-          "op": "advantage"
-        }
-      ]
-    },
-    {
       "id": "unclam",
       "label": "Get the room talking again (Persuasion)",
       "kind": "check",

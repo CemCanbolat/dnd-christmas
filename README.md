@@ -59,7 +59,10 @@ The actor can run on the narrator's endpoint or its own (`ACTOR_BASE_URL`, `ACTO
 
 ## How a turn works
 
-1. You click an authored action, a dialogue topic, or type anything into the box.
+1. You click an action button (Talk to…, Look:…, or an authored action), pick a
+   dialogue topic, or type anything into the box. The scene itself only takes
+   clicks on its exits; characters and props are buttons, so nothing on the
+   picture steals focus or misfires.
 2. Free text goes through the arbiter, which picks a skill and a target, judges
    the approach (easy 8, medium 12, hard 16), and, if you are clearly asking an
    NPC about one of its topics, routes the text to that scripted topic instead
@@ -131,14 +134,17 @@ points to refill drinks.
 ## Voice lines
 
 Drop pre-baked MP3s into `web/audio/` and the game plays them at the right
-moment: scene introductions, scripted topic lines, Buddy's hints and quips,
-Tilly's lines. The file name is the key (see `web/audio/README.md`); a missing file
-is silence, nothing needs configuring, and nothing is requested from any
-service. Dynamic narration and improvised lines have no static file. The hook
-for a live provider is `synthesize()` in `engine/audio.py`, with a
-content-hash cache under `web/audio/tts/` so each line is generated once; until a
-provider is wired in and `TTS_ENABLED` is set, those stay silent. A mute button
-sits in the top bar.
+moment: scene introductions, scripted topic lines, Buddy's hints, Tilly's
+lines. The file name is the key (see `web/audio/README.md`).
+
+Lines without a file can be spoken by ElevenLabs. In Settings (or `.env`): tick live
+TTS, add the ElevenLabs key, a narrator voice id, optionally a model
+(default `eleven_flash_v2_5`) and per-NPC voice ids as JSON. Every spoken line is
+cached under `web/audio/tts/` by voice and text, so it is generated once. Fallback
+order for any line: pre-baked file, cached synthesis, live call, silence. A
+failed or slow call is logged and skipped; nothing in a turn ever waits on
+audio, lines over the length limit stay silent (scene introductions get three
+times the limit), and a mute button sits in the top bar.
 
 ## Art
 

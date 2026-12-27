@@ -83,6 +83,15 @@ class SettingsRequest(BaseModel):
     actor_max_tokens: int | None = None
     actor_json_mode: bool | None = None
     tts_enabled: bool | None = None
+    tts_provider: str | None = None
+    elevenlabs_api_key: str | None = None
+    elevenlabs_model: str | None = None
+    tts_narrator_voice: str | None = None
+    tts_npc_voices: str | None = None
+    tts_max_chars: int | None = None
+    tts_timeout: int | None = None
+    tts_stability: float | None = None
+    tts_similarity: float | None = None
 
 
 def _load_or_404() -> dict:
@@ -146,13 +155,13 @@ def new_game(req: NewGameRequest):
     info = rules.move_to(state, content, state["scene"])
     _record_scene_arrival(state, rules._arrival(state, content, info))
     state_module.save_game(state)
-    return {"view": view.build_view(state, content)}
+    return {"view": view.build_view(state, content, llm.settings)}
 
 
 @app.get("/api/state")
 def get_state():
     state = _load_or_404()
-    return {"view": view.build_view(state, content)}
+    return {"view": view.build_view(state, content, llm.settings)}
 
 
 @app.post("/api/move")
@@ -170,14 +179,14 @@ def move(req: MoveRequest):
         "reason": result.get("reason"),
         "text": result.get("text"),
         "first": result.get("first"),
-        "view": view.build_view(state, content),
+        "view": view.build_view(state, content, llm.settings),
     }
 
 
 @app.get("/api/dialogue")
 def dialogue(npc: str, topic: str | None = None):
     state = _load_or_404()
-    current = view.build_view(state, content)
+    current = view.build_view(state, content, llm.settings)
     if not any(pin.get("npc") == npc for pin in current["scene"]["pins"]):
         raise HTTPException(status_code=400, detail="Nobody by that description is here.")
     if topic is None:
@@ -190,7 +199,7 @@ def dialogue(npc: str, topic: str | None = None):
     except rules.RuleError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
     state_module.save_game(state)
-    result["view"] = view.build_view(state, content)
+    result["view"] = view.build_view(state, content, llm.settings)
     result["options"] = rules.dialogue_options(state, content, npc)
     for entry in result["options"]["topics"]:
         entry["audio_url"] = audio.static_url(f"topics/{npc}/{entry['id']}")
@@ -202,7 +211,7 @@ def audio_text(text: str, voice: str = "narrator"):
     """A cached voice line for dynamic text. 404 until a TTS provider is wired in."""
     path = audio.cached_tts_path(text, voice)
     if path is None and llm.settings.get("tts_enabled"):
-        data = audio.synthesize(text, voice)
+        data = audio.synthesize(text, voice, llm.settings)
         if data:
             path = audio.store_tts(text, voice, data)
     if path is None:
@@ -217,7 +226,7 @@ def prop(pin: str):
     except rules.RuleError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
     state_module.save_game(state)
-    result["view"] = view.build_view(state, content)
+    result["view"] = view.build_view(state, content, llm.settings)
     return result
 
 
@@ -229,7 +238,7 @@ def use_item(req: ItemRequest):
     except rules.RuleError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
     state_module.save_game(state)
-    result["view"] = view.build_view(state, content)
+    result["view"] = view.build_view(state, content, llm.settings)
     return result
 
 
@@ -263,7 +272,7 @@ def turn(req: TurnRequest):
                 ]})
             events = rules.finish_turn(state, content, result, "", "topic" if result.get("topic_lines") else "actor", window)
             state_module.save_game(state)
-            yield _sse("done", {"view": view.build_view(state, content), "source": "topic" if result.get("topic_lines") else "actor", "events": events})
+            yield _sse("done", {"view": view.build_view(state, content, llm.settings), "source": "topic" if result.get("topic_lines") else "actor", "events": events})
             return
         if result.get("npc_lines"):
             yield _sse("lines", {"lines": [
@@ -282,6 +291,7 @@ def turn(req: TurnRequest):
                 llm.last_error = f"{exc.__class__.__name__}: {exc}"
                 log.warning("Narrator call failed: %s", llm.last_error)
                 reason = " ".join(str(exc).split())[:160] or exc.__class__.__name__
+                yield _sse("reset", {})
                 yield _sse("warning", {"message": f"GM call failed: {reason}. Using the authored text instead."})
                 narration = ""
         if not narration.strip():
@@ -289,7 +299,7 @@ def turn(req: TurnRequest):
             yield _sse("delta", {"text": narration})
         events = rules.finish_turn(state, content, result, narration.strip(), source, window)
         state_module.save_game(state)
-        yield _sse("done", {"view": view.build_view(state, content), "source": source, "events": events})
+        yield _sse("done", {"view": view.build_view(state, content, llm.settings), "source": source, "events": events})
 
     return StreamingResponse(
         stream(),

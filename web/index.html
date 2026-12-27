@@ -115,6 +115,16 @@
       <label>Actor max tokens <input id="set-actor-max-tokens" type="number" step="10" min="30" max="600"></label>
     </div>
     <label class="check"><input id="set-actor-json-mode" type="checkbox"> Actor JSON mode</label>
+    <h3 style="margin-top:18px">Voice lines (optional)</h3>
+    <label class="check"><input id="set-tts-enabled" type="checkbox"> Live TTS for lines that have no pre-baked file</label>
+    <label>ElevenLabs API key <input id="set-elevenlabs-key" type="password" placeholder="blank keeps the saved key" autocomplete="off"></label>
+    <div class="grid2">
+      <label>ElevenLabs model <input id="set-elevenlabs-model" placeholder="eleven_flash_v2_5"></label>
+      <label>Narrator voice id <input id="set-tts-narrator-voice" placeholder="a voice id from your ElevenLabs account"></label>
+      <label>Max chars per line <input id="set-tts-max-chars" type="number" min="40" max="2000" step="20"></label>
+      <label>Timeout (seconds) <input id="set-tts-timeout" type="number" min="5" max="120" step="5"></label>
+    </div>
+    <label>NPC voices (JSON, npc id to voice id; NPCs without an entry use the narrator voice)<textarea id="set-tts-npc-voices" rows="2" placeholder='{"vex": "voice id", "gerald": "voice id"}'></textarea></label>
     <label class="check"><input id="set-arbiter-json-mode" type="checkbox"> Arbiter JSON mode (untick if your host rejects response_format)</label>
     <div class="row">
       <button id="btn-settings-save" class="primary">Save</button>

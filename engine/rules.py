@@ -4,9 +4,22 @@ Everything that changes game state happens here. The LLM never decides an
 outcome, never rolls dice, and never sees a fact the player hasn't unlocked.
 """
 import random
+import logging
+import re
 
 from . import audio, dice, prompts
 from .state import add_item, has_flag, has_item, log, push_narration, remove_item, set_flag
+
+gm_log = logging.getLogger("yule.gm")
+_KEY_TOKEN_RE = re.compile(r"\b[A-Z][a-z]+(?:[ '-][A-Z][a-z]+)*\b|\b\d+\b")
+_KEY_STOPWORDS = {
+    "The", "He", "She", "It", "They", "You", "We", "I", "A", "An", "But", "And", "So", "If", "That",
+    "This", "There", "Then", "Nobody", "Everyone", "Somebody", "Anybody", "Don't", "Do", "Not", "What",
+    "When", "Why", "How", "Oh", "Yeah", "Yes", "No", "Well", "Now", "Look", "Listen", "Okay", "Hi",
+    "Hello", "Please", "Because", "Since", "While", "Your", "My", "His", "Her", "Our", "Their", "Its",
+    "Nobody's", "Here", "Even", "Still", "Also", "Just", "Only", "Very", "Really", "Never", "Always",
+    "Right", "Left", "Good", "Bad", "Fine", "Sure", "Thanks", "Thank", "Sorry", "Merry", "Christmas",
+}
 
 SKILL_ABILITY = {
     "Deception": "CHA",
@@ -750,6 +763,7 @@ def resolve_turn(state: dict, content, llm, kind: str, action_id=None, text=None
         # Conversation without a roll: the NPC's line is the whole reply, no narrator.
         result["narrate"] = False
         return result
+    result["dialogue_policy"] = "actor" if getattr(llm, "actor_online", False) else "narrator"
     result["messages"] = prompts.narrator_messages(settings, state, content, content.scene(state["scene"]), result)
     return result
 
@@ -776,7 +790,7 @@ def record_npc_lines(state: dict, content, lines: list[dict]) -> None:
         if line.get("npc") == "buddy":
             state["buddy_turn"] = state["turn"]
         speaker = content.npc(line["npc"])["name"] if line.get("npc") in content.npcs else line.get("npc", "")
-        state["history"].append({"turn": state["turn"], "kind": "npc", "speaker": speaker, "text": line.get("text", "")})
+        state["history"].append({"turn": state["turn"], "kind": "npc", "speaker": speaker, "npc": line.get("npc", ""), "text": line.get("text", "")})
         state["recent_npc_lines"].append(f"{line.get('npc')}: {line.get('text', '')}")
     del state["recent_npc_lines"][:-6]
 
@@ -882,9 +896,25 @@ def _perform_topic(state: dict, content, llm, npc_id: str, topic_id: str, lines:
         "topic_performance": True,
     }
     try:
-        return llm.act(prompts.actor_messages(getattr(llm, "settings", {}), state, content, scene, result), [npc_id])
+        performed = llm.act(prompts.actor_messages(getattr(llm, "settings", {}), state, content, scene, result), [npc_id])
     except Exception:  # noqa: BLE001 - the scripted lines stand on their own when the actor fails
         return []
+    spoken_text = "\n".join(line["text"] for line in performed)
+    if performed and not _retains_facts("\n".join(lines), spoken_text, speaker=content.npc(npc_id)["name"]):
+        gm_log.warning("Topic %s/%s performance dropped most facts; using the scripted lines.", npc_id, topic_id)
+        return []
+    return performed
+
+
+def _retains_facts(script: str, performed: str, speaker: str = "") -> bool:
+    """Cheap guard: a performance must keep most of the script's proper nouns and numbers."""
+    tokens = {token.lower() for token in _KEY_TOKEN_RE.findall(script)} - {w.lower() for w in _KEY_STOPWORDS}
+    tokens -= set(speaker.lower().split())
+    if len(tokens) < 3:
+        return True
+    text = performed.lower()
+    kept = sum(1 for token in tokens if token in text)
+    return kept / len(tokens) >= 0.4
 
 
 def resolve_topic(state: dict, content, npc_id: str, topic_id: str, llm=None, perform: bool = False) -> dict:
@@ -898,7 +928,7 @@ def resolve_topic(state: dict, content, npc_id: str, topic_id: str, llm=None, pe
         index = next((i for i, e in enumerate(entries) if e is entry), 0)
         events = apply_effects(state, content, entry.get("apply", []))
         state["tilly_spot"] = None
-        state["history"].append({"turn": state["turn"], "kind": "npc", "speaker": npc["name"], "text": "\n".join(lines), "audio": f"tilly/line-{index}"})
+        state["history"].append({"turn": state["turn"], "kind": "npc", "speaker": npc["name"], "npc": "tilly", "text": "\n".join(lines), "audio": f"tilly/line-{index}"})
         for event in events:
             log(state, event)
         return {"npc": npc["name"], "lines": lines, "roll": None, "events": events, "reaction": [],
@@ -916,7 +946,7 @@ def resolve_topic(state: dict, content, npc_id: str, topic_id: str, llm=None, pe
         dynamic = buddy_lines(state, content, topic["dynamic"])
         lines = [format_text(line, state, content) for line in dynamic["lines"]]
         state["buddy_turn"] = state["turn"]
-        state["history"].append({"turn": state["turn"], "kind": "npc", "speaker": npc["name"], "text": "\n".join(lines), "audio": dynamic.get("audio")})
+        state["history"].append({"turn": state["turn"], "kind": "npc", "speaker": npc["name"], "npc": npc_id, "text": "\n".join(lines), "audio": dynamic.get("audio")})
         return {"npc": npc["name"], "lines": lines, "roll": None, "events": [], "reaction": [],
                 "spoken": [{"npc": npc_id, "name": npc["name"], "text": line} for line in lines]}
 
@@ -950,6 +980,7 @@ def resolve_topic(state: dict, content, npc_id: str, topic_id: str, llm=None, pe
         "turn": state["turn"],
         "kind": "npc",
         "speaker": npc["name"],
+        "npc": npc_id,
         "text": "\n".join(shown),
         "roll": roll,
         "audio": f"topics/{npc_id}/{topic_id}",

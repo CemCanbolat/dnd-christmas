@@ -4,7 +4,8 @@ from . import audio, rules
 from .state import has_flag
 
 
-def build_view(state: dict, content) -> dict:
+def build_view(state: dict, content, settings: dict | None = None) -> dict:
+    settings = settings or {}
     scene = content.scene(state["scene"])
     pins = []
     for pin in scene.get("pins", []):
@@ -31,7 +32,19 @@ def build_view(state: dict, content) -> dict:
         x, y = scene.get("buddy_xy") or [round(pc_x + 8, 1), pc_y - 1]
         pins.append({"id": "buddy", "type": "npc", "npc": "buddy", "x": x, "y": y, "label": "Buddy (Inclusion Committee)"})
 
+    # Talking and examining happen through buttons; the scene itself only takes
+    # location clicks. During forced scenes and fights only the scripted options show.
     actions = []
+    if not state.get("forced") and not state.get("combat"):
+        for pin in pins:
+            if pin.get("type") != "npc":
+                continue
+            if not scene.get("talk", True) and pin.get("npc") != "buddy":
+                continue
+            actions.append({"id": f"talk:{pin['npc']}", "label": f"Talk to {content.npc(pin['npc'])['name']}", "kind": "talk", "npc": pin["npc"], "skill": None, "modifier": None})
+        for pin in scene.get("pins", []):
+            if pin.get("type") == "prop" and rules.meets(state, pin.get("requires")) and not (pin.get("hide_if") and rules.meets(state, pin["hide_if"])):
+                actions.append({"id": f"prop:{pin['id']}", "label": pin["label"], "kind": "prop", "prop": pin["id"], "skill": None, "modifier": None})
     for action in rules.available_actions(state, content):
         actions.append({
             "id": action["id"],
@@ -84,7 +97,19 @@ def build_view(state: dict, content) -> dict:
         "ending": state.get("ending"),
         "stats": state["stats"],
     }
-    view["history"] = [dict(entry, audio_url=audio.static_url(entry.get("audio"))) if entry.get("audio") else dict(entry) for entry in view["history"]]
+    by_name = {npc["name"]: npc_id for npc_id, npc in content.npcs.items()}
+    annotated = []
+    for entry in view["history"]:
+        copy = dict(entry)
+        if entry.get("audio"):
+            copy["audio_url"] = audio.static_url(entry["audio"])
+        if not copy.get("audio_url"):
+            copy.setdefault("npc", by_name.get(entry.get("speaker"), ""))
+            tts = audio.speakable(copy, settings)
+            if tts:
+                copy["tts"] = tts
+        annotated.append(copy)
+    view["history"] = annotated
     view["scene"]["audio_url"] = audio.static_url("scenes/" + scene["id"])
     view["viewport"] = content.index.get("viewport", {"aspect": "16 / 9"})
     if view["phase"] == "epilogue":
