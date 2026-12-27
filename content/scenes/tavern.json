@@ -7,16 +7,16 @@
   "intro": "The Tinsel & Tonic smells like pine disinfectant and beer that has been poured with resentment. A rusty bicycle leans against the wall indoors, under a plaque. Behind the bar an elf the size of a fire hydrant is polishing a glass that was never clean. At the end of the bar, in a full red suit and hat, a man is drinking something amber and staring at himself in the bottle mirror.",
   "return": "Back in the Tinsel & Tonic. The bicycle is still indoors. Vex is still polishing. Brad is still Santa.",
   "pc_xy": [
-    12.5,
-    94.4
+    28,
+    78
   ],
   "patrol_xy": [
     93.8,
     93.3
   ],
   "dog_xy": [
-    18.8,
-    96.7
+    33,
+    81
   ],
   "tilly_chance": 30,
   "pins": [
@@ -24,45 +24,45 @@
       "id": "vex",
       "type": "npc",
       "npc": "vex",
-      "x": 46.9,
-      "y": 72.2,
+      "x": 52,
+      "y": 53,
       "label": "Vex (bartender)"
     },
     {
       "id": "brad",
       "type": "npc",
       "npc": "brad",
-      "x": 72.5,
-      "y": 70,
+      "x": 74,
+      "y": 76,
       "label": "Brad ('the Grinkle')"
     },
     {
       "id": "bowl",
       "type": "prop",
-      "x": 35,
-      "y": 66.7,
+      "x": 42,
+      "y": 59,
       "label": "Bowl of pepernoten"
     },
     {
       "id": "bicycle",
       "type": "prop",
-      "x": 85,
-      "y": 72.2,
+      "x": 86,
+      "y": 56,
       "label": "Rusty bicycle (indoors)"
     },
     {
       "id": "exit_square",
       "type": "exit",
       "to": "square",
-      "x": 4.4,
-      "y": 71.1,
+      "x": 14,
+      "y": 52,
       "label": "Back to the Square"
     },
     {
       "id": "tilly_spot",
       "type": "tilly_spot",
-      "x": 61.3,
-      "y": 46.7,
+      "x": 47,
+      "y": 32,
       "label": "Tilly (in the corner booth)"
     }
   ],

@@ -7,16 +7,16 @@
   "intro": "The barn sits at the foot of Mount Crumpit with its big door open to the trail, which switchbacks up to a shack the size of a lie. Inside: hay, heat, and the smell of an animal that knows it's better than you. A reindeer with the face of a nightclub bouncer stands in the middle stall with a key on his collar and the posture of someone who has never once been told no. A small scruffy dog is tied to a post, watching the door.",
   "return": "Back in the barn. Prancer is exactly where you left him, which he'd tell you is a matter of discipline.",
   "pc_xy": [
-    12.5,
-    94.4
+    24,
+    78
   ],
   "patrol_xy": [
     93.8,
     93.3
   ],
   "dog_xy": [
-    19.4,
-    95.6
+    43,
+    65
   ],
   "tilly_chance": 45,
   "attackable": [
@@ -28,16 +28,16 @@
       "id": "prancer",
       "type": "npc",
       "npc": "prancer",
-      "x": 56.3,
-      "y": 68.9,
+      "x": 56,
+      "y": 68,
       "label": "Prancer (lead reindeer)"
     },
     {
       "id": "dog",
       "type": "npc",
       "npc": "dog",
-      "x": 30,
-      "y": 74.4,
+      "x": 38,
+      "y": 62,
       "label": "A scruffy dog (tied)",
       "hide_if": {
         "flag": "has_dog"
@@ -47,16 +47,16 @@
       "id": "exit_square",
       "type": "exit",
       "to": "square",
-      "x": 4.4,
-      "y": 71.1,
+      "x": 11,
+      "y": 52,
       "label": "Down the trail to the Square"
     },
     {
       "id": "exit_hideout",
       "type": "exit",
       "to": "hideout",
-      "x": 92.5,
-      "y": 33.3,
+      "x": 86,
+      "y": 40,
       "label": "Up to the Crumpit shack",
       "blocked_by": {
         "requires": {
@@ -68,8 +68,8 @@
     {
       "id": "tilly_spot",
       "type": "tilly_spot",
-      "x": 78.1,
-      "y": 44.4,
+      "x": 54,
+      "y": 28,
       "label": "Tilly (in the hayloft)"
     }
   ],

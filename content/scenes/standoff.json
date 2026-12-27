@@ -9,13 +9,13 @@
   "intro": "Brad is standing between you and the trail, in full suit, holding his candy-cane cane like a sword. Snow on his shoulders. He's been waiting. 'You're going up there,' he says. 'To un-Santa me.'",
   "return": "Brad is still on the trail. He has been practicing something. You can tell.",
   "pc_xy": [
-    12.5,
-    94.4
+    24,
+    78
   ],
   "patrol_follows": false,
   "dog_xy": [
-    19.4,
-    95.6
+    29,
+    81
   ],
   "tilly_chance": 0,
   "pins": [
@@ -23,16 +23,16 @@
       "id": "brad",
       "type": "npc",
       "npc": "brad",
-      "x": 66.9,
-      "y": 68.9,
+      "x": 70,
+      "y": 56,
       "label": "Brad"
     },
     {
       "id": "exit_barn",
       "type": "exit",
       "to": "barn",
-      "x": 4.4,
-      "y": 71.1,
+      "x": 11,
+      "y": 52,
       "label": "Back to the barn"
     }
   ],

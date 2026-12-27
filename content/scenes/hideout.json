@@ -8,13 +8,13 @@
   "intro": "The shack has one room, one window, one couch, and one Grinkle. He's in a bathrobe with a TV-dinner tray, watching a cooking show on a television with a coat hanger for an antenna. He doesn't look up. 'If you're from the Council,' he says, 'the smile's in the mail.'",
   "return": "The shack. The cooking show has moved on to a ham. The Grinkle has not moved at all.",
   "pc_xy": [
-    12.5,
-    94.4
+    34,
+    82
   ],
   "patrol_follows": false,
   "dog_xy": [
-    22.5,
-    95.6
+    31,
+    62
   ],
   "tilly_chance": 0,
   "pins": [
@@ -22,29 +22,39 @@
       "id": "nick",
       "type": "npc",
       "npc": "nick",
-      "x": 55,
-      "y": 71.1,
+      "x": 60,
+      "y": 66,
       "label": "The Grinkle (bathrobe)"
     },
     {
       "id": "tv",
       "type": "prop",
-      "x": 80.6,
-      "y": 65.6,
+      "x": 85,
+      "y": 54,
       "label": "Television"
     },
     {
       "id": "exit_barn",
       "type": "exit",
       "to": "barn",
-      "x": 4.4,
-      "y": 71.1,
+      "x": 15,
+      "y": 52,
       "label": "Back down the trail"
+    },
+    {
+      "id": "tray",
+      "type": "prop",
+      "x": 47,
+      "y": 68,
+      "label": "TV tray (Form 25-B)"
     }
   ],
   "props": {
     "tv": {
       "text": "A woman on the television is frosting a ham with the focus of a surgeon. The coat-hanger antenna picks up one channel and it is this. The Grinkle has seen this episode four hundred times. He watches it like it's the news."
+    },
+    "tray": {
+      "text": "A TV tray holding Form 25-B, mostly filled in in a hand that has given up. Box 7 (WAS JOY RESTORED?) is empty. A meatball sits on the pen."
     }
   },
   "actions": [
