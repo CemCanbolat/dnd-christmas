@@ -104,7 +104,7 @@
     <h2>Settings</h2>
     <p class="hint">Any OpenAI-compatible endpoint. The key stays on this machine, in <code>saves/settings.json</code> or <code>.env</code>. Leave the key blank to keep the saved one.</p>
     <label>Base URL <input id="set-base-url" placeholder="https://api.openai.com/v1"></label>
-    <label>API key <input id="set-api-key" type="password" placeholder="sk-..."></label>
+    <label>API key <input id="set-api-key" type="password" placeholder="sk-..."><button type="button" class="forget" data-forget="forget_api_key" hidden>Forget saved key</button></label>
     <label>Narrator model <input id="set-model" placeholder="the strong one, e.g. gpt-4o"></label>
     <label>Arbiter model (optional, blank = narrator's) <input id="set-arbiter-model" placeholder="small and fast is enough"></label>
     <label>NPC actor model (optional, blank = narrator voices NPCs) <input id="set-actor-model" placeholder="RP / creative model"></label>
@@ -118,14 +118,14 @@
     </div>
     <div class="grid2">
       <label>Actor base URL (optional) <input id="set-actor-base-url" placeholder="same as narrator if blank"></label>
-      <label>Actor API key (optional) <input id="set-actor-api-key" type="password" placeholder="blank = narrator's key"></label>
+      <label>Actor API key (optional) <input id="set-actor-api-key" type="password" placeholder="blank = narrator's key"><button type="button" class="forget" data-forget="forget_actor_api_key" hidden>Forget saved key</button></label>
       <label>Actor temp <input id="set-actor-temp" type="number" step="0.05" min="0" max="2"></label>
       <label>Actor max tokens <input id="set-actor-max-tokens" type="number" step="10" min="30" max="600"></label>
     </div>
     <label class="check"><input id="set-actor-json-mode" type="checkbox"> Actor JSON mode</label>
     <h3 style="margin-top:18px">Voice lines (optional)</h3>
     <label class="check"><input id="set-tts-enabled" type="checkbox"> Live TTS for lines that have no pre-baked file</label>
-    <label>ElevenLabs API key <input id="set-elevenlabs-key" type="password" placeholder="blank keeps the saved key" autocomplete="off"></label>
+    <label>ElevenLabs API key <input id="set-elevenlabs-key" type="password" placeholder="blank keeps the saved key" autocomplete="off"><button type="button" class="forget" data-forget="forget_elevenlabs_api_key" hidden>Forget saved key</button></label>
     <div class="grid2">
       <label>ElevenLabs model <input id="set-elevenlabs-model" placeholder="eleven_flash_v2_5"></label>
       <label>Narrator voice id <input id="set-tts-narrator-voice" placeholder="a voice id from your ElevenLabs account"></label>

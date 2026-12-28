@@ -384,12 +384,14 @@
     $('#set-actor-base-url').value = s.actor_base_url || '';
     $('#set-actor-api-key').value = '';
     $('#set-actor-api-key').placeholder = s.actor_api_key_set ? 'saved: ' + s.actor_api_key_masked + ' (blank keeps it)' : (s.actor_base_url ? 'needed for that endpoint' : 'blank = narrator key');
+    showForget('actor_api_key', s.actor_api_key_set);
     $('#set-actor-temp').value = s.actor_temp;
     $('#set-actor-max-tokens').value = s.actor_max_tokens;
     $('#set-actor-json-mode').checked = !!s.actor_json_mode;
     $('#set-tts-enabled').checked = !!s.tts_enabled;
     $('#set-elevenlabs-key').value = '';
     $('#set-elevenlabs-key').placeholder = s.elevenlabs_api_key_set ? 'saved: ' + s.elevenlabs_api_key_masked + ' (blank keeps it)' : 'sk-...';
+    showForget('elevenlabs_api_key', s.elevenlabs_api_key_set);
     $('#set-elevenlabs-model').value = s.elevenlabs_model || '';
     $('#set-tts-narrator-voice').value = s.tts_narrator_voice || '';
     $('#set-tts-max-chars').value = s.tts_max_chars;
@@ -397,6 +399,7 @@
     $('#set-tts-npc-voices').value = JSON.stringify(s.tts_npc_voices || {});
     $('#set-api-key').value = '';
     $('#set-api-key').placeholder = s.api_key_set ? 'saved: ' + s.api_key_masked + ' (blank keeps it)' : 'sk-...';
+    showForget('api_key', s.api_key_set);
     $('#set-narrator-temp').value = s.narrator_temp;
     $('#set-narrator-max-tokens').value = s.narrator_max_tokens;
     $('#set-presence-penalty').value = s.presence_penalty;
@@ -442,6 +445,20 @@
     } catch (err) { $('#settings-status').textContent = err.message; }
   }
 
+  // The "forget" button under a saved key. Shown only while a key is stored.
+  function showForget(key, saved) {
+    const b = document.querySelector('[data-forget="forget_' + key + '"]');
+    if (b) b.hidden = !saved;
+  }
+  async function forgetKey(flag) {
+    try {
+      const r = await api('/api/settings', { [flag]: true });
+      fillSettings(r.settings);
+      $('#settings-status').textContent = 'Saved key forgotten.';
+      bootstrap().catch(() => {});
+    } catch (err) { $('#settings-status').textContent = err.message; }
+  }
+
   // ------------------------------------------------------------------ wiring
   $('#btn-new').onclick = () => newGame().catch((err) => status(err.message));
   $('#btn-continue').onclick = () => continueGame().catch((err) => status(err.message));
@@ -449,6 +466,7 @@
   $('#btn-settings-game').onclick = () => $('#settings-modal').classList.remove('hidden');
   $('#btn-settings-close').onclick = () => $('#settings-modal').classList.add('hidden');
   $('#btn-settings-save').onclick = saveSettings;
+  document.querySelectorAll('[data-forget]').forEach((b) => { b.onclick = () => forgetKey(b.dataset.forget); });
   $('#btn-title').onclick = () => { show('title-screen'); bootstrap().catch((err) => status(err.message)); };
   $('#btn-sheet').onclick = () => {
     const pc = S.view.pc;

@@ -150,11 +150,16 @@ def save_settings(payload: dict) -> dict:
     if SETTINGS_FILE.exists():
         stored = json.loads(SETTINGS_FILE.read_text(encoding="utf-8"))
     for key in DEFAULTS:
-        if key in payload and payload[key] is not None:
-            if key in _KEYS and str(payload[key]).strip() == "":
-                # An empty key in the modal means "clear the stored key".
+        if key in _KEYS:
+            # Keys are never sent back to the browser, so the modal shows them
+            # blank. A blank keeps the stored key; "forget_<key>" removes it.
+            value = str(payload.get(key) or "").strip()
+            if payload.get(f"forget_{key}"):
                 stored.pop(key, None)
-                continue
+            elif value:
+                stored[key] = value
+            continue
+        if key in payload and payload[key] is not None:
             stored[key] = _coerce(DEFAULTS[key], payload[key])
     SETTINGS_FILE.write_text(json.dumps(stored, indent=2), encoding="utf-8")
     return load_settings()

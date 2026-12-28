@@ -92,6 +92,9 @@ class SettingsRequest(BaseModel):
     tts_timeout: int | None = None
     tts_stability: float | None = None
     tts_similarity: float | None = None
+    forget_api_key: bool = False
+    forget_actor_api_key: bool = False
+    forget_elevenlabs_api_key: bool = False
 
 
 def _load_or_404() -> dict:
