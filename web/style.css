@@ -261,7 +261,9 @@ pre.hq {
   cursor: pointer;
 }
 .pin.static { pointer-events: none; }
-.pin.info { cursor: default; }
+/* Characters and props are never clickable (the player types instead), so their
+   large transparent boxes must not sit on top of an exit and swallow the click. */
+.pin.info { pointer-events: none; cursor: default; }
 .pin:focus { outline: none; }
 .pin:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .pin-npc {

@@ -1,7 +1,7 @@
 /* UI logic for The Yule Files. Talks to the FastAPI backend; the server owns all state. */
 (function () {
   const $ = (sel, root) => (root || document).querySelector(sel);
-  const S = { view: null, busy: false, talking: null, historyCount: 0, diceTimer: 0, lastAudio: null, ttsCache: new Map(), ttsBusy: false };
+  const S = { view: null, busy: false, talking: null, historyCount: 0, diceTimer: 0, ttsCache: new Map(), ttsWarned: false };
 
   // ---------------------------------------------------------------- utils
   function esc(text) {
@@ -70,7 +70,10 @@
     show('game-screen');
     if (view.phase === 'epilogue') return showEnding(view);
     S.historyCount = 0;
-    S.lastAudio = null;
+    // On entering a game, speak only the newest line, not the whole saved log.
+    let newest = (view.history || []).length - 1;
+    while (newest >= 0 && !(view.history[newest].audio_url || view.history[newest].tts)) newest--;
+    audioIndex = newest - 1;
     $('#history').innerHTML = '';
     applyViewport(view);
     renderAll();
@@ -142,37 +145,54 @@
       onExit: (pin) => (pin.locked ? status(pin.locked_text || 'Not yet.') : move(pin.id)),
     });
   }
-  // Plays the newest history entry that has a pre-baked voice line, once per entry.
+  // Voice lines: everything speakable added since the last batch, in order, so an
+  // NPC's line plays before the narrator's prose that follows it and three lines
+  // from Vex all play. A new batch cuts off whatever is still going. Nothing here
+  // ever blocks a turn.
+  let audioQueue = [];
+  let audioBusy = false;
+  let audioIndex = -1;      // the last history entry handed to the queue
   function playLatestAudio() {
     if (!window.YuleAudio) return;
     const hist = (S.view && S.view.history) || [];
-    for (let i = hist.length - 1; i >= 0; i--) {
-      const entry = hist[i];
-      if (entry.audio_url) {
-        if (entry.audio_url !== S.lastAudio) { S.lastAudio = entry.audio_url; YuleAudio.play(entry.audio_url); }
-        return;
-      }
-      if (entry.tts) { speak(entry); return; }
+    const batch = [];
+    for (let i = audioIndex + 1; i < hist.length; i++) {
+      if (hist[i].audio_url || hist[i].tts) batch.push(hist[i]);
     }
+    audioIndex = hist.length - 1;
+    if (!batch.length) return;
+    audioQueue = batch;
+    YuleAudio.stop();
+    pumpAudio();
   }
-  // Live TTS for a line without a pre-baked file. Never blocks a turn; silent on any failure.
-  async function speak(entry) {
-    if (YuleAudio.isMuted()) return; // muted means no request, not just no sound
-    const key = entry.tts.voice + '|' + entry.tts.text;
-    if (key === S.lastAudio) return;
-    S.lastAudio = key;
-    if (S.ttsCache.has(key)) { YuleAudio.play(S.ttsCache.get(key)); return; }
-    if (S.ttsBusy) return;
-    S.ttsBusy = true;
+  async function pumpAudio() {
+    if (audioBusy) return;    // the running loop picks up the new queue itself
+    audioBusy = true;
     try {
-      const query = new URLSearchParams({ text: entry.tts.text, voice: entry.tts.voice });
-      const response = await fetch('/api/audio/text?' + query.toString());
-      if (response.ok) {
-        const url = URL.createObjectURL(await response.blob());
-        S.ttsCache.set(key, url);
-        YuleAudio.play(url);
+      while (audioQueue.length) {
+        const entry = audioQueue.shift();
+        const url = entry.audio_url || await ttsUrl(entry.tts);
+        if (url) await YuleAudio.play(url);
       }
-    } catch (err) { /* audio is decoration */ } finally { S.ttsBusy = false; }
+    } finally { audioBusy = false; }
+  }
+  // A cached synthesis for a dynamic line, fetched once per voice and text. Muted
+  // means no request at all; a failed call is reported once so it is not a mystery.
+  async function ttsUrl(t) {
+    const key = t.voice + '|' + t.text;
+    if (S.ttsCache.has(key)) return S.ttsCache.get(key);
+    if (YuleAudio.isMuted()) return null;
+    try {
+      const query = new URLSearchParams({ text: t.text, voice: t.voice });
+      const response = await fetch('/api/audio/text?' + query.toString());
+      if (!response.ok) {
+        if (!S.ttsWarned) { S.ttsWarned = true; status('A voice line failed (HTTP ' + response.status + '). The server log has the ElevenLabs error.'); }
+        return null;
+      }
+      const url = URL.createObjectURL(await response.blob());
+      S.ttsCache.set(key, url);
+      return url;
+    } catch (err) { return null; }
   }
   function applyViewport(view) {
     const wrap = $('#viewport');

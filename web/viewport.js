@@ -43,6 +43,7 @@
   const KEY_HI = 130;
   const MAX_SPRITE_SIDE = 1200;
   const cache = { backgrounds: {}, sprites: {}, fgs: {} };
+  let lastProbed = null;
   let currentView = null;
   let currentHandlers = null;
 
@@ -252,12 +253,7 @@
 
     bg.innerHTML = '';
     bg.className = 'scene-bg';
-    if (cache.backgrounds[key] === undefined) {
-      cache.backgrounds[key] = null;
-      bg.appendChild(placeholder(scene, key));
-      const urls = paths('/static/art/locations/', key).concat(paths('/static/art/', key));
-      loadFirst(urls).then((found) => { cache.backgrounds[key] = found ? found.url : null; if (found) rerender(); });
-    } else if (cache.backgrounds[key]) {
+    if (cache.backgrounds[key]) {
       const img = document.createElement('img');
       img.className = 'bg';
       img.src = cache.backgrounds[key];
@@ -266,6 +262,14 @@
       bg.appendChild(img);
     } else {
       bg.appendChild(placeholder(scene, key));
+      // Not loaded yet, or it failed on an earlier visit: probe again each time
+      // the scene is entered, but not on every rerender while it still loads.
+      if (lastProbed !== key) {
+        lastProbed = key;
+        cache.backgrounds[key] = null;
+        const urls = paths('/static/art/locations/', key).concat(paths('/static/art/', key));
+        loadFirst(urls).then((found) => { cache.backgrounds[key] = found ? found.url : null; if (found) rerender(); });
+      }
     }
 
     const fg = document.getElementById('scene-fg');
@@ -439,7 +443,8 @@
       const dx = event.clientX - drag.x;
       const dy = event.clientY - drag.y;
       if (!drag.moved) {
-        if (Math.hypot(dx, dy) < 4) return;
+        // A trackpad click jitters a few pixels; only a real drag is a drag.
+        if (Math.hypot(dx, dy) < 8) return;
         drag.moved = true;
         wrap.setPointerCapture(drag.pointerId);
         wrap.classList.add('panning');
