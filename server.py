@@ -257,6 +257,11 @@ def turn(req: TurnRequest):
     window = int(llm.settings.get("history_window", 3) or 3)
 
     def stream():
+        if result.get("needs_skill"):
+            # Nothing happened and nothing was saved: the player names the skill first.
+            yield _sse("notice", {"message": result["hint"], "skill": result["needs_skill"], "text": req.text or ""})
+            yield _sse("done", {"view": view.build_view(state, content, llm.settings), "source": "none", "events": []})
+            return
         yield _sse("roll", {
             "action": result["action"],
             "roll": result["roll"],

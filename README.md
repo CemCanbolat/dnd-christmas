@@ -67,13 +67,20 @@ The actor can run on the narrator's endpoint or its own (`ACTOR_BASE_URL`, `ACTO
    authored outcomes and effects), a prop (its authored description) or a
    conversation topic with a present NPC (its lines, its roll, its effects). The
    arbiter only sees the actions and topics available right now, so a locked
-   ending or an already-heard topic cannot be routed to. Pick a skill in the
-   selector next to the box to override all of that and force a plain check;
-   the engine still owns the roll and the DC.
-3. The engine rolls d20 + modifier against a DC it assigned, with advantage if
-   you set it up, and applies the outcome. Tiers: Nat 20, success, partial
-   success (miss by 1 to 3: yes, but something petty happens or Suspicion rises),
-   failure (miss by 4+), Nat 1.
+   ending or an already-heard topic cannot be routed to. It never decides
+   whether you roll.
+3. Dice roll only when you name the skill in the selector next to the box:
+   "Stealth" and "I slip past the Patrol desk" rolls Stealth. A picked skill
+   also lets a routed action or topic run as authored when it is that kind of
+   check, and otherwise stands as a plain check of that skill. With "No roll"
+   you just do it: the scene answers and nothing is rolled. If what you typed
+   is an authored check (lifting the key, a topic that rolls) and no skill was
+   picked, nothing happens: one line names the skill, your text stays in the
+   box, and you pick it and go again. In a fight every move is a roll, so a
+   skill is always needed there. The engine owns the die: d20 + modifier
+   against the DC, with advantage if you set it up. Tiers: Nat 20, success,
+   partial success (miss by 1 to 3: yes, but something petty happens or
+   Suspicion rises), failure (miss by 4+), Nat 1.
 4. If an NPC actor model is configured, it first writes 1 to 3 NPC lines for the
    turn (JSON, no narration), each in the character's own dry, deadpan voice.
    When the dice decided something, the narrator then gets the whole state as

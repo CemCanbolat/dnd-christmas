@@ -612,18 +612,17 @@ def _visible_props(state: dict, scene: dict) -> list[dict]:
 def classify_free_action(state: dict, content, llm, scene: dict, text: str, chosen_skill=None) -> dict:
     """Free text becomes a routed scene action, prop or topic, a check with an approach-based DC, or pure chat."""
     present = _present_npcs(state, scene)
-    # A skill picked in the selector means the player insists on a generic check with it.
-    topics = _available_topics(state, content, present) if not chosen_skill else []
-    actions = available_actions(state, content) if not chosen_skill else []
-    props = _visible_props(state, scene) if not chosen_skill else []
+    topics = _available_topics(state, content, present)
+    actions = available_actions(state, content)
+    props = _visible_props(state, scene)
     verdict = None
     if getattr(llm, "arbiter_online", False):
         verdict = llm.classify(text, present, scene["name"], content, topics, actions, props, chosen_skill, state["suspicion"])
     if not verdict:
         verdict = heuristic_classify(text)
-    if chosen_skill:
-        verdict["skill"] = chosen_skill
-    skill = verdict.get("skill")
+    # The player names the skill. The arbiter's own guess only matters for
+    # recognising an attack that starts a fight.
+    skill = chosen_skill or verdict.get("skill")
     if skill not in SKILL_ABILITY:
         skill = "None"
     target = verdict.get("target") if verdict.get("target") in present else "environment"
@@ -633,21 +632,26 @@ def classify_free_action(state: dict, content, llm, scene: dict, text: str, chos
 
     # A scripted scene action runs exactly as its button used to: its skill, its
     # DC, its authored outcomes and effects, with the player's words in the log.
+    # With a skill picked, an authored action or topic is used only when it is that
+    # kind of check; otherwise the player's declaration stands as a plain check.
     routed_action = find_action(state, content, verdict.get("action"))
-    if routed_action:
+    if routed_action and _action_fits_skill(routed_action, chosen_skill):
         return {**routed_action, "target": target if target != "environment" else None, "raw": text}
 
     if verdict.get("prop") in {prop["id"] for prop in props}:
         return {**base, "kind": "prop", "prop": verdict["prop"]}
 
     routed = verdict.get("topic")
-    if routed and any(t["npc"] == routed["npc"] and t["id"] == routed["id"] for t in topics):
+    if routed and any(t["npc"] == routed["npc"] and t["id"] == routed["id"] and _topic_fits_skill(state, content, t["npc"], t["id"], chosen_skill) for t in topics):
         return {**base, "kind": "topic", "topic_npc": routed["npc"], "topic_id": routed["id"]}
     # Whatever you say to Tilly, she gives her one line for this visit.
     if target == "tilly" and state.get("tilly_fresh"):
         return {**base, "kind": "topic", "topic_npc": "tilly", "topic_id": "talk"}
 
     if state.get("combat"):
+        if not chosen_skill:
+            # Every move in a fight is a roll, and the player picks which.
+            return {**base, "kind": "none", "_needs_skill": "fight"}
         if skill in ("Attack", "Sleight of Hand"):
             return {**base, "kind": "attack", "damage": "1d6+2"}
         if skill in ("Intimidation", "Persuasion", "Deception"):
@@ -663,7 +667,8 @@ def classify_free_action(state: dict, content, llm, scene: dict, text: str, chos
             return {**base, "kind": "event", "target": target, "text": scene.get("attack_text", ""),
                     "apply": [{"op": "combat_start", "value": target}]}
         return {**base, "kind": "none"}
-    if skill == "None":
+    if skill == "None" or not chosen_skill:
+        # No skill picked: the player is not rolling, the scene just answers.
         return {**base, "kind": "none"}
     return {
         **base,
@@ -677,10 +682,52 @@ def classify_free_action(state: dict, content, llm, scene: dict, text: str, chos
 
 # ---------------------------------------------------------------------- turns
 
+def _action_fits_skill(action: dict, chosen_skill) -> bool:
+    """An authored action matches a picked skill when it is that kind of check; attacks match Attack."""
+    if not chosen_skill:
+        return True
+    if action.get("kind") == "attack":
+        return chosen_skill == "Attack"
+    return action.get("skill") == chosen_skill
+
+
+def _topic_fits_skill(state: dict, content, npc_id: str, topic_id: str, chosen_skill) -> bool:
+    """A topic matches any picked skill when it rolls nothing, and only its own skill when it rolls."""
+    if not chosen_skill:
+        return True
+    topic = next((t for t in content.npc(npc_id).get("topics", []) if t["id"] == topic_id), None)
+    roll_skill = (topic.get("roll") or {}).get("skill") if topic else None
+    return roll_skill is None or roll_skill == chosen_skill
+
+
+def _required_skill(state: dict, content, action: dict) -> str | None:
+    """The skill an authored action or topic rolls, which the player must pick to attempt it."""
+    kind = action.get("kind")
+    if kind == "attack":
+        return "Attack"
+    if kind == "check":
+        return action.get("skill")
+    if kind == "topic":
+        npc_id = action["topic_npc"]
+        topic = next((t for t in content.npc(npc_id).get("topics", []) if t["id"] == action["topic_id"]), None)
+        if topic and topic.get("info") and _clammed(state, content.npc(npc_id)):
+            return None  # they clam up instead of making it a check
+        return (topic.get("roll") or {}).get("skill") if topic else None
+    return None
+
+
+def _needs_skill_hint(required: str) -> str:
+    if required == "fight":
+        return "In a fight, pick what you're doing in the selector: Attack, Intimidation, Persuasion, Deception or Stealth."
+    if required == "Attack":
+        return "That's an attack. Pick Attack in the selector and go again."
+    article = "an" if required in ("Investigation", "Insight", "Intimidation") else "a"
+    return f"That's {article} {required} check. Pick it in the selector and go again."
+
+
 def resolve_turn(state: dict, content, llm, kind: str, action_id=None, text=None, chosen_skill=None) -> dict:
     """Resolve one player action deterministically and build the narrator payload."""
     scene = content.scene(state["scene"])
-    state["turn"] += 1
     events = []
 
     if kind == "free":
@@ -689,6 +736,28 @@ def resolve_turn(state: dict, content, llm, kind: str, action_id=None, text=None
         action = find_action(state, content, action_id)
     if action is None:
         raise RuleError("That isn't available right now.")
+    you_recorded = False
+
+    # The player rolls the dice and names the skill. With no skill picked, anything
+    # that would need a check is bounced back naming that skill, and nothing
+    # happens until the player picks it and tries again.
+    if not chosen_skill:
+        required = action.pop("_needs_skill", None) or _required_skill(state, content, action)
+        if required:
+            return {
+                "action": _public_action(action, text),
+                "needs_skill": required,
+                "hint": _needs_skill_hint(required),
+                "roll": None,
+                "enemy_turn": None,
+                "seed": "",
+                "events": [],
+                "npc_lines": [],
+                "narrate": False,
+                "you_recorded": True,
+            }
+
+    state["turn"] += 1
 
     if action.get("kind") == "prop":
         # Free text the arbiter matched to a prop: the authored description, no narrator call.
@@ -710,7 +779,8 @@ def resolve_turn(state: dict, content, llm, kind: str, action_id=None, text=None
     if action.get("kind") == "topic":
         # Free text that the arbiter matched to a scripted topic: run the topic
         # (authored lines, its roll, its effects) and let the actor add a follow-up.
-        state["history"].append({"turn": state["turn"], "kind": "you", "text": text or action.get("label", ""), "roll": None})
+        if not you_recorded:
+            state["history"].append({"turn": state["turn"], "kind": "you", "text": text or action.get("label", ""), "roll": None})
         topic = resolve_topic(state, content, action["topic_npc"], action["topic_id"], llm=llm, perform=True)
         return {
             "action": _public_action(action, text),
@@ -797,6 +867,7 @@ def resolve_turn(state: dict, content, llm, kind: str, action_id=None, text=None
         "seed": seed,
         "events": events,
         "npc_lines": [],
+        "you_recorded": you_recorded,
     }
     result["moved_to"] = state["scene"] if state["scene"] != scene["id"] else None
     settings = getattr(llm, "settings", {}) if llm else {}

@@ -330,6 +330,10 @@
           live.querySelector('p:last-child').textContent = '';
         } else if (event === 'warning') {
           status(data.message);
+        } else if (event === 'notice') {
+          // A check needs its skill named first; the player's words go back in the box.
+          status(data.message);
+          $('#free-input').value = data.text || '';
         } else if (event === 'done') {
           S.view = data.view;
           if (data.view.phase === 'epilogue') { showEnding(data.view); return; }

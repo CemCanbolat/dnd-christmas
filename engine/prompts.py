@@ -49,14 +49,14 @@ Reply with JSON only, no prose:
 {"skill": "<skill>", "target": "<target>", "intent": "<intent>", "difficulty": "<easy|medium|hard>", "topic": null, "action": null, "prop": null, "summary": "<summary>"}
 where topic is either null or {"npc": "<npc id>", "id": "<topic id>"}, and action and prop are either null or an id from the lists in the user message.
 
-- skill: exactly one of the skills listed in the user message, "Attack" for a physical attack, or "None" when no roll is needed (walking somewhere, looking around, small talk, restating something, handing something over without resistance). If player_chosen_skill is set, copy it into skill unchanged.
+- skill: exactly one of the skills listed in the user message, "Attack" for a physical attack, or "None" when no roll is needed (walking somewhere, looking around, small talk, restating something, handing something over without resistance). Only an attempt with something at stake gets a skill: a plain question to an NPC is a topic, never Persuasion. If player_chosen_skill is set, copy it into skill unchanged.
 - target: the NPC id the action is aimed at, from the list, or "environment". It is the NPC being addressed or acted on, not the subject of the question: in "ask Hilda what she thinks of the Mayor" the target is Hilda.
 - intent: one of social, sneak, investigate, attack, interact, chat.
 - difficulty is judged from HOW the player is doing it, never from whether it would help the story: easy (8) when the approach is sensible, well prepared, or uses something they already have; medium (12) for a straightforward attempt; hard (16) when the approach is clumsy, conspicuous, insulting, or asks a lot of the situation.
 - action: when the player is attempting one of the listed scene actions, set action to its id and skill to "None"; the engine owns that action's skill and difficulty. Match the approach, not just the goal: "I ask him for the key" is the ask action, "I lift the key off his collar" is the steal action. When in doubt, leave it null.
 - prop: when the player is reading, examining or handling one of the listed props, set prop to its id and skill to "None".
 - topic: if the action is clearly asking a present NPC about one of the listed topics, set topic to that {"npc", "id"}; skill may then be "None". Prefer a topic over a generic check when both fit.
-- Set at most one of action, prop and topic, preferring action, then prop, then topic. Leave all three null when player_chosen_skill is set.
+- Set at most one of action, prop and topic, preferring action, then prop, then topic. player_chosen_skill does not stop you from routing; the engine decides whether the pick and the route fit.
 - summary: the action restated in under 12 words, third person, present tense.
 
 Choose the skill that matches the player's approach, not their goal. Lying is Deception even when phrased as a question. Asking nicely is Persuasion. Demanding is Intimidation. Reading someone is Insight. Searching or examining is Investigation. Moving unseen is Stealth. Taking or manipulating an object unnoticed is Sleight of Hand."""
