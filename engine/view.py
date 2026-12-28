@@ -78,9 +78,13 @@ def build_view(state: dict, content, settings: dict | None = None) -> dict:
         "stats": state["stats"],
     }
     by_name = {npc["name"]: npc_id for npc_id, npc in content.npcs.items()}
+    # Entries carry their position in the full log, so the browser can tell which
+    # lines are new even while this 40-entry window slides forward.
+    offset = len(state["history"]) - len(view["history"])
     annotated = []
-    for entry in view["history"]:
+    for index, entry in enumerate(view["history"]):
         copy = dict(entry)
+        copy["n"] = offset + index
         if entry.get("audio"):
             copy["audio_url"] = audio.static_url(entry["audio"])
         if not copy.get("audio_url"):

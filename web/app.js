@@ -73,7 +73,7 @@
     // On entering a game, speak only the newest line, not the whole saved log.
     let newest = (view.history || []).length - 1;
     while (newest >= 0 && !(view.history[newest].audio_url || view.history[newest].tts)) newest--;
-    audioIndex = newest - 1;
+    audioIndex = newest >= 0 ? view.history[newest].n - 1 : -1;
     $('#history').innerHTML = '';
     applyViewport(view);
     renderAll();
@@ -151,15 +151,15 @@
   // ever blocks a turn.
   let audioQueue = [];
   let audioBusy = false;
-  let audioIndex = -1;      // the last history entry handed to the queue
+  let audioIndex = -1;      // the log position (entry.n) of the last line handed to the queue
   function playLatestAudio() {
     if (!window.YuleAudio) return;
     const hist = (S.view && S.view.history) || [];
     const batch = [];
-    for (let i = audioIndex + 1; i < hist.length; i++) {
-      if (hist[i].audio_url || hist[i].tts) batch.push(hist[i]);
+    for (const entry of hist) {
+      if (entry.n > audioIndex && (entry.audio_url || entry.tts)) batch.push(entry);
     }
-    audioIndex = hist.length - 1;
+    if (hist.length) audioIndex = hist[hist.length - 1].n;
     if (!batch.length) return;
     audioQueue = batch;
     YuleAudio.stop();
