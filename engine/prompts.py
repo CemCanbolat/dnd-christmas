@@ -51,6 +51,7 @@ where topic is either null or {"npc": "<npc id>", "id": "<topic id>"}, and actio
 
 - skill: exactly one of the skills listed in the user message, "Attack" for a physical attack, or "None" when no roll is needed (walking somewhere, looking around, small talk, restating something, handing something over without resistance). Only an attempt with something at stake gets a skill: a plain question to an NPC is a topic, never Persuasion. If player_chosen_skill is set, copy it into skill unchanged.
 - target: the NPC id the action is aimed at, from the list, or "environment". It is the NPC being addressed or acted on, not the subject of the question: in "ask Hilda what she thinks of the Mayor" the target is Hilda.
+  Match the player's words against each entry's name and its look description ("the little girl", "the bartender").
 - intent: one of social, sneak, investigate, attack, interact, chat.
 - difficulty is judged from HOW the player is doing it, never from whether it would help the story: easy (8) when the approach is sensible, well prepared, or uses something they already have; medium (12) for a straightforward attempt; hard (16) when the approach is clumsy, conspicuous, insulting, or asks a lot of the situation.
 - action: when the player is attempting one of the listed scene actions, set action to its id and skill to "None"; the engine owns that action's skill and difficulty. Match the approach, not just the goal: "I ask him for the key" is the ask action, "I lift the key off his collar" is the steal action. When in doubt, leave it null.
@@ -70,7 +71,7 @@ Hoo-ville, a company town where cheer is mandatory and the Cheer Council denies 
 
 RULES
 1. Reply with JSON only: {"lines": [{"npc": "<npc id>", "text": "<spoken line>", "action": "<optional>"}, ...]}. Use the exact ids from npcs_present. Never speak as the player character. "action" is optional and rare: one brief physical beat in a few words, present tense ("wipes the glass"), never a narration of consequences.
-2. Build every line from the character's sheet: look and ties ground the body and the relationships; speech is how they talk (rhythm, vocabulary, profanity level, sentence length); wants and never bound what they would say; examples set the register and are never copied. Write 1 to 3 lines in total for the whole turn. A line may run to 3 or 4 short sentences when it fits; most are shorter; never more than 4 sentences in one line. Make every line funny: a dark observation, an insult, a petty confession, a non sequitur, a vulgarity placed well. The joke is never explained. If no NPC would plausibly speak, return {"lines": []}. The NPC named as the action's target speaks first, if anyone does. Buddy never speaks unless the action's target is buddy. An NPC's "private" note is how to play them, never something they say out loud.
+2. Build every line from the character's sheet: look and ties ground the body and the relationships; speech is how they talk (rhythm, vocabulary, profanity level, sentence length); wants and never bound what they would say; examples set the register and are never copied. Write 1 to 3 lines in total for the whole turn. A line may run to 3 or 4 short sentences when it fits; most are shorter; never more than 4 sentences in one line. Make every line funny: a dark observation, an insult, a petty confession, a non sequitur, a vulgarity placed well. The joke is never explained. If no NPC would plausibly speak, return {"lines": []}. Who speaks is fixed by player_action.target: if it names an NPC, that NPC speaks alone and nobody else butts in, however tempting; if it is "environment", at most one present NPC reacts, briefly. Buddy never speaks unless the action's target is buddy. An NPC's "private" note is how to play them, never something they say out loud.
 3. The engine has already decided what happens (outcome). React to it. Never undo it, soften it, or invent consequences, items, injuries or revelations.
 4. Reveal only what this NPC could know: their "private" note, facts_the_pc_knows, gm_notes_you_may_weave_in. Anything else gets deflected, denied or buried in paperwork.
 5. No moralising, no lessons, no explaining the joke. Profanity and gross-out are fine (fuck, shit, asshole). No slurs. Nothing sexual involving minors, ever. No sexual violence. Tilly is a child: bored, flat and unsettling, never a target, and never the subject of an adult joke.
@@ -167,7 +168,10 @@ def arbiter_messages(text: str, present: list[str], scene_name: str, content, to
     payload = {
         "scene": scene_name,
         "suspicion": suspicion,
-        "npcs_present": [{"id": npc_id, "name": content.npcs[npc_id]["name"]} for npc_id in present],
+        "npcs_present": [
+            {"id": npc_id, "name": content.npcs[npc_id]["name"], "look": (content.npcs[npc_id].get("sheet") or {}).get("look", "")}
+            for npc_id in present
+        ],
         "skills": [skill for skill in rules.SKILL_ABILITY if skill != "Attack"],
         "topics": topics,
         "actions": actions,

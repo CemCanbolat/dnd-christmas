@@ -553,10 +553,15 @@ def _actor_lines(state: dict, content, llm, settings: dict, result: dict, scene=
     except Exception:  # noqa: BLE001 - the narrator voices the NPCs when the actor fails
         return []
     target = (result.get("action") or {}).get("target")
-    if target == "buddy":
-        return lines
-    # Buddy only speaks when the player addresses him.
-    return [line for line in lines if line["npc"] != "buddy"]
+    if target != "buddy":
+        # Buddy only speaks when the player addresses him.
+        lines = [line for line in lines if line["npc"] != "buddy"]
+    if target in present:
+        # A conversation with one NPC is with that NPC alone; the square does not pile on.
+        return [line for line in lines if line["npc"] == target]
+    # An action aimed at the room gets one bystander at most, not a chorus.
+    speaker = lines[0]["npc"] if lines else None
+    return [line for line in lines if line["npc"] == speaker]
 
 
 def buddy_lines(state: dict, content, kind: str) -> dict:
