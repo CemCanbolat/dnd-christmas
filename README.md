@@ -141,8 +141,9 @@ moment: scene introductions, scripted topic lines, Buddy's hints, Tilly's
 lines. The file name is the key (see `web/audio/README.md`).
 
 Lines without a file can be spoken by ElevenLabs. In Settings (or `.env`): tick live
-TTS, add the ElevenLabs key, a narrator voice id, optionally a model
-(default `eleven_flash_v2_5`) and per-NPC voice ids as JSON. Every spoken line is
+TTS and add the ElevenLabs key. The narrator and per-NPC voice ids are built in
+(`engine/settings.py`); the narrator-voice field, the NPC-voice JSON map and the
+model (default `eleven_flash_v2_5`) are there to override them. Every spoken line is
 cached under `web/audio/tts/` by voice and text, so it is generated once. Fallback
 order for any line: pre-baked file, cached synthesis, live call, silence. A
 failed or slow call is logged and skipped; nothing in a turn ever waits on

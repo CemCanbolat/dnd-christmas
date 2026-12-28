@@ -158,6 +158,7 @@
   }
   // Live TTS for a line without a pre-baked file. Never blocks a turn; silent on any failure.
   async function speak(entry) {
+    if (YuleAudio.isMuted()) return; // muted means no request, not just no sound
     const key = entry.tts.voice + '|' + entry.tts.text;
     if (key === S.lastAudio) return;
     S.lastAudio = key;

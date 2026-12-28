@@ -37,8 +37,21 @@ DEFAULTS = {
     "tts_provider": "elevenlabs",
     "elevenlabs_api_key": "",
     "elevenlabs_model": "eleven_flash_v2_5",
-    "tts_narrator_voice": "",
-    "tts_npc_voices": {},
+    # ElevenLabs voice ids chosen for the cast. Override in .env or Settings.
+    "tts_narrator_voice": "F6svkGMUN9RE0a49zPkR",
+    "tts_npc_voices": {
+        "mayor": "3pjR17IzULrAbh8FLK4Q",
+        "vex": "h9TnEHEc55O7RAqxvOXj",
+        "hilda": "TdPhv92lJ3iKxU8DNqvS",
+        "brad": "NL9cMScrrrzQ7ucL5909",
+        "buddy": "0bOMzdQDvsUY49hhITh1",
+        "tilly": "9zbGZpCfutVvElNWLgh7",
+        "nick": "tq158jOUSayl0fSS2R5K",
+        "pip": "cn1RM4m4yF68p63glWOz",
+        "prancer": "Vep3bcB7LhKa3wfjMiI6",
+        "patrol": "pNInz6obpgDQGcFmaJgB",
+        "gerald": "p1l8Rn1KTgx7aAAVtpHi",
+    },
     "tts_max_chars": 400,
     "tts_timeout": 40,
     "tts_stability": 0.5,
@@ -124,6 +137,10 @@ def load_settings() -> dict:
         for key in DEFAULTS:
             if stored.get(key) not in (None, ""):
                 settings[key] = _coerce(DEFAULTS[key], stored[key])
+    # An empty voice map (a saved "{}" from the modal, or a blank .env) means
+    # "use the built-in voices", not "every NPC on the narrator's voice".
+    if not settings["tts_npc_voices"]:
+        settings["tts_npc_voices"] = dict(DEFAULTS["tts_npc_voices"])
     return settings
 
 

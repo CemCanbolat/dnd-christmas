@@ -22,4 +22,5 @@ asks /api/audio/text for the newest one after the text is already on screen.
 The server checks the cache under tts/ first, calls ElevenLabs only on a miss,
 and stores the result. Voice choice: narrator voice for narration and scene
 lines; for NPC lines the NPC's entry in the NPC-voice map, else the narrator
-voice. Until live TTS is enabled the client makes no requests at all.
+voice (the built-in map is in engine/settings.py; Settings or .env override it).
+Until live TTS is enabled the client makes no requests at all.
