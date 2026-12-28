@@ -51,11 +51,19 @@
     <section class="stage">
       <div class="canvas-cell">
         <div class="canvas-wrap" id="viewport">
+          <div id="stage-zoom" class="stage-zoom">
           <div id="scene-bg" class="scene-bg"></div>
           <div id="pins" class="pins"></div>
           <div id="scene-fg" class="scene-fg"></div>
+          </div>
           <div id="dice-popup" class="dice-popup hidden"></div>
           <div id="busy" class="busy hidden">Consulting the Bureau…</div>
+          <div class="view-controls">
+            <button type="button" id="btn-zoom-out" title="Zoom out">−</button>
+            <button type="button" id="btn-zoom-in" title="Zoom in">+</button>
+            <button type="button" id="btn-zoom-reset" title="Reset view">1×</button>
+            <button type="button" id="btn-fullscreen" title="Fullscreen">⛶</button>
+          </div>
         </div>
       </div>
       <div class="dialogue">

@@ -541,6 +541,7 @@
     $('#skill-select').value = '';
     freeAct(text, skill);
   };
+  YuleViewport.initControls();
   const muteBtn = $('#btn-mute');
   function renderMute() {
     if (!muteBtn || !window.YuleAudio) return;

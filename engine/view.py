@@ -41,6 +41,8 @@ def build_view(state: dict, content, settings: dict | None = None) -> dict:
                 continue
             if not scene.get("talk", True) and pin.get("npc") != "buddy":
                 continue
+            if pin["npc"] == "tilly" and not state.get("tilly_fresh", True):
+                continue  # she has said her one thing for this visit
             actions.append({"id": f"talk:{pin['npc']}", "label": f"Talk to {content.npc(pin['npc'])['name']}", "kind": "talk", "npc": pin["npc"], "skill": None, "modifier": None})
         for pin in scene.get("pins", []):
             if pin.get("type") == "prop" and rules.meets(state, pin.get("requires")) and not (pin.get("hide_if") and rules.meets(state, pin["hide_if"])):

@@ -34,6 +34,7 @@ def new_game(content, name: str = "") -> dict:
         "ending": None,
         "forced": None,
         "tilly_spot": None,
+        "tilly_fresh": False,
         "stats": {"crit_success": 0, "crit_fail": 0, "cookies": 0, "tikkies": 0},
         "log": [],
     }

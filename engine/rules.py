@@ -342,14 +342,19 @@ def move_to(state: dict, content, scene_id: str) -> dict:
 
 
 def maybe_place_tilly(state: dict, scene: dict):
-    """Tilly turns up in impossible spots, bored."""
+    """Tilly turns up in impossible spots, bored. Wherever she is, she has one thing to say per visit."""
     state["tilly_spot"] = None
     spots = [pin for pin in scene.get("pins", []) if pin.get("type") == "tilly_spot"]
+    spot = None
     if spots and dice.roll_int(1, 100) <= int(scene.get("tilly_chance", 0)):
         spot = random.choice(spots)
         state["tilly_spot"] = spot["id"]
-        return spot
-    return None
+    # A scene where she simply stands (the square, by the tree) counts too.
+    state["tilly_fresh"] = bool(spot) or any(
+        pin.get("type") == "npc" and pin.get("npc") == "tilly" and meets(state, pin.get("requires"))
+        for pin in scene.get("pins", [])
+    )
+    return spot
 
 
 def try_move(state: dict, content, pin_id: str) -> dict:
@@ -844,7 +849,7 @@ def dialogue_options(state: dict, content, npc_id: str) -> dict:
     clammed = _clammed(state, npc)
     topics = []
     if npc_id == "tilly":
-        topics = [{"id": "talk", "label": "Listen", "skill": None}]
+        topics = [{"id": "talk", "label": "Listen", "skill": None}] if state.get("tilly_fresh", True) else []
     else:
         for topic in npc.get("topics", []):
             if topic.get("info") and clammed:
@@ -931,6 +936,7 @@ def resolve_topic(state: dict, content, npc_id: str, topic_id: str, llm=None, pe
         index = next((i for i, e in enumerate(entries) if e is entry), 0)
         events = apply_effects(state, content, entry.get("apply", []))
         state["tilly_spot"] = None
+        state["tilly_fresh"] = False
         state["history"].append({"turn": state["turn"], "kind": "npc", "speaker": npc["name"], "npc": "tilly", "text": "\n".join(lines), "audio": f"tilly/line-{index}"})
         for event in events:
             log(state, event)

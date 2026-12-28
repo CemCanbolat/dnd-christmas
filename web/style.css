@@ -213,6 +213,43 @@ pre.hq {
 .pins { position: absolute; inset: 0; }
 .scene-fg { position: absolute; inset: 0; pointer-events: none; }
 .scene-fg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* Zoom and pan: the three scene layers scale together inside .stage-zoom, so
+   sprites stay glued to the art. */
+.stage-zoom { position: absolute; inset: 0; transform-origin: 0 0; }
+.canvas-wrap.zoomed { cursor: grab; touch-action: none; }
+.canvas-wrap.panning { cursor: grabbing; }
+.view-controls {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: flex;
+  gap: 4px;
+  z-index: 5;
+}
+.view-controls button {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: rgba(10, 15, 38, .82);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1;
+}
+.view-controls #btn-zoom-reset { width: auto; padding: 0 8px; font-size: 12px; }
+.view-controls button:hover { background: rgba(28, 39, 82, .92); border-color: var(--gold); color: var(--gold); }
+/* A fullscreen element is stretched to the screen by the browser; the stage keeps
+   the scene's aspect ratio inside it, centred, so pins never drift off the art. */
+#viewport:fullscreen { background: #000; border: 0; border-radius: 0; }
+#viewport:fullscreen .stage-zoom {
+  inset: 0;
+  margin: auto;
+  width: min(100%, calc(100vh * var(--ar-w) / var(--ar-h)));
+  height: min(100%, calc(100vw * var(--ar-h) / var(--ar-w)));
+}
 .pin {
   position: absolute;
   background: transparent;

@@ -246,6 +246,7 @@
     const bg = document.getElementById('scene-bg');
     const pins = document.getElementById('pins');
     if (!bg || !pins) return;
+    if (key !== lastBackground) { lastBackground = key; resetZoom(); }
 
     bg.innerHTML = '';
     bg.className = 'scene-bg';
@@ -315,5 +316,131 @@
     }
   }
 
-  window.YuleViewport = { render, SPRITE_HEIGHT, keyPixels, trimBox };
+  // ------------------------------------------------------ zoom, pan, fullscreen
+  // The scene layers sit inside #stage-zoom and scale together, so sprites stay
+  // glued to the art. Panning is clamped so the scene can never be dragged
+  // entirely off-screen, and a new location resets the view.
+  const ZOOM_MIN = 1;
+  const ZOOM_MAX = 4;
+  const ZOOM_STEP = 1.25;
+  let wrap = null;
+  let stage = null;
+  let fullscreenButton = null;
+  let zoom = 1;
+  let panX = 0;
+  let panY = 0;
+  let lastBackground = null;
+  let drag = null;
+  let swallowNextClick = false;
+
+  function clampPan() {
+    panX = Math.min(0, Math.max(stage.clientWidth * (1 - zoom), panX));
+    panY = Math.min(0, Math.max(stage.clientHeight * (1 - zoom), panY));
+  }
+  function applyZoom() {
+    if (!stage) return;
+    clampPan();
+    stage.style.transform = 'translate(' + panX + 'px, ' + panY + 'px) scale(' + zoom + ')';
+    wrap.classList.toggle('zoomed', zoom > 1);
+  }
+  // Zoom to `next`, keeping the stage point (cx, cy) where it is on screen.
+  function setZoom(next, cx, cy) {
+    next = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, next));
+    if (cx !== undefined) {
+      panX += cx * zoom - cx * next;
+      panY += cy * zoom - cy * next;
+    }
+    zoom = next;
+    applyZoom();
+  }
+  function resetZoom() {
+    zoom = 1;
+    panX = 0;
+    panY = 0;
+    applyZoom();
+  }
+  // The stage point currently at the middle of the viewport.
+  function visibleCenter() {
+    const wrapRect = wrap.getBoundingClientRect();
+    const stageRect = stage.getBoundingClientRect();
+    return [(wrapRect.left + wrapRect.width / 2 - stageRect.left) / zoom, (wrapRect.top + wrapRect.height / 2 - stageRect.top) / zoom];
+  }
+  function isFullscreen() {
+    return !!(document.fullscreenElement || document.webkitFullscreenElement);
+  }
+  function toggleFullscreen() {
+    if (isFullscreen()) {
+      (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    } else {
+      (wrap.requestFullscreen || wrap.webkitRequestFullscreen).call(wrap);
+    }
+  }
+  function renderFullscreenButton() {
+    if (!fullscreenButton) return;
+    fullscreenButton.textContent = isFullscreen() ? '⤡' : '⛶';
+    fullscreenButton.title = isFullscreen() ? 'Leave fullscreen (Esc)' : 'Fullscreen';
+  }
+
+  function initControls() {
+    wrap = document.getElementById('viewport');
+    stage = document.getElementById('stage-zoom');
+    fullscreenButton = document.getElementById('btn-fullscreen');
+    if (!wrap || !stage) return;
+    document.getElementById('btn-zoom-in').onclick = () => setZoom(zoom * ZOOM_STEP, ...visibleCenter());
+    document.getElementById('btn-zoom-out').onclick = () => setZoom(zoom / ZOOM_STEP, ...visibleCenter());
+    document.getElementById('btn-zoom-reset').onclick = resetZoom;
+    if (fullscreenButton) fullscreenButton.onclick = toggleFullscreen;
+    document.addEventListener('fullscreenchange', renderFullscreenButton);
+    document.addEventListener('webkitfullscreenchange', renderFullscreenButton);
+
+    // The wheel over the scene zooms around the cursor instead of scrolling.
+    wrap.addEventListener('wheel', (event) => {
+      event.preventDefault();
+      const rect = stage.getBoundingClientRect();
+      setZoom(zoom * (event.deltaY < 0 ? 1.15 : 1 / 1.15), (event.clientX - rect.left) / zoom, (event.clientY - rect.top) / zoom);
+    }, { passive: false });
+
+    // Drag to pan while zoomed. The pointer is captured only once it has really
+    // moved, so a plain click still lands on the exit pin underneath.
+    wrap.addEventListener('pointerdown', (event) => {
+      swallowNextClick = false;
+      if (zoom <= 1 || event.button !== 0 || event.target.closest('.view-controls')) return;
+      drag = { x: event.clientX, y: event.clientY, panX, panY, pointerId: event.pointerId, moved: false };
+    });
+    wrap.addEventListener('pointermove', (event) => {
+      if (!drag) return;
+      const dx = event.clientX - drag.x;
+      const dy = event.clientY - drag.y;
+      if (!drag.moved) {
+        if (Math.hypot(dx, dy) < 4) return;
+        drag.moved = true;
+        wrap.setPointerCapture(drag.pointerId);
+        wrap.classList.add('panning');
+      }
+      panX = drag.panX + dx;
+      panY = drag.panY + dy;
+      applyZoom();
+    });
+    const endDrag = () => {
+      if (!drag) return;
+      swallowNextClick = drag.moved;
+      drag = null;
+      wrap.classList.remove('panning');
+    };
+    wrap.addEventListener('pointerup', endDrag);
+    wrap.addEventListener('pointercancel', endDrag);
+    // The click that ends a drag must not fire an exit underneath it.
+    wrap.addEventListener('click', (event) => {
+      if (!swallowNextClick) return;
+      swallowNextClick = false;
+      event.stopPropagation();
+      event.preventDefault();
+    }, true);
+
+    // Entering or leaving fullscreen, or resizing the window, changes the bounds.
+    new ResizeObserver(applyZoom).observe(wrap);
+    applyZoom();
+  }
+
+  window.YuleViewport = { render, initControls, SPRITE_HEIGHT, keyPixels, trimBox };
 })();

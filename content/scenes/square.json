@@ -100,8 +100,9 @@
       "label": "Mount Crumpit Trail"
     },
     {
-      "id": "tilly_spot",
-      "type": "tilly_spot",
+      "id": "tilly",
+      "type": "npc",
+      "npc": "tilly",
       "x": 38,
       "y": 70,
       "label": "Tilly (by the tree)"
