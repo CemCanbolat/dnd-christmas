@@ -32,29 +32,8 @@ def build_view(state: dict, content, settings: dict | None = None) -> dict:
         x, y = scene.get("buddy_xy") or [round(pc_x + 8, 1), pc_y - 1]
         pins.append({"id": "buddy", "type": "npc", "npc": "buddy", "x": x, "y": y, "label": "Buddy (Inclusion Committee)"})
 
-    # Talking and examining happen through buttons; the scene itself only takes
-    # location clicks. During forced scenes and fights only the scripted options show.
-    actions = []
-    if not state.get("forced") and not state.get("combat"):
-        for pin in pins:
-            if pin.get("type") != "npc":
-                continue
-            if not scene.get("talk", True) and pin.get("npc") != "buddy":
-                continue
-            if pin["npc"] == "tilly" and not state.get("tilly_fresh", True):
-                continue  # she has said her one thing for this visit
-            actions.append({"id": f"talk:{pin['npc']}", "label": f"Talk to {content.npc(pin['npc'])['name']}", "kind": "talk", "npc": pin["npc"], "skill": None, "modifier": None})
-        for pin in scene.get("pins", []):
-            if pin.get("type") == "prop" and rules.meets(state, pin.get("requires")) and not (pin.get("hide_if") and rules.meets(state, pin["hide_if"])):
-                actions.append({"id": f"prop:{pin['id']}", "label": pin["label"], "kind": "prop", "prop": pin["id"], "skill": None, "modifier": None})
-    for action in rules.available_actions(state, content):
-        actions.append({
-            "id": action["id"],
-            "label": action["label"],
-            "kind": action.get("kind", "check"),
-            "skill": action.get("skill"),
-            "modifier": rules.skill_modifier(state, action["skill"]) if action.get("skill") else None,
-        })
+    # Everything the player does is free text, which the arbiter routes to scene
+    # actions, props and topics, or a click on an exit. There are no action buttons.
 
     inventory = []
     for entry in state["inventory"]:
@@ -76,7 +55,6 @@ def build_view(state: dict, content, settings: dict | None = None) -> dict:
             "can_talk": scene.get("talk", True) and not state.get("forced"),
             "pins": pins,
         },
-        "actions": actions,
         "pc": state["pc"],
         "inventory": inventory,
         "suspicion": {

@@ -43,17 +43,20 @@ NARRATOR_INSTRUCTION = """NARRATE the player's action now, following the outcome
 - Respect act.tone. Calibrate warmth and darkness to it.
 Output only the narration."""
 
-ARBITER_SYSTEM = """You are the rules arbiter for a tabletop RPG. The engine rolls the dice; your job is to classify the player's free-text action, judge how hard the approach is, and sometimes route the action to a scripted conversation topic.
+ARBITER_SYSTEM = """You are the rules arbiter for a tabletop RPG. The engine rolls the dice; your job is to classify the player's free-text action, judge how hard the approach is, and, when the text clearly attempts one of them, route it to a scripted scene action, a prop, or a conversation topic.
 
 Reply with JSON only, no prose:
-{"skill": "<skill>", "target": "<target>", "intent": "<intent>", "difficulty": "<easy|medium|hard>", "topic": null, "summary": "<summary>"}
-where topic is either null or {"npc": "<npc id>", "id": "<topic id>"}.
+{"skill": "<skill>", "target": "<target>", "intent": "<intent>", "difficulty": "<easy|medium|hard>", "topic": null, "action": null, "prop": null, "summary": "<summary>"}
+where topic is either null or {"npc": "<npc id>", "id": "<topic id>"}, and action and prop are either null or an id from the lists in the user message.
 
 - skill: exactly one of the skills listed in the user message, "Attack" for a physical attack, or "None" when no roll is needed (walking somewhere, looking around, small talk, restating something, handing something over without resistance). If player_chosen_skill is set, copy it into skill unchanged.
 - target: the NPC id the action is aimed at, from the list, or "environment". It is the NPC being addressed or acted on, not the subject of the question: in "ask Hilda what she thinks of the Mayor" the target is Hilda.
 - intent: one of social, sneak, investigate, attack, interact, chat.
 - difficulty is judged from HOW the player is doing it, never from whether it would help the story: easy (8) when the approach is sensible, well prepared, or uses something they already have; medium (12) for a straightforward attempt; hard (16) when the approach is clumsy, conspicuous, insulting, or asks a lot of the situation.
-- topic: if the action is clearly asking a present NPC about one of the listed topics, set topic to that {"npc", "id"}; skill may then be "None". Prefer a topic over a generic check when both fit. Leave topic null when player_chosen_skill is set.
+- action: when the player is attempting one of the listed scene actions, set action to its id and skill to "None"; the engine owns that action's skill and difficulty. Match the approach, not just the goal: "I ask him for the key" is the ask action, "I lift the key off his collar" is the steal action. When in doubt, leave it null.
+- prop: when the player is reading, examining or handling one of the listed props, set prop to its id and skill to "None".
+- topic: if the action is clearly asking a present NPC about one of the listed topics, set topic to that {"npc", "id"}; skill may then be "None". Prefer a topic over a generic check when both fit.
+- Set at most one of action, prop and topic, preferring action, then prop, then topic. Leave all three null when player_chosen_skill is set.
 - summary: the action restated in under 12 words, third person, present tense.
 
 Choose the skill that matches the player's approach, not their goal. Lying is Deception even when phrased as a question. Asking nicely is Persuasion. Demanding is Intimidation. Reading someone is Insight. Searching or examining is Investigation. Moving unseen is Stealth. Taking or manipulating an object unnoticed is Sleight of Hand."""
@@ -160,13 +163,15 @@ def _transcript(state: dict, limit: int = 8, width: int = 220) -> list[str]:
     return [line[:width] for line in lines[-limit:]]
 
 
-def arbiter_messages(text: str, present: list[str], scene_name: str, content, topics: list[dict], chosen_skill, suspicion: int) -> list[dict]:
+def arbiter_messages(text: str, present: list[str], scene_name: str, content, topics: list[dict], actions: list[dict], props: list[dict], chosen_skill, suspicion: int) -> list[dict]:
     payload = {
         "scene": scene_name,
         "suspicion": suspicion,
         "npcs_present": [{"id": npc_id, "name": content.npcs[npc_id]["name"]} for npc_id in present],
         "skills": [skill for skill in rules.SKILL_ABILITY if skill != "Attack"],
         "topics": topics,
+        "actions": actions,
+        "props": props,
         "player_chosen_skill": chosen_skill,
         "player_action": text,
     }

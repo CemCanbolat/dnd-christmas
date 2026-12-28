@@ -69,7 +69,6 @@
     S.view = view;
     show('game-screen');
     if (view.phase === 'epilogue') return showEnding(view);
-    S.talking = null;
     S.historyCount = 0;
     S.lastAudio = null;
     $('#history').innerHTML = '';
@@ -182,20 +181,8 @@
     wrap.style.setProperty('--ar-w', parts[0]);
     wrap.style.setProperty('--ar-h', parts[1]);
   }
-  function actionButton(action, onClick) {
-    const b = document.createElement('button');
-    b.className = 'action';
-    const mod = action.modifier != null ? ' ' + (action.modifier >= 0 ? '+' : '') + action.modifier : '';
-    const tag = action.kind === 'talk' ? 'talk' : action.kind === 'prop' ? 'look' : null;
-    b.innerHTML = '<span class="label">' + esc(action.label) + '</span>' + (action.skill ? '<span class="skill">' + esc(action.skill) + mod + '</span>' : tag ? '<span class="skill">' + tag + '</span>' : '');
-    b.onclick = onClick;
-    return b;
-  }
-  function dispatch(action) {
-    if (action.kind === 'talk') return openDialogue(action.npc);
-    if (action.kind === 'prop') return inspectProp(action.prop);
-    return act(action.id);
-  }
+  // There are no action buttons: the player types what they do, and the arbiter
+  // routes it to a scene action, a prop, a topic or a plain skill check.
   function renderActions() {
     const box = $('#actions');
     box.innerHTML = '';
@@ -209,8 +196,6 @@
       head.textContent = 'FIGHT · ' + v.combat.name + ' ' + v.combat.hp + '/' + v.combat.max_hp + ' HP · round ' + v.combat.round;
       box.appendChild(head);
     }
-    if (S.talking) return renderTalk(S.talkOptions, S.talking);
-    for (const action of v.actions) box.appendChild(actionButton(action, () => dispatch(action)));
   }
   function skillMod(pc, skill) {
     const ability = pc.skills[skill];
@@ -246,63 +231,6 @@
     $('#log').innerHTML = v.log.length ? v.log.map((l) => '<div>' + esc(l) + '</div>').join('') : '<p class="empty">Nothing on record. Yet.</p>';
   }
 
-  // -------------------------------------------------------------- dialogue
-  async function openDialogue(npcId) {
-    if (S.busy) return;
-    setBusy(true);
-    try {
-      S.talking = npcId;
-      S.talkOptions = await api('/api/dialogue?npc=' + encodeURIComponent(npcId));
-      renderActions();
-    } catch (err) { status(err.message); }
-    finally { setBusy(false); }
-  }
-  function renderTalk(options, npcId) {
-    const box = $('#actions');
-    box.innerHTML = '';
-    const head = document.createElement('div');
-    head.className = 'talk-head';
-    head.innerHTML = '<strong>' + esc(options.npc.name) + '</strong>' + (options.clammed && options.clam_line ? '<p class="clam">' + esc(options.clam_line) + '</p>' : '');
-    box.appendChild(head);
-    for (const topic of options.topics) {
-      const action = { label: topic.label, skill: topic.skill, modifier: topic.skill ? skillMod(S.view.pc, topic.skill) : null };
-      box.appendChild(actionButton(action, () => talk(npcId, topic.id)));
-    }
-    if (!options.topics.length) { const p = document.createElement('p'); p.className = 'muted'; p.textContent = 'Nothing more to say.'; box.appendChild(p); }
-    const back = document.createElement('button');
-    back.className = 'action back';
-    back.textContent = 'Step back';
-    back.onclick = () => { S.talking = null; renderActions(); };
-    box.appendChild(back);
-  }
-  async function talk(npcId, topicId) {
-    if (S.busy) return;
-    setBusy(true);
-    try {
-      const r = await api('/api/dialogue?npc=' + encodeURIComponent(npcId) + '&topic=' + encodeURIComponent(topicId));
-      S.view = r.view;
-      if (r.roll) showDice(r.roll);
-      renderTop(); renderPins(); renderSide(); renderHistory();
-      playLatestAudio();
-      S.talkOptions = r.options;
-      renderTalk(r.options, npcId);
-      if (r.view.phase === 'epilogue') showEnding(r.view);
-    } catch (err) { status(err.message); }
-    finally { setBusy(false); }
-  }
-
-  // ---------------------------------------------------------------- props
-  async function inspectProp(pinId) {
-    if (S.busy) return;
-    setBusy(true);
-    try {
-      const r = await api('/api/prop?pin=' + encodeURIComponent(pinId));
-      S.view = r.view;
-      renderHistory(); renderTop(); renderSide(); renderPins();
-    } catch (err) { status(err.message); }
-    finally { setBusy(false); }
-  }
-
   // ----------------------------------------------------------------- items
   async function useItem(itemId, useId) {
     if (S.busy) return;
@@ -323,7 +251,6 @@
       const r = await api('/api/move', { pin_id: pinId });
       if (r.view) {
         S.view = r.view;
-        S.talking = null;
         renderAll();
         playLatestAudio();
       }
@@ -333,9 +260,6 @@
   }
 
   // ----------------------------------------------------------------- turns
-  async function act(actionId) {
-    await turn({ kind: 'action', action_id: actionId });
-  }
   async function freeAct(text, skill) {
     await turn({ kind: 'free', text, skill: skill || null });
   }
@@ -366,7 +290,6 @@
     const text = payload.kind === 'free' ? (payload.text || '').trim() : '';
     if (payload.kind === 'free' && !text) return;
     setBusy(true);
-    S.talking = null;
     const history = $('#history');
     let live = null;
     try {

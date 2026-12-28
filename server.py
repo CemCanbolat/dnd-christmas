@@ -112,7 +112,7 @@ def _record_scene_arrival(state: dict, result: dict) -> None:
             "kind": "scene",
             "scene": content.scene(state["scene"])["name"],
             "text": result["text"],
-            "audio": "scenes/" + state["scene"],
+            "audio": f"scenes/{state['scene']}" + ("" if result.get("first", True) else "-return"),
         })
     for event in result.get("events", []):
         state_module.log(state, event)

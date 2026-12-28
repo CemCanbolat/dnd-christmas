@@ -599,18 +599,30 @@ def _available_topics(state: dict, content, present: list[str]) -> list[dict]:
     return topics
 
 
+def _visible_props(state: dict, scene: dict) -> list[dict]:
+    """The props in the scene the player could examine right now, for the arbiter."""
+    return [
+        {"id": pin["id"], "label": pin.get("label", pin["id"])}
+        for pin in scene.get("pins", [])
+        if pin.get("type") == "prop" and pin["id"] in (scene.get("props") or {})
+        and meets(state, pin.get("requires")) and not (pin.get("hide_if") and meets(state, pin["hide_if"]))
+    ]
+
+
 def classify_free_action(state: dict, content, llm, scene: dict, text: str, chosen_skill=None) -> dict:
-    """Free text becomes a routed topic, a check with an approach-based DC, or pure chat."""
+    """Free text becomes a routed scene action, prop or topic, a check with an approach-based DC, or pure chat."""
     present = _present_npcs(state, scene)
+    # A skill picked in the selector means the player insists on a generic check with it.
     topics = _available_topics(state, content, present) if not chosen_skill else []
+    actions = available_actions(state, content) if not chosen_skill else []
+    props = _visible_props(state, scene) if not chosen_skill else []
     verdict = None
     if getattr(llm, "arbiter_online", False):
-        verdict = llm.classify(text, present, scene["name"], content, topics, chosen_skill, state["suspicion"])
+        verdict = llm.classify(text, present, scene["name"], content, topics, actions, props, chosen_skill, state["suspicion"])
     if not verdict:
         verdict = heuristic_classify(text)
     if chosen_skill:
         verdict["skill"] = chosen_skill
-        verdict["topic"] = None
     skill = verdict.get("skill")
     if skill not in SKILL_ABILITY:
         skill = "None"
@@ -619,9 +631,21 @@ def classify_free_action(state: dict, content, llm, scene: dict, text: str, chos
     difficulty = verdict.get("difficulty") if verdict.get("difficulty") in DIFFICULTY_DC else "medium"
     base = {"id": "free", "label": summary, "target": target, "raw": text}
 
+    # A scripted scene action runs exactly as its button used to: its skill, its
+    # DC, its authored outcomes and effects, with the player's words in the log.
+    routed_action = find_action(state, content, verdict.get("action"))
+    if routed_action:
+        return {**routed_action, "target": target if target != "environment" else None, "raw": text}
+
+    if verdict.get("prop") in {prop["id"] for prop in props}:
+        return {**base, "kind": "prop", "prop": verdict["prop"]}
+
     routed = verdict.get("topic")
     if routed and any(t["npc"] == routed["npc"] and t["id"] == routed["id"] for t in topics):
         return {**base, "kind": "topic", "topic_npc": routed["npc"], "topic_id": routed["id"]}
+    # Whatever you say to Tilly, she gives her one line for this visit.
+    if target == "tilly" and state.get("tilly_fresh"):
+        return {**base, "kind": "topic", "topic_npc": "tilly", "topic_id": "talk"}
 
     if state.get("combat"):
         if skill in ("Attack", "Sleight of Hand"):
@@ -660,13 +684,28 @@ def resolve_turn(state: dict, content, llm, kind: str, action_id=None, text=None
     events = []
 
     if kind == "free":
-        if state.get("forced"):
-            raise RuleError("The podium has the floor. Use the options given.")
         action = classify_free_action(state, content, llm, scene, (text or "").strip(), chosen_skill)
     else:
         action = find_action(state, content, action_id)
     if action is None:
         raise RuleError("That isn't available right now.")
+
+    if action.get("kind") == "prop":
+        # Free text the arbiter matched to a prop: the authored description, no narrator call.
+        state["history"].append({"turn": state["turn"], "kind": "you", "text": text or action.get("label", ""), "roll": None})
+        prop = resolve_prop(state, content, action["prop"])
+        if prop.get("already"):
+            state["history"].append({"turn": state["turn"], "kind": "prop", "text": prop["text"]})
+        return {
+            "action": _public_action(action, text),
+            "roll": None,
+            "enemy_turn": None,
+            "seed": "",
+            "events": prop["events"],
+            "npc_lines": [],
+            "narrate": False,
+            "you_recorded": True,
+        }
 
     if action.get("kind") == "topic":
         # Free text that the arbiter matched to a scripted topic: run the topic

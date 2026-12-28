@@ -73,8 +73,8 @@ def _clean_lines(data, allowed: list[str]) -> list[dict]:
     return lines
 
 
-def _clean_verdict(data, topics: list[dict]) -> dict | None:
-    """Normalise the arbiter's reply; drop a topic reference that isn't available."""
+def _clean_verdict(data, topics: list[dict], actions: list[dict], props: list[dict]) -> dict | None:
+    """Normalise the arbiter's reply; drop any topic, action or prop that isn't available."""
     if not isinstance(data, dict):
         return None
     verdict = dict(data)
@@ -83,6 +83,8 @@ def _clean_verdict(data, topics: list[dict]) -> dict | None:
         verdict["topic"] = {"npc": topic.get("npc"), "id": topic.get("id")}
     else:
         verdict["topic"] = None
+    verdict["action"] = verdict.get("action") if verdict.get("action") in {a["id"] for a in actions} else None
+    verdict["prop"] = verdict.get("prop") if verdict.get("prop") in {p["id"] for p in props} else None
     return verdict
 
 
@@ -133,13 +135,13 @@ class LLM:
     def _json_attempts(self, json_mode: bool) -> list[dict]:
         return [{"response_format": {"type": "json_object"}}, {}] if json_mode else [{}]
 
-    def classify(self, text: str, present: list[str], scene_name: str, content, topics: list[dict], chosen_skill, suspicion: int):
+    def classify(self, text: str, present: list[str], scene_name: str, content, topics: list[dict], actions: list[dict], props: list[dict], chosen_skill, suspicion: int):
         client, model = self._role("arbiter")
         if client is None or not text.strip():
             return None
         kwargs = {
             "model": model,
-            "messages": prompts.arbiter_messages(text, present, scene_name, content, topics, chosen_skill, suspicion),
+            "messages": prompts.arbiter_messages(text, present, scene_name, content, topics, actions, props, chosen_skill, suspicion),
             "temperature": float(self.settings["arbiter_temp"]),
             "max_tokens": int(self.settings["arbiter_max_tokens"]),
         }
@@ -148,7 +150,7 @@ class LLM:
             try:
                 response = client.chat.completions.create(**kwargs, **extra)
                 raw = _raw(response)
-                verdict = _clean_verdict(_parse_json(raw), topics)
+                verdict = _clean_verdict(_parse_json(raw), topics, actions, props)
                 if verdict:
                     return verdict
             except Exception as exc:  # noqa: BLE001 - provider quirks fall through to the next attempt

@@ -4,9 +4,14 @@ Drop pre-baked MP3s here and the game plays them at the right moment. Nothing
 else needs configuring. The file name is the key the engine attaches to each
 line; a missing file simply means silence.
 
+`uv run python bake_audio.py` lists every fixed line that can live here (scene
+texts, unrolled topic lines, Tilly, Buddy); `--write` synthesises them all with
+the ElevenLabs key and voices from your settings, and skips files already present.
+
 | Key | Plays when |
 | --- | --- |
-| scenes/<background>.mp3 | entering the Square, Tavern, Council, Barn, Hideout (the introduction text) |
+| scenes/<scene>.mp3 | the first arrival in the Square, Tavern, Council, Barn, Standoff, Hideout (the introduction text) |
+| scenes/<scene>-return.mp3 | arriving there again (the shorter return text) |
 | topics/<npc>/<topic>.mp3 | that NPC's scripted topic lines, e.g. topics/vex/ask_quota.mp3 |
 | buddy/hint-<n>.mp3 | Buddy's hints, n = position in the hints list of content/story/buddy.json (0-based); buddy/hint-default.mp3 for the fallback |
 | buddy/comment-rule-<n>.mp3, buddy/comment-<scene>-<n>.mp3, buddy/comment-generic-<n>.mp3 | Buddy's fourth-wall commentary pools |

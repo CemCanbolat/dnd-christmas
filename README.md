@@ -59,15 +59,17 @@ The actor can run on the narrator's endpoint or its own (`ACTOR_BASE_URL`, `ACTO
 
 ## How a turn works
 
-1. You click an action button (Talk to…, Look:…, or an authored action), pick a
-   dialogue topic, or type anything into the box. The scene itself only takes
-   clicks on its exits; characters and props are buttons, so nothing on the
-   picture steals focus or misfires.
+1. You type what you do into the box. There are no action buttons; the scene
+   itself only takes clicks on its exits.
 2. Free text goes through the arbiter, which picks a skill and a target, judges
-   the approach (easy 8, medium 12, hard 16), and, if you are clearly asking an
-   NPC about one of its topics, routes the text to that scripted topic instead
-   (its lines, its roll, its effects). Pick a skill in the selector next to the
-   box to override the arbiter; the engine still owns the roll and the DC.
+   the approach (easy 8, medium 12, hard 16), and, when the text clearly attempts
+   one of them, routes it to a scripted scene action (its skill, its DC, its
+   authored outcomes and effects), a prop (its authored description) or a
+   conversation topic with a present NPC (its lines, its roll, its effects). The
+   arbiter only sees the actions and topics available right now, so a locked
+   ending or an already-heard topic cannot be routed to. Pick a skill in the
+   selector next to the box to override all of that and force a plain check;
+   the engine still owns the roll and the DC.
 3. The engine rolls d20 + modifier against a DC it assigned, with advantage if
    you set it up, and applies the outcome. Tiers: Nat 20, success, partial
    success (miss by 1 to 3: yes, but something petty happens or Suspicion rises),
@@ -81,7 +83,7 @@ The actor can run on the narrator's endpoint or its own (`ACTOR_BASE_URL`, `ACTO
    deadpan, with an occasional dark beat.
    It is told exactly what happened and may not change it. On a turn with no
    roll, the narrator stays silent and the NPC's line is the whole reply; with
-   no actor model, the narrator answers instead. Topics, clicked or routed, are
+   no actor model, the narrator answers instead. Routed topics are
    performed by the actor when one is configured: the authored lines are the
    facts it must keep, and the fallback when it is offline or a pre-baked voice
    line exists for that topic.
