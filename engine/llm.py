@@ -62,8 +62,12 @@ def _clean_lines(data, allowed: list[str]) -> list[dict]:
             continue
         npc = str(entry.get("npc", "")).strip().lower()
         text = str(entry.get("text", "")).strip().strip('"').strip()
+        action = " ".join(str(entry.get("action", "")).split())[:120]
         if npc in allowed and npc not in NON_SPEAKING and text:
-            lines.append({"npc": npc, "text": text[:MAX_LINE_CHARS]})
+            line = {"npc": npc, "text": text[:MAX_LINE_CHARS]}
+            if action:
+                line["action"] = action
+            lines.append(line)
         if len(lines) == 3:
             break
     return lines

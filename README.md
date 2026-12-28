@@ -77,8 +77,8 @@ The actor can run on the narrator's endpoint or its own (`ACTOR_BASE_URL`, `ACTO
    When the dice decided something, the narrator then gets the whole state as
    JSON plus the result and those lines, and writes 2 to 4 sentences in second
    person around them (2 to 3 when the action was conversation), in the voice of
-   a cozy Christmas-movie narrator delivering dark, adult, Rick-and-Morty-grade
-   content deadpan, at least one dark beat per reply.
+   a cozy Christmas-movie narrator delivering bleak, profane, cynical content
+   deadpan, with an occasional dark beat.
    It is told exactly what happened and may not change it. On a turn with no
    roll, the narrator stays silent and the NPC's line is the whole reply; with
    no actor model, the narrator answers instead. Topics, clicked or routed, are
@@ -119,16 +119,19 @@ points to refill drinks.
       content.py           loads content/
       dice.py              the only place randomness lives
       settings.py          .env + settings modal
+      audio.py             pre-baked voice lookup, ElevenLabs provider, synthesis cache
     web/
       index.html, style.css, app.js
       viewport.js          isometric backgrounds, sprite overlays, hotspot pins
+      audio.js             plays voice lines; mute preference; never blocks a turn
     content/
       index.json, pc.json, items.json, common_actions.json, fallbacks.json
-      npcs.json            cast, voices, dialogue topics          <-- in-play reveals
+      npcs.json            cast: voice, character sheet (look, persona, speech, wants, never, ties, examples), dialogue topics   <-- in-play reveals
       scenes/*.json        locations, actions, outcomes           <-- in-play reveals
       story/               beats, the truth, Tilly's lines, endings, the Bureau's reply
                            <-- SPOILERS. Do not open if you are playing.
     art_prompts/           prompts for replacing the placeholder art with generated pixel art
+    audio/                 pre-baked voice lines (README inside); tts/ cache is git-ignored
     saves/                 autosave.json (one slot) and settings.json
 
 ## Voice lines

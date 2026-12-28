@@ -790,7 +790,8 @@ def record_npc_lines(state: dict, content, lines: list[dict]) -> None:
         if line.get("npc") == "buddy":
             state["buddy_turn"] = state["turn"]
         speaker = content.npc(line["npc"])["name"] if line.get("npc") in content.npcs else line.get("npc", "")
-        state["history"].append({"turn": state["turn"], "kind": "npc", "speaker": speaker, "npc": line.get("npc", ""), "text": line.get("text", "")})
+        state["history"].append({"turn": state["turn"], "kind": "npc", "speaker": speaker, "npc": line.get("npc", ""), "text": line.get("text", ""),
+                                 "lines": [{"text": line.get("text", ""), "action": line.get("action", "")}]})
         state["recent_npc_lines"].append(f"{line.get('npc')}: {line.get('text', '')}")
     del state["recent_npc_lines"][:-6]
 
@@ -886,14 +887,16 @@ def _perform_topic(state: dict, content, llm, npc_id: str, topic_id: str, lines:
     scene = content.scene(state["scene"])
     if npc_id not in _present_npcs(state, scene):
         return []
+    topic_label = next((t.get("label", topic_id) for t in content.npc(npc_id).get("topics", []) if t.get("id") == topic_id), topic_id)
     result = {
-        "action": {"id": f"topic:{npc_id}:{topic_id}", "label": ((roll or {}).get("skill") or "talk") + " via " + npc_id, "skill": (roll or {}).get("skill"), "target": npc_id, "raw": None},
+        "action": {"id": f"topic:{npc_id}:{topic_id}", "label": f"{content.npc(npc_id)['name']}: {topic_label}", "skill": (roll or {}).get("skill"), "target": npc_id, "raw": None},
         "roll": roll,
         "enemy_turn": None,
         "seed": "\n".join(lines),
         "events": [],
         "npc_lines": [],
         "topic_performance": True,
+        "dialogue_policy": "actor",
     }
     try:
         performed = llm.act(prompts.actor_messages(getattr(llm, "settings", {}), state, content, scene, result), [npc_id])
@@ -973,6 +976,7 @@ def resolve_topic(state: dict, content, npc_id: str, topic_id: str, llm=None, pe
         events.append("Suspicion -1 (a Nat 20 buys goodwill)")
     performed = _perform_topic(state, content, llm, npc_id, topic_id, lines, roll) if perform else []
     shown = [line["text"] for line in performed] if performed else lines
+    shown_lines = [{"text": line["text"], "action": line.get("action", "")} for line in performed] if performed else None
     for line in performed:
         state["recent_npc_lines"].append(f"{line['npc']}: {line['text']}")
     del state["recent_npc_lines"][:-6]
@@ -984,6 +988,7 @@ def resolve_topic(state: dict, content, npc_id: str, topic_id: str, llm=None, pe
         "text": "\n".join(shown),
         "roll": roll,
         "audio": f"topics/{npc_id}/{topic_id}",
+        "lines": shown_lines,
     })
     for event in events:
         log(state, event)
@@ -991,7 +996,7 @@ def resolve_topic(state: dict, content, npc_id: str, topic_id: str, llm=None, pe
     sync_act(state, content)
     return {"npc": npc["name"], "lines": shown, "roll": roll, "events": events + extra, "reaction": [],
             "scripted": lines,
-            "spoken": [{"npc": npc_id, "name": npc["name"], "text": line} for line in shown]}
+            "spoken": [{"npc": npc_id, "name": npc["name"], "text": line["text"], "action": line.get("action", "")} for line in (shown_lines or [{"text": t} for t in shown])]}
 
 
 # ---------------------------------------------------------------------- items

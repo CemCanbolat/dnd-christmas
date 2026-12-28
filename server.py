@@ -267,7 +267,7 @@ def turn(req: TurnRequest):
                 yield _sse("topic", {"lines": result["topic_lines"]})
             if result.get("npc_lines"):
                 yield _sse("lines", {"lines": [
-                    {"npc": line["npc"], "name": content.npc(line["npc"])["name"], "text": line["text"]}
+                    {"npc": line["npc"], "name": content.npc(line["npc"])["name"], "text": line["text"], "action": line.get("action", "")}
                     for line in result["npc_lines"]
                 ]})
             events = rules.finish_turn(state, content, result, "", "topic" if result.get("topic_lines") else "actor", window)
@@ -276,7 +276,7 @@ def turn(req: TurnRequest):
             return
         if result.get("npc_lines"):
             yield _sse("lines", {"lines": [
-                {"npc": line["npc"], "name": content.npc(line["npc"])["name"], "text": line["text"]}
+                {"npc": line["npc"], "name": content.npc(line["npc"])["name"], "text": line["text"], "action": line.get("action", "")}
                 for line in result["npc_lines"]
             ]})
         narration = ""

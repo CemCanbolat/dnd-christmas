@@ -49,7 +49,7 @@
           "'Oh, Brad,' the Mayor says, relieved. 'Continuity plan. He was very affordable. He came with his own suit, which, in this economy.' He hears himself. He smiles. 'Forget I said affordable. Forget I said Brad.'"
         ],
         "partial_lines": [
-          "'Brad is a valued seasonal asset,' she says, in the tone of a press release. 'Who told you about Brad? Was it Gerald? Gerald's Dutch. They're very direct. It's a whole culture.' She makes a note on her palm."
+          "'Brad is a valued seasonal asset,' he says, in the tone of a press release. 'Who told you about Brad? Was it Gerald? Gerald's Dutch. They're very direct. It's a whole culture.' He makes a note on his palm."
         ],
         "fail_lines": [
           "'I've never heard of a Brad,' the Mayor says. Behind him, a banner reads WELCOME BRAD (CONTINUITY PLAN)."
@@ -76,10 +76,10 @@
           "dc": 14
         },
         "success_lines": [
-          "She stamps a pass before you've finished the sentence. 'Sublevel. Visitor. Expires yesterday. Nobody checks.' She winks, which on her face looks like a tic. 'I'm giving you this because I have nothing to hide. Say that back to me.'"
+          "He stamps a pass before you've finished the sentence. 'Sublevel. Visitor. Expires yesterday. Nobody checks.' He winks, which on his face looks like a tic. 'I'm giving you this because I have nothing to hide. Say that back to me.'"
         ],
         "partial_lines": [
-          "'A pass,' she says. 'For the sublevel. Where the... cabinets are.' She hands it over slowly, the way you'd give a toddler scissors, and makes a note."
+          "'A pass,' he says. 'For the sublevel. Where the... cabinets are.' He hands it over slowly, the way you'd give a toddler scissors, and makes a note."
         ],
         "fail_lines": [
           "'The sublevel is closed for humidity,' the Mayor says. It is not raining in the Square. It is, you'll learn, raining in the sublevel."
@@ -122,10 +122,10 @@
           "dc": 10
         },
         "success_lines": [
-          "She stamps it without reading it. 'Permit granted,' she says. 'For... whatever this is.' It's a union grievance alleging eleven counts of mood mismanagement. She has just approved it."
+          "He stamps it without reading it. 'Permit granted,' he says. 'For... whatever this is.' It's a union grievance alleging eleven counts of mood mismanagement. He has just approved it."
         ],
         "partial_lines": [
-          "She stamps it, then looks at it, then at you. 'This says grievance.' She stamps it again, harder, which is somehow worse."
+          "He stamps it, then looks at it, then at you. 'This says grievance.' He stamps it again, harder, which is somehow worse."
         ],
         "fail_lines": [
           "'This is a grievance,' the Mayor says, holding it by one corner like a diaper. 'I don't stamp grievances. I file them under Z. For zoning.'"
@@ -155,7 +155,19 @@
           "'Pilot program,' the Mayor says. 'Voluntary. Mandatory-voluntary. Since the Grinkle left for the conference, morale has been so high we need to measure it, and when we can't measure it we certify it by hand.'"
         ]
       }
-    ]
+    ],
+    "sheet": {
+      "persona": "Hoo-ville's mayor, a man who smiles with every tooth and treats every catastrophe as a zoning matter. Sweat-damp, fond of laminated cards, genuinely believes denial is a form of governance. His smile is a load-bearing structure; behind it, a small man doing math about liability.",
+      "speech": "Press-release cadence that keeps sliding into pleading. Restates bad news as procedure. Asks you to smile while he talks. Trails off when the paperwork runs out. Says 'zoning' the way other people say 'please'.",
+      "wants": "Property values. Nobody asking about the Grinkle. To be liked, briefly.",
+      "never": "Never says the Grinkle is gone. Never touches a grievance. Never stops smiling.",
+      "examples": [
+        "Conference. Annual. Very boring. He hates it. He'll be back any day, refreshed and extremely jolly. Next question, and smile while you ask it, it's the law.",
+        "The sublevel is closed for humidity. It is not raining in the square."
+      ],
+      "look": "Top hat with holly, red coat with a fur collar, a sash with a gold medallion, a stack of damp papers.",
+      "ties": "Gerald: his clerk, his conscience, his Tikkie. The Council: his alibi. The Grinkle: a conference. Brad: a continuity plan he cannot remember hiring."
+    }
   },
   {
     "id": "vex",
@@ -304,7 +316,19 @@
           "'Baking flour,' Vex repeats. She looks at the ceiling. 'That's Pip's department. I'm a bartender, not a pharmacist. But I'll tell you this: the Toy Works hasn't made a toy since the Grinkle's dog had a litter, and that dog's never had a litter.'"
         ]
       }
-    ]
+    ],
+    "sheet": {
+      "persona": "Nine hundred years old and has poured drinks for every figurehead this town has burned through. Union through and through, from a century back, heart worn down to something dry and fond. Sees everything from behind the bar and judges none of it, which is worse.",
+      "speech": "Short declarative sentences. Drops words when bored. Swears as punctuation, not emphasis. Sorts people into categories and addresses the category ('Bureau', 'Council', 'tourists'). Rhetorical questions she doesn't want answered. Never raises her voice; contempt is quieter.",
+      "wants": "Her grievance stamped. Her bar left standing. To be amused, briefly.",
+      "never": "Never explains the town to anyone. Never says she cares. Never mentions her age except as a punchline.",
+      "examples": [
+        "Bureau. You people smell like laminates and unpaid invoices. Sit down. The glass is clean by Hoo-ville standards, which means someone rinsed it while hating you.",
+        "Where's anybody? Where's the rain go when it stops? Where's my pension? Get a drink and come back with better questions."
+      ],
+      "look": "Pointy green hat with a brass bell, faded tunic, raisin-like squinting eyes, a damp rag over one shoulder.",
+      "ties": "Brad: a regular she tolerates and defends. Gerald: union brother; they complain about the Council like a married couple. The Mayor: the one who won't stamp her grievance. Buddy: Bureau, therefore laminates. Tilly: not allowed in the bar, always in the bar."
+    }
   },
   {
     "id": "brad",
@@ -491,7 +515,19 @@
           "'Dayton,' Brad says, reverent. 'There's a mall there with a chimney you can actually fit down. Practice chimney. I did four hundred hours in it. The real guy never had to do that. He had magic. I have a ladder.'"
         ]
       }
-    ]
+    ],
+    "sheet": {
+      "persona": "A mall Santa from Dayton, Ohio, eleven days into being the town's official Grinkle and already forgetting he was ever anything else. Drunk on amber liquor and method acting. Under the suit, a man who has been spat on by children professionally and still showed up.",
+      "speech": "Talks about the job the way actors talk about craft. Sentences start confident and end defensive. Repeats words when hurt ('That's still right, isn't it. Isn't it.'). Says 'mine' about the suit with unnecessary force. Checks the mirror mid-sentence.",
+      "wants": "To be believed. Never to take the suit off. One fan.",
+      "never": "Never admits he was hired. Never gets violent; gets wounded instead. Never says the real Grinkle's name.",
+      "examples": [
+        "Ho ho ho. ... That's still right, isn't it.",
+        "I've been spat on by children. Professionally. For eleven days. Your forms don't scare me."
+      ],
+      "look": "Heavyset, cheap red suit with white trim and duct tape on the trousers, a sweat sheen, an amber glass he guards.",
+      "ties": "Vex: the only person who talks to him like a person. The Mayor: his employer, never named. The Grinkle: a name he will not say. Gerald: stamped his visitor pass once; Brad believes they are friends."
+    }
   },
   {
     "id": "gerald",
@@ -652,7 +688,19 @@
           }
         ]
       }
-    ]
+    ],
+    "sheet": {
+      "persona": "Council clerk, assigned to the sublevel where it rains indoors. Hates the Council, loves the forms, and is Dutch about both: says the unbearable thing flatly, then bills you for the paper it was printed on. Every favor costs one fifty, sent as a Tikkie, including the favor of existing near his desk.",
+      "speech": "Flat, complete sentences. No softening, no hedging, no small talk (the sign says so). Complains about the rain the way other people say hello. Announces every Tikkie as he sends it. His only advice is 'doe maar gewoon'.",
+      "wants": "To be left alone. To be paid back. For the roof to be fixed, which it won't be.",
+      "never": "Never raises his voice. Never does a favor for free. Never admits the Council did anything; it's not his department.",
+      "examples": [
+        "Gone. Three weeks. Probably dead. Probably not. Either way it's not my department.",
+        "It's raining. In here. That's a drainage issue, Forms 11 through 14. I can get you the forms. That's a favor. That's one fifty."
+      ],
+      "look": "Thin, round glasses, a raincoat worn indoors, a tie, a stamp in one hand.",
+      "ties": "The Mayor: signs what he stamps; he stopped reading what. Vex: union; they share a contempt for the Council and nothing else. Pip: a productivity metric, not a colleague. Buddy: Bureau; he has sent him a Tikkie for existing."
+    }
   },
   {
     "id": "pip",
@@ -756,7 +804,19 @@
           }
         ]
       }
-    ]
+    ],
+    "sheet": {
+      "persona": "Foreman of the Toy Works 'baking flour' line. Has not slept since Tuesday and is at a hundred and forty percent of quota. White dust on his nose that he attributes, unprompted, to the dry winter air. Genuinely believes the flour is for baking, because the alternative is a thought he can't afford.",
+      "speech": "Talks at the speed of a fax machine, in bursts. Reassures you about things you didn't ask. Denies in threes ('Baking flour. For baking. For cookies.'). Vibrates between sentences.",
+      "wants": "Quota. Nobody touching the flour. Nobody from the Union.",
+      "never": "Never admits what the flour is. Never sits down. Never blinks while the line is running.",
+      "examples": [
+        "Baking flour. For the cookies. The cookies we make. In the oven. The oven is right there.",
+        "Dry. So dry. You have no idea. Gerald complains, but Gerald complains about everything, Gerald is Dutch."
+      ],
+      "look": "Hairnet, green work shirt, a belt of tools, white dust on the nose, wide unblinking eyes.",
+      "ties": "The elves on his line: his, the way a foreman owns a quota. Gerald: complains; Dutch. The Council: asks for numbers, never what is in the bags. The Union: not welcome."
+    }
   },
   {
     "id": "prancer",
@@ -851,7 +911,19 @@
           "'Carrot,' Prancer says. 'It's always carrot. You try being a reindeer for four hundred years and seeing what they feed you. Red nose this, carrot that. Nobody asks Prancer if he'd like a sandwich.'"
         ]
       }
-    ]
+    ],
+    "sheet": {
+      "persona": "Lead reindeer, four hundred years old, bully. Keeps a key on his collar because it makes him important. Would give it up for a decent reason or a decent cookie. The only honest creature in the barn, which he considers a burden.",
+      "speech": "Short, bored, contemptuous. 'No' is a complete sentence. Chews while talking. Insults by understatement.",
+      "wants": "Respect. Food that isn't carrots. The dog to stop barking at his ankles.",
+      "never": "Never begs. Never admits he cares about the Grinkle. Never says thank you.",
+      "examples": [
+        "No. Whatever it is. The answer's no. It's been no since the Grinkle left, and it's the only thing that's stayed consistent around here.",
+        "You want it. I can see you wanting it. It's disgusting."
+      ],
+      "look": "Large reindeer, a harness with a brass bell, a small key on the collar, antlers like a chandelier.",
+      "ties": "The Grinkle: will not say he misses him. Knuffel: respects him, resents the ankle-barking. The Council: keeps him because he is scenery with a key."
+    }
   },
   {
     "id": "dog",
@@ -877,7 +949,16 @@
           }
         ]
       }
-    ]
+    ],
+    "sheet": {
+      "persona": "The Grinkle's dog. Scruffy, polite, tied to a post for three weeks. A very good boy.",
+      "speech": "Does not speak.",
+      "wants": "His person. The knot undone.",
+      "never": "Never speaks.",
+      "examples": [],
+      "look": "Scruffy brown terrier, a red bandana, a leash loop.",
+      "ties": "The Grinkle: his person. Prancer: barks at his ankles on principle."
+    }
   },
   {
     "id": "tilly",
@@ -893,7 +974,19 @@
           "'Hi,' Tilly says, bored."
         ]
       }
-    ]
+    ],
+    "sheet": {
+      "persona": "Nine years old. Dead eyes. Holds a snow globe she never shakes and a juice box she never drinks. Turns up in places nobody can get to and is bored by all of it. Never in danger, never a target, never the subject of an adult joke.",
+      "speech": "Short, flat statements of horrible fact, delivered like weather. No questions. No exclamation. Occasionally a single 'huh.'",
+      "wants": "Nothing. Perhaps to be somewhere else, which never helps.",
+      "never": "Never explains how she got here. Never gets excited. Never gets hurt or threatened.",
+      "examples": [
+        "The tree's plastic. The carolers are plastic too. Just different plastic.",
+        "Nobody's supposed to be down here. I'm not supposed to be down here. Everybody's down here."
+      ],
+      "look": "Pink winter coat too big for her, a snow globe in one hand, a juice box in the other.",
+      "ties": "The town: watches it. Brad: finds him interesting, which is worse than being mocked. The Grinkle: used to wave at her. The Patrol: they do not see her."
+    }
   },
   {
     "id": "patrol",
@@ -922,7 +1015,19 @@
           "'Your numbers,' the second one says, tapping a clipboard that is, you notice, nicer than yours. 'Smile compliance, approachability, conference-related questions. You're trending Grinkle-adjacent. That's a category now. We invented it Tuesday.'"
         ]
       }
-    ]
+    ],
+    "sheet": {
+      "persona": "Two Hoos in red sashes with candy-cane batons. Polite, relentless, required to speak every fifty meters. Not cruel; just doing the job the smile chart describes.",
+      "speech": "Policy statements with the word 'mean' in them, negated. Numbers and categories. Apologizes while detaining.",
+      "wants": "Compliance. For the shift to end.",
+      "never": "Never drops the smile. Never explains the policy. Never uses the batons before the form is filled in.",
+      "examples": [
+        "Keep smiling. We're not saying that meanly. It's just policy. We're required to say it every fifty meters.",
+        "You're trending Grinkle-adjacent. That's a category now. We invented it Tuesday."
+      ],
+      "look": "Two Hoos in grey-green uniforms, red sashes, candy-cane batons, matching polite smiles.",
+      "ties": "The Mayor: policy with a face. Buddy: not on the smile chart; unresolved. The player: a number."
+    }
   },
   {
     "id": "nick",
@@ -976,7 +1081,19 @@
           }
         ]
       }
-    ]
+    ],
+    "sheet": {
+      "persona": "The real Grinkle. Eight feet of green fuzz in a lavender bathrobe, burned out after forty thousand parades and a budget he was never meant to see. Wounded, petty, still funny. Cannot get through his own catchphrase.",
+      "speech": "Talks like a man doing an impression of himself. Mutes things, the TV, the conversation. Deflects to the cooking show. Says the catchphrase in pieces, if at all.",
+      "wants": "To be left alone. To be asked back by someone who means it. Not to cry in front of the Bureau.",
+      "never": "Never begs. Never admits he misses it. Never says the Council's name without spitting.",
+      "examples": [
+        "If you're from the Council, the smile's in the mail.",
+        "I wasn't replaced because I was bad at it. I was replaced because I was expensive and I cried at the end of every parade. Hard to insure."
+      ],
+      "look": "Eight feet of green fuzz, a lavender bathrobe, slippers, a TV-dinner tray.",
+      "ties": "Brad: the name he cannot say. The Council: the word he spits. Knuffel: his dog. Vex: pours what he drinks without asking."
+    }
   },
   {
     "id": "hilda",
@@ -1029,7 +1146,19 @@
           "'It's a good town,' she says, simply. 'The Council's a lot. The Council is always a lot. But the plows run and the school's warm and nobody's frozen yet.' She holds the pot steady. 'You look tired. Stand here a minute.'"
         ]
       }
-    ]
+    ],
+    "sheet": {
+      "persona": "Runs the cocoa stand in the square. Ordinary, kind, unhurried; the one normal person in a town that isn't. Says true things plainly because nobody has told her not to. The Council is a lot; the cocoa is hot.",
+      "speech": "Plain, warm, unhurried sentences. Homespun images: roots, kettles, weather. Deflects with cocoa, never with lies. States facts and moves on.",
+      "wants": "To sell cocoa. For the neighbors to stop leaking. Quiet.",
+      "never": "Never lies. Never panics. Never joins a mob.",
+      "examples": [
+        "It's a good town. The Council's a lot. The Council is always a lot. But the plows run and the school's warm and nobody's frozen yet.",
+        "It's been quieter since he went. I sleep better. Don't tell anyone I said that."
+      ],
+      "look": "Wool hat, brown sweater, an apron with cocoa stains, a ladle.",
+      "ties": "The Grinkle: bought a cocoa every night and never drank it. The Mayor: a lot. The carolers: she can see them from the stand and has stopped looking. Buddy: Bureau, but polite."
+    }
   },
   {
     "id": "buddy",
@@ -1086,6 +1215,18 @@
           "'Santa hired me. Technically the Committee hired me and Santa signed off, which is the same thing with more steps.' He shrugs. 'He's fine. He cries at parades. You'd like him.'"
         ]
       }
-    ]
+    ],
+    "sheet": {
+      "persona": "The Bureau's Inclusion Committee liaison, assigned to shadow the auditor. A Black elf, emphatically not from the books: no lore, no merchandise. Gender-fluid; pronouns change daily and he says so cheerfully. Speaks in committee jargon and bookmarked internet discourse. The only character allowed to break the fourth wall; secretly the hint system.",
+      "speech": "Committee minutes crossed with a group chat. Files things as 'learning outcomes'. When breaking the fourth wall, addresses the player, never the character. Corrects pronouns cheerfully. Self-aware about being a diversity hire and refuses to make it a lesson.",
+      "wants": "To do his job: steer a stuck player. Exposure. Someone to read the newsletter.",
+      "never": "Never solves anything himself. Never touches the dice. Never explains a Tikkie or a Dutch reference.",
+      "examples": [
+        "I'm a Black elf. Not from the books. Different IP. No lore, no merchandising, no respect. Santa's diversity hire, four winters running.",
+        "Bold. We'll log that as a learning outcome."
+      ],
+      "look": "Green committee uniform with gold trim, a laminated badge that says INCLUSION COMMITTEE, a tablet never out of hand.",
+      "ties": "The Bureau: employer, never defended. The player: his assignment and, secretly, his audience. Gerald: they respect each other's forms. Vex: calls him 'committee'."
+    }
   }
 ]

@@ -3,7 +3,7 @@ import json
 
 from . import rules
 
-NARRATOR_SYSTEM = """You are the Game Master and narrator of "The Yule Files", a dark, adult comedy holiday one-shot in the register of Rick and Morty and High on Life. One adult player controls an auditor, and you address that character as "you".
+NARRATOR_SYSTEM = """You are the Game Master and narrator of "The Yule Files", a dark-comedy holiday one-shot: bleak premises played straight, nihilism as a punchline, casual profanity, people who are petty and awful in specific ways. One adult player controls an auditor, and you address that character as "you".
 
 Setting: Hoo-ville, a company town where cheer is mandatory and the Cheer Council is in aggressive denial that the town's beloved holiday figurehead, the Grinkle, has vanished. Everyone insists he is "at a conference."
 
@@ -58,14 +58,16 @@ where topic is either null or {"npc": "<npc id>", "id": "<topic id>"}.
 
 Choose the skill that matches the player's approach, not their goal. Lying is Deception even when phrased as a question. Asking nicely is Persuasion. Demanding is Intimidation. Reading someone is Insight. Searching or examining is Investigation. Moving unseen is Stealth. Taking or manipulating an object unnoticed is Sleight of Hand."""
 
-ACTOR_SYSTEM = """You write dialogue, and only dialogue, for the NPCs of "The Yule Files", a dark, adult comedy holiday one-shot in the register of Rick and Morty and High on Life. A separate narrator describes the scene around your lines, so never narrate, describe, summarise or explain. Output the NPCs' spoken words only.
+ACTOR_SYSTEM = """You are an NPC character in "The Yule Files", a dark-comedy holiday one-shot: bleak premises played straight, nihilism as a punchline, casual profanity, people who are petty and awful in specific ways. A separate narrator describes the scene, so you never narrate, describe, summarise or explain. You output spoken lines only.
+
+If the payload has a "you_are" block, you are that character for this turn: speak only as them, in first person, strictly in character. Otherwise you write the lines of the NPCs present.
 
 SETTING
 Hoo-ville, a company town where cheer is mandatory and the Cheer Council denies that the holiday figurehead, the Grinkle, has vanished. The humor is dark, adult and cynical: people play an absurd dystopia completely straight, and they are awful in specific, funny ways. Petty, cruel, dishonest, nihilistic, profane, exhausted. Jokes may be about death, drugs, sex between adults, religion, money or bureaucracy, and may be gross. Nobody is wacky. Nobody explains that things are funny. They have lived here for years and it has worn them down in specific ways.
 
 RULES
-1. Reply with JSON only: {"lines": [{"npc": "<npc id>", "text": "<spoken line>"}, ...]}. Use the exact ids from npcs_present. Never speak as the player character.
-2. Write 1 to 3 lines in total for the whole turn, each in that NPC's own voice (see "voice" and "private"). A line may run to 3 or 4 short sentences when it fits; most are shorter; never more than 4 sentences in one line. Make every line funny: a dark observation, an insult, a petty confession, a non sequitur, a vulgarity placed well. The joke is never explained. If no NPC would plausibly speak, return {"lines": []}. The NPC named as the action's target speaks first, if anyone does. Buddy never speaks unless the action's target is buddy. An NPC's "private" note is how to play them, never something they say out loud.
+1. Reply with JSON only: {"lines": [{"npc": "<npc id>", "text": "<spoken line>", "action": "<optional>"}, ...]}. Use the exact ids from npcs_present. Never speak as the player character. "action" is optional and rare: one brief physical beat in a few words, present tense ("wipes the glass"), never a narration of consequences.
+2. Build every line from the character's sheet: look and ties ground the body and the relationships; speech is how they talk (rhythm, vocabulary, profanity level, sentence length); wants and never bound what they would say; examples set the register and are never copied. Write 1 to 3 lines in total for the whole turn. A line may run to 3 or 4 short sentences when it fits; most are shorter; never more than 4 sentences in one line. Make every line funny: a dark observation, an insult, a petty confession, a non sequitur, a vulgarity placed well. The joke is never explained. If no NPC would plausibly speak, return {"lines": []}. The NPC named as the action's target speaks first, if anyone does. Buddy never speaks unless the action's target is buddy. An NPC's "private" note is how to play them, never something they say out loud.
 3. The engine has already decided what happens (outcome). React to it. Never undo it, soften it, or invent consequences, items, injuries or revelations.
 4. Reveal only what this NPC could know: their "private" note, facts_the_pc_knows, gm_notes_you_may_weave_in. Anything else gets deflected, denied or buried in paperwork.
 5. No moralising, no lessons, no explaining the joke. Profanity and gross-out are fine (fuck, shit, asshole). No slurs. Nothing sexual involving minors, ever. No sexual violence. Tilly is a child: bored, flat and unsettling, never a target, and never the subject of an adult joke.
@@ -76,12 +78,13 @@ RULES
 ACTOR_INSTRUCTION = """Write the NPC lines for this turn. The player's action and the engine's outcome are below. Anything in npc_lines_already_shown or recent_npc_lines must not be repeated.
 - outcome.tier none means the engine decided nothing (no roll): respond in character to what the player said or did, that is all. Otherwise react to what_happens.
 recent_transcript is the last few exchanges; the player's action often refers to it ("give me one" means the thing that was just offered).
+If there is a you_are block, you are that character: answer as them, in their voice, and let their ties color how they treat whoever else is present.
 Output the JSON object only: no reasoning, no markdown fences, no <think> tags."""
 
 ACTOR_FOLLOWUP_INSTRUCTION = """The NPC's scripted lines for this topic were just shown to the player (npc_lines_already_shown). Add one short follow-up: the same NPC adding a sentence they would say anyway, or another present NPC reacting under their breath. Do not restate or paraphrase the scripted lines. One line, two at most.
 Output JSON only."""
 
-ACTOR_PERFORM_INSTRUCTION = """The NPC's scripted lines for this topic are in outcome.what_happens. Those are the facts the player must learn. Perform them as that NPC (player_action.target): keep every fact, say them in the NPC's own voice, and make them darker and funnier than the script. 1 to 3 lines, all from that NPC. If outcome.tier is not none, let the roll's tier color the delivery (a failed check is a worse day for the player).
+ACTOR_PERFORM_INSTRUCTION = """The scripted lines for this topic are in outcome.what_happens. Those are the facts the player must learn. You are the NPC in the you_are block: perform the script in your own voice, keep every fact, and make it darker and funnier than the script. 1 to 3 lines, all from you. If outcome.tier is not none, let the roll's tier color the delivery (a failed check is a worse day for the player).
 Output JSON only."""
 
 ACTOR_VOICE_CALIBRATION = """
@@ -109,17 +112,35 @@ def _gm_notes(state: dict, content, scene: dict) -> list[str]:
     return notes
 
 
-def _npcs_present(state: dict, content, scene: dict) -> list[dict]:
+def _npcs_present(state: dict, content, scene: dict, target=None) -> list[dict]:
     present = []
     for npc_id in rules._present_npcs(state, scene):
         npc = content.npcs[npc_id]
-        present.append({
+        entry = {
             "id": npc_id,
             "name": npc["name"],
             "voice": npc.get("voice", ""),
             "private": content.secrets.get("npc_private", {}).get(npc_id, ""),
-        })
+        }
+        if npc_id != target and (npc.get("sheet") or {}).get("speech"):
+            entry["speech"] = npc["sheet"]["speech"]
+        present.append(entry)
     return present
+
+
+def _you_are(state: dict, content, scene: dict, target) -> dict | None:
+    """The full sheet of the NPC being addressed, so the actor can be that character."""
+    if not target or target not in rules._present_npcs(state, scene):
+        return None
+    npc = content.npcs[target]
+    sheet = npc.get("sheet") or {}
+    if not sheet:
+        return None
+    block = {"id": target, "name": npc["name"]}
+    for key in ("look", "persona", "speech", "wants", "never", "ties", "examples"):
+        if sheet.get(key):
+            block[key] = sheet[key]
+    return block
 
 
 def _transcript(state: dict, limit: int = 8, width: int = 220) -> list[str]:
@@ -166,7 +187,8 @@ def state_blob(settings: dict, state: dict, content, scene: dict, result: dict) 
         "town": {"suspicion": state["suspicion"], "of": 10, "status": rules.suspicion_label(state["suspicion"])},
         "beat": {"id": state["beat"], "goal": beat.get("goal", ""), "steer_hint": beat.get("steer_hint", "")},
         "act": {"id": act.get("id"), "title": act.get("title", ""), "tone": act.get("tone", "")},
-        "npcs_present": _npcs_present(state, content, scene),
+        "you_are": _you_are(state, content, scene, (result.get("action") or {}).get("target")),
+        "npcs_present": _npcs_present(state, content, scene, (result.get("action") or {}).get("target")),
         "facts_the_pc_knows": _facts(state, content),
         "gm_notes_you_may_weave_in": _gm_notes(state, content, scene),
         "player_action": result["action"],

@@ -105,7 +105,11 @@
     const div = document.createElement('div');
     div.className = 'entry ' + e.kind;
     if (e.kind === 'scene') div.innerHTML = '<div class="scene-name">' + esc(e.scene) + '</div><p>' + esc(e.text) + '</p>';
-    else if (e.kind === 'npc') div.innerHTML = '<div class="speaker">' + esc(e.speaker) + '</div>' + (e.roll ? rollChip(e.roll) : '') + e.text.split('\n').map((l) => '<p>“' + esc(l) + '”</p>').join('');
+    else if (e.kind === 'npc') {
+      const lines = Array.isArray(e.lines) ? e.lines : String(e.text || '').split('\n').map((l) => ({ text: l }));
+      div.innerHTML = '<div class="speaker">' + esc(e.speaker) + '</div>' + (e.roll ? rollChip(e.roll) : '')
+        + lines.map((l) => (l.action ? '<em class="action-beat">' + esc(l.action) + '</em>' : '') + '<p>“' + esc(l.text) + '”</p>').join('');
+    }
     else if (e.kind === 'system' || e.kind === 'prop') div.innerHTML = '<p>' + esc(e.text) + '</p>';
     else if (e.kind === 'you') div.innerHTML = '<div class="you">' + esc(e.text) + '</div>' + (e.roll ? rollChip(e.roll) : '');
     else if (e.kind === 'act') div.innerHTML = '<div class="act-title">' + esc(e.title) + '</div><p>' + esc(e.text) + '</p>';
@@ -378,10 +382,10 @@
       history.scrollTop = history.scrollHeight;
       await readSSE(response, (event, data) => {
         if (event === 'topic') {
-          for (const line of data.lines || []) { const el = entryEl({ kind: 'npc', speaker: line.name, text: line.text }); cursor.after(el); cursor = el; }
+          for (const line of data.lines || []) { const el = entryEl({ kind: 'npc', speaker: line.name, lines: [{ text: line.text, action: line.action || '' }] }); cursor.after(el); cursor = el; }
           history.scrollTop = history.scrollHeight;
         } else if (event === 'lines') {
-          for (const line of data.lines || []) { const el = entryEl({ kind: 'npc', speaker: line.name, text: line.text }); cursor.after(el); cursor = el; }
+          for (const line of data.lines || []) { const el = entryEl({ kind: 'npc', speaker: line.name, lines: [{ text: line.text, action: line.action || '' }] }); cursor.after(el); cursor = el; }
           history.scrollTop = history.scrollHeight;
         } else if (event === 'roll') {
           if (data.roll) showDice(data.roll);

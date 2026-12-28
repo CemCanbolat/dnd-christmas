@@ -393,6 +393,8 @@ pre.hq {
 .entry.prop { color: #b9c5e6; }
 .entry.npc .speaker { color: var(--green); font-weight: 700; }
 .entry.npc p { color: #dfe6f7; }
+.entry.npc .action-beat { display: block; color: var(--muted); font-size: 13px; margin-top: 4px; }
+.entry.npc .action-beat + p { margin-top: 0; }
 .entry .you { color: var(--muted); font-size: 13px; margin-top: 4px; }
 .entry .you::before { content: "» "; color: var(--gold); }
 .entry.you { border-bottom: 0; padding-bottom: 0; }
