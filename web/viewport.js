@@ -34,7 +34,9 @@
     square: ['#1d2a5c', '#f4d35e'], tavern: ['#4a2f1d', '#ffd27a'], council: ['#3b4252', '#69d2e7'],
     barn: ['#5a3a24', '#f4d35e'], standoff: ['#5a3a24', '#f4d35e'], hideout: ['#3d2516', '#ffb36b'],
   };
-  const EXTENSIONS = ['png', 'webp', 'jpg', 'jpeg'];
+  // Tried in order; jpg first because that is what the shipped art is, so the
+  // browser's log shows one request per asset instead of two 404s and a hit.
+  const EXTENSIONS = ['jpg', 'png', 'webp', 'jpeg'];
   // Flat-colour keying: per-channel distance below KEY_LO is fully transparent,
   // above KEY_HI fully opaque, with the soft edge in between despilled.
   const KEY_LO = 70;
@@ -286,33 +288,58 @@
     }
 
     ensureSprite('pc');
-    pins.innerHTML = '';
+    // Build every pin, then swap in only the ones that changed. A full rebuild
+    // whenever a sprite finishes loading would pull a button out from under a
+    // click in flight, which is why exits sometimes needed a second click.
+    const wanted = [];
     // The player gets no placeholder: nothing is drawn until web/art/npc/pc exists.
     if (cache.sprites.pc) {
-      pins.appendChild(pinElement(
+      wanted.push({ key: 'pc', stamp: 'img', el: pinElement(
         { x: scene.pc_xy[0], y: scene.pc_xy[1], label: '', h: SPRITE_HEIGHT.pc },
         spriteElement('pc', view.pc.name),
         'npc pc',
         null
-      ));
+      ) });
     }
     for (const pin of scene.pins) {
       let inner;
       let onClick;
       let positioned = pin;
+      let stamp;
       if (pin.type === 'npc') {
         ensureSprite(pin.npc);
         if (pin.sprite) ensureSprite(pin.sprite);
         const spriteId = spriteIdFor(pin);
         positioned = Object.assign({}, pin, { h: pin.h || SPRITE_HEIGHT[spriteId] || SPRITE_HEIGHT[pin.npc] || 22 });
         inner = spriteElement(spriteId, pin.label, !!pin.flip);
+        stamp = (cache.sprites[spriteId] ? 'img' : 'token') + (pin.flip ? '|flip' : '') + '|' + pin.label;
       } else if (pin.type === 'prop') {
         inner = hotspot('prop');
+        stamp = pin.label;
       } else {
         inner = hotspot('exit');
         onClick = () => handlers.onExit(pin);
+        stamp = (pin.locked ? 'locked|' : '') + (pin.locked_text || '') + '|' + pin.label;
       }
-      pins.appendChild(pinElement(positioned, inner, pin.type, onClick));
+      wanted.push({ key: pin.type + ':' + pin.id, stamp, el: pinElement(positioned, inner, pin.type, onClick) });
+    }
+    const current = Array.from(pins.children);
+    const sameSet = current.length === wanted.length && current.every((el, i) => el.dataset.pinKey === wanted[i].key);
+    if (!sameSet) {
+      pins.innerHTML = '';
+      for (const item of wanted) {
+        item.el.dataset.pinKey = item.key;
+        item.el.dataset.stamp = item.stamp;
+        pins.appendChild(item.el);
+      }
+    } else {
+      // Same pins as before: keep the live nodes, replace only what changed inside.
+      wanted.forEach((item, i) => {
+        if (current[i].dataset.stamp === item.stamp) return;
+        item.el.dataset.pinKey = item.key;
+        item.el.dataset.stamp = item.stamp;
+        current[i].replaceWith(item.el);
+      });
     }
   }
 

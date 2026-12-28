@@ -245,7 +245,7 @@
 
   // ----------------------------------------------------------------- moves
   async function move(pinId) {
-    if (S.busy) return;
+    if (S.busy) { status('One moment. The Bureau is still processing the last one.'); return; }
     setBusy(true);
     try {
       const r = await api('/api/move', { pin_id: pinId });
